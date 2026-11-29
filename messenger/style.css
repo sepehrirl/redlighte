@@ -303,3 +303,50 @@ svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke
 .account-page .profile-avatar-choice{animation:itemIn .28s var(--ease) both}
 .account-page .profile-avatar-choice:nth-child(3n){animation-delay:.025s}
 .account-page .profile-avatar-choice:nth-child(4n){animation-delay:.045s}
+
+
+/* Final navigation fit: keep all six destinations inside the floating bar. */
+.bottom-nav{width:min(560px,calc(100% - 24px));justify-content:space-between;gap:2px;box-sizing:border-box}
+.bottom-nav .nav-item{flex:1 1 0;min-width:0;width:0;padding-inline:2px;white-space:nowrap;overflow:hidden}
+@media(max-width:680px){
+ .bottom-nav{width:calc(100% - 22px);gap:1px;padding:6px}
+ .bottom-nav .nav-item{flex:1 1 0;min-width:0;width:0;padding-inline:1px;font-size:clamp(6px,1.9vw,8px)}
+ .app-shell.special-page-open .bottom-nav{width:calc(100% - 22px)}
+ .app-shell.special-page-open .nav-item{flex:1 1 0;min-width:0;width:0;padding-inline:1px}
+}
+@media(min-width:681px){.bottom-nav{left:calc(50% + 195px);width:min(560px,calc(100% - 410px))}.app-shell.special-page-open .bottom-nav{left:50%;width:min(560px,calc(100% - 30px))}}
+
+/* The sheet grip is a real, accessible drag handle, not a decoration. */
+.menu-grip{display:block;position:relative;width:52px;height:18px;margin:0 auto 5px;padding:0;border:0;background:transparent;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.menu-grip:before{content:"";position:absolute;left:50%;top:7px;transform:translateX(-50%);width:38px;height:4px;border-radius:8px;background:#777b86;transition:width .18s,background .18s,box-shadow .18s}
+.menu-grip:hover:before,.menu-grip:focus-visible:before{width:46px;background:#ff7180;box-shadow:0 0 14px #ff304566}
+.menu-grip:focus-visible{outline:2px solid #ff4055;outline-offset:2px;border-radius:9px}
+.message-menu-card,.sheet-card{transition:transform .22s var(--ease)}
+
+/* Official channel only — cinematic identity, animated typography and post reveals. */
+.channel-page{background:radial-gradient(ellipse at 50% -18%,#8d172d42,transparent 42%),radial-gradient(circle at 8% 45%,#ff30450d,transparent 28%),linear-gradient(155deg,#0d0e14,#090a0e 72%)}
+.channel-page .special-page-header{background:linear-gradient(100deg,#191118e8,#101116e8);border-bottom-color:#ff405526}
+.channel-page .special-eyebrow{color:#ff7888;text-shadow:0 0 18px #ff304588;letter-spacing:.2em;animation:channelEyebrow 3s ease-in-out infinite}
+.channel-page .special-heading-copy strong{background:linear-gradient(100deg,#fff 8%,#ff9aa6 48%,#fff 88%);background-size:220% auto;background-clip:text;-webkit-background-clip:text;color:transparent;animation:channelTitleShine 7s linear infinite}
+.channel-page .official-badge{border-color:#ff526a66;background:linear-gradient(120deg,#ff304528,#ff30450b);box-shadow:0 0 22px #ff30451c,inset 0 0 12px #ff30450d}
+.channel-page .channel-intro{position:relative;overflow:hidden;border-color:#ff40552c;background:linear-gradient(125deg,#2b121c,#17151d 58%,#11141b);box-shadow:0 18px 55px #0005,0 0 36px #ff304510;animation:channelIntroIn .7s cubic-bezier(.2,.8,.2,1) both}
+.channel-page .channel-intro:after{content:"";position:absolute;inset:-70% auto -70% -35%;width:35%;transform:rotate(22deg);background:linear-gradient(90deg,transparent,#ffffff0d,transparent);animation:channelSweep 7s ease-in-out infinite;pointer-events:none}
+.channel-page .channel-intro-mark{position:relative;isolation:isolate;background:linear-gradient(145deg,#ff5269,#9e1028);box-shadow:0 0 0 7px #ff304510,0 8px 28px #ff304555;animation:channelMarkPulse 3.2s ease-in-out infinite}
+.channel-page .channel-intro-mark:after{content:"";position:absolute;inset:-7px;border:1px solid #ff657655;border-radius:inherit;animation:channelMarkRing 2.8s ease-out infinite;z-index:-1}
+.channel-page .channel-intro strong{display:inline-block;color:#fff;text-shadow:0 0 18px #ff304544;animation:channelTextIn .65s .12s both}
+.channel-page .channel-intro p{animation:channelTextIn .7s .24s both}
+.channel-page .channel-post{position:relative;isolation:isolate;overflow:hidden;border-color:#ffffff12;background:linear-gradient(145deg,#1d1b24,#12141a 72%);box-shadow:0 14px 36px #0004;animation:channelPostIn .65s cubic-bezier(.2,.75,.2,1) both;animation-delay:calc(var(--post-index,0)*75ms)}
+.channel-page .channel-post:before{content:"";position:absolute;inset:0;z-index:-1;opacity:0;background:radial-gradient(circle at 0 0,#ff30451c,transparent 58%);transition:opacity .35s}
+.channel-page .channel-post:hover:before{opacity:1}
+.channel-page .channel-post-top strong{color:#ff9eaa;text-shadow:0 0 14px #ff304533;letter-spacing:.025em}
+.channel-page .channel-post p{color:#f0e9ec;text-shadow:0 1px 12px #ff30450a;transition:color .25s,text-shadow .25s}
+.channel-page .channel-post:hover p{color:#fff;text-shadow:0 0 18px #ff30451c}
+@keyframes channelTitleShine{to{background-position:220% center}}
+@keyframes channelEyebrow{0%,100%{opacity:.72}50%{opacity:1;text-shadow:0 0 24px #ff3045aa}}
+@keyframes channelIntroIn{from{opacity:0;transform:translateY(22px) scale(.985);filter:blur(5px)}to{opacity:1;transform:none;filter:none}}
+@keyframes channelTextIn{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
+@keyframes channelSweep{0%,22%{left:-40%}65%,100%{left:130%}}
+@keyframes channelMarkPulse{0%,100%{transform:scale(1);box-shadow:0 0 0 7px #ff304510,0 8px 28px #ff304555}50%{transform:scale(1.055);box-shadow:0 0 0 10px #ff304508,0 10px 38px #ff304577}}
+@keyframes channelMarkRing{0%{transform:scale(.88);opacity:.8}100%{transform:scale(1.55);opacity:0}}
+@keyframes channelPostIn{from{opacity:0;transform:translateY(17px) scale(.99)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.channel-page .special-eyebrow,.channel-page .special-heading-copy strong,.channel-page .channel-intro,.channel-page .channel-intro:after,.channel-page .channel-intro-mark,.channel-page .channel-intro-mark:after,.channel-page .channel-intro strong,.channel-page .channel-intro p,.channel-page .channel-post{animation:none!important}}
