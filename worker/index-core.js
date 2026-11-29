@@ -130,8 +130,7 @@ async function changeUsername(request,env,cors,session,data,oldFile){
  }
  let tombstoneSha=null;
  try{
-  await githubWrite(env,`users/${old}/data.json`,{movedTo:next,movedAt:new Date().toISOString()},oldFile.sha,'Retire previous username'); 
-  const tombstone=await githubFile(env,`users/${old}/data.json`);tombstoneSha=tombstone?.sha||null;
+  tombstoneSha=await githubWrite(env,`users/${old}/data.json`,{movedTo:next,movedAt:new Date().toISOString()},oldFile.sha,'Retire previous username');
   if(env.MESSENGER_DB){
    await env.MESSENGER_DB.batch([
     env.MESSENGER_DB.prepare('UPDATE users SET username=? WHERE user_id=?').bind(next,session.id),
@@ -327,7 +326,7 @@ async function handleChat(request,env){
 }
 
 async function githubFile(env,path){const r=await fetch(`https://api.github.com/repos/${DATA_REPO}/contents/${path}?ref=main`,{headers:githubHeaders(env)});if(r.status===404)return null;if(!r.ok)throw new Error(`GitHub GET ${r.status}`);const x=await r.json();const bytes=Uint8Array.from(atob(x.content.replace(/\n/g,'')),c=>c.charCodeAt(0));return{sha:x.sha,content:new TextDecoder().decode(bytes)}}
-async function githubWrite(env,path,data,sha,message){const content=toBase64(JSON.stringify(data,null,2));const r=await fetch(`https://api.github.com/repos/${DATA_REPO}/contents/${path}`,{method:'PUT',headers:{...githubHeaders(env),'Content-Type':'application/json'},body:JSON.stringify({message,content,branch:'main',...(sha?{sha}:{})})});if(!r.ok)throw new Error(`GitHub PUT ${r.status}: ${await r.text()}`)}
+async function githubWrite(env,path,data,sha,message){const content=toBase64(JSON.stringify(data,null,2));const r=await fetch(`https://api.github.com/repos/${DATA_REPO}/contents/${path}`,{method:'PUT',headers:{...githubHeaders(env),'Content-Type':'application/json'},body:JSON.stringify({message,content,branch:'main',...(sha?{sha}:{})})});if(!r.ok)throw new Error(`GitHub PUT ${r.status}: ${await r.text()}`);const result=await r.json();return result.content?.sha||null}
 function githubHeaders(env){return{Authorization:`Bearer ${env.GITHUB_TOKEN}`,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28','User-Agent':'Redlighte'}}
 function toBase64(text){const bytes=new TextEncoder().encode(text);let s='';for(let i=0;i<bytes.length;i+=0x8000)s+=String.fromCharCode(...bytes.subarray(i,i+0x8000));return btoa(s)}
 function fromBase64(value){const binary=atob(value.replace(/\s/g,''));const bytes=new Uint8Array(binary.length);for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);return new TextDecoder().decode(bytes)}
