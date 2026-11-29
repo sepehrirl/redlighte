@@ -62,10 +62,12 @@ async function inbox(db,user,cors,archived=false){
  COALESCE(c.title,(SELECT COALESCE(u.display_name,cm2.username) FROM conversation_members cm2 LEFT JOIN users u ON u.user_id=cm2.user_id WHERE cm2.conversation_id=c.id AND cm2.user_id<>? LIMIT 1),'گفتگو') AS title,
  c.created_at,c.updated_at,
  (SELECT body FROM messages m WHERE m.conversation_id=c.id AND m.deleted_at IS NULL ORDER BY m.created_at DESC LIMIT 1) lastMessage,
- (SELECT created_at FROM messages m WHERE m.conversation_id=c.id AND m.deleted_at IS NULL ORDER BY m.created_at DESC LIMIT 1) lastMessageAt
+ (SELECT created_at FROM messages m WHERE m.conversation_id=c.id AND m.deleted_at IS NULL ORDER BY m.created_at DESC LIMIT 1) lastMessageAt,
+ (SELECT COUNT(*) FROM messages unread WHERE unread.conversation_id=c.id AND unread.deleted_at IS NULL AND unread.sender_id<>cm.user_id AND (cm.last_read_at IS NULL OR unread.created_at>cm.last_read_at)) AS unreadCount,
+ (SELECT COUNT(*) FROM conversation_members gm WHERE gm.conversation_id=c.id) AS memberCount
  FROM conversations c JOIN conversation_members cm ON cm.conversation_id=c.id LEFT JOIN conversation_user_settings us ON us.conversation_id=c.id AND us.user_id=cm.user_id
  WHERE cm.user_id=? AND COALESCE(us.archived,0)=? ORDER BY COALESCE(lastMessageAt,c.updated_at) DESC LIMIT 100`).bind(user.id,user.id,archived?1:0).all();
- return json({conversations:(r.results||[]).map(x=>({id:x.id,type:x.type,title:x.title||'',lastMessage:x.lastMessage||'',updatedAt:x.lastMessageAt||x.updated_at}))},200,cors)
+ return json({conversations:(r.results||[]).map(x=>({id:x.id,type:x.type,title:x.title||'',lastMessage:x.lastMessage||'',updatedAt:x.lastMessageAt||x.updated_at,unreadCount:Number(x.unreadCount)||0,memberCount:Number(x.memberCount)||0}))},200,cors)
 }
 async function lookupUser(env,current,username,cors){
  const u=username.replace(/^@/,'').toLowerCase();if(!USERNAME.test(u))return json({error:'Invalid username.'},400,cors);if(u===current.username)return json({user:null},200,cors);
