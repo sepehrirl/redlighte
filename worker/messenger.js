@@ -150,8 +150,8 @@ async function getMessages(db,user,id,q,cors){
  const member=await db.prepare('SELECT 1 FROM conversation_members WHERE conversation_id=? AND user_id=?').bind(id,user.id).first();if(!member)return json({error:'Conversation not found.'},404,cors);
  const now=Date.now();await db.prepare('UPDATE conversation_members SET last_read_at=? WHERE conversation_id=? AND user_id=?').bind(now,id,user.id).run();
  const r=q.trim()
-  ? await db.prepare('SELECT id,sender_id AS senderId,sender_username AS senderUsername,body AS text,created_at AS createdAt,edited_at AS editedAt,reply_to_id AS replyToId FROM messages WHERE conversation_id=? AND deleted_at IS NULL AND body LIKE ? ORDER BY created_at DESC LIMIT 100').bind(id,'%'+q.trim().slice(0,100)+'%').all()
-  : await db.prepare('SELECT id,sender_id AS senderId,sender_username AS senderUsername,body AS text,created_at AS createdAt,edited_at AS editedAt,reply_to_id AS replyToId FROM messages WHERE conversation_id=? AND deleted_at IS NULL ORDER BY created_at DESC LIMIT 100').bind(id).all();
+  ? await db.prepare('SELECT m.id,m.sender_id AS senderId,m.sender_username AS senderUsername,m.body AS text,m.created_at AS createdAt,m.edited_at AS editedAt,mr.reply_to_message_id AS replyToId FROM messages m LEFT JOIN message_replies mr ON mr.message_id=m.id WHERE m.conversation_id=? AND m.deleted_at IS NULL AND m.body LIKE ? ORDER BY m.created_at DESC LIMIT 100').bind(id,'%'+q.trim().slice(0,100)+'%').all()
+  : await db.prepare('SELECT m.id,m.sender_id AS senderId,m.sender_username AS senderUsername,m.body AS text,m.created_at AS createdAt,m.edited_at AS editedAt,mr.reply_to_message_id AS replyToId FROM messages m LEFT JOIN message_replies mr ON mr.message_id=m.id WHERE m.conversation_id=? AND m.deleted_at IS NULL ORDER BY m.created_at DESC LIMIT 100').bind(id).all();
  return json({messages:(r.results||[]).reverse()},200,cors)
 }
 async function sendMessage(req,env,db,user,id,cors){
@@ -160,7 +160,7 @@ async function sendMessage(req,env,db,user,id,cors){
  if(member.type==='channel'&&member.official)return json({error:'Official channel is read-only.'},403,cors);
  if(nonce){const prior=await db.prepare('SELECT id,conversation_id AS conversationId,sender_id AS senderId,sender_username AS senderUsername,body AS text,created_at AS createdAt FROM messages WHERE sender_id=? AND client_nonce=?').bind(user.id,nonce).first();if(prior)return json({ok:true,message:prior,replayed:true},200,cors)}
  if(replyToId){const parent=await db.prepare('SELECT 1 FROM messages WHERE id=? AND conversation_id=? AND deleted_at IS NULL').bind(replyToId,id).first();if(!parent)return json({error:'Reply target not found.'},404,cors)}
- const mid=crypto.randomUUID(),now=Date.now();await db.prepare('INSERT INTO messages(id,conversation_id,sender_id,sender_username,body,created_at,client_nonce,reply_to_id) VALUES(?,?,?,?,?,?,?,?)').bind(mid,id,user.id,user.username,text,now,nonce,replyToId).run();await db.prepare('UPDATE conversations SET updated_at=? WHERE id=?').bind(now,id).run();
+ const mid=crypto.randomUUID(),now=Date.now();await db.prepare('INSERT INTO messages(id,conversation_id,sender_id,sender_username,body,created_at,client_nonce) VALUES(?,?,?,?,?,?,?)').bind(mid,id,user.id,user.username,text,now,nonce).run();if(replyToId)await db.prepare('INSERT INTO message_replies(message_id,reply_to_message_id) VALUES(?,?)').bind(mid,replyToId).run();await db.prepare('UPDATE conversations SET updated_at=? WHERE id=?').bind(now,id).run();
  const message={id:mid,conversationId:id,senderId:user.id,senderUsername:user.username,text,createdAt:now};
  try{const stub=env.CONVERSATIONS.get(env.CONVERSATIONS.idFromName('messenger:'+id));await stub.fetch('https://conversation-context.internal/messenger/broadcast',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:'MESSAGE',message})})}catch(e){console.error('MESSENGER_BROADCAST_ERROR',e)}
  return json({ok:true,message},201,cors)
