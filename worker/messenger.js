@@ -29,15 +29,15 @@ export async function handleMessenger(request,env,ctx,url){
       if(action==='messages'&&request.method==='POST')return appendRequestMessage(request,db,user,id,cors);
       if(request.method==='POST')return decideRequest(db,user,id,action,cors);
     }
-    const groupInvite=p.match(/^\/api\/messenger\/groups\/([^/]+)\/invite$/);
+    const groupMembers=p.match(/^\/api\/messenger\/groups\/([^/]+)\/members(?:\/([^/]+))?$/);\n    if(groupMembers&&request.method==='GET'&&!groupMembers[2])return groupMembersList(db,user,groupMembers[1],cors);\n    if(groupMembers&&request.method==='DELETE'&&groupMembers[2])return removeGroupMember(db,user,groupMembers[1],groupMembers[2],cors);\n    const groupInvite=p.match(/^\/api\/messenger\/groups\/([^/]+)\/invite$/);
     if(groupInvite&&request.method==='POST')return inviteGroup(request,env,db,user,groupInvite[1],cors);
     const convInvite=p.match(/^\/api\/messenger\/groups\/invites\/([^/]+)\/(accept|decline)$/);
     if(convInvite&&request.method==='POST')return decideGroupInvite(db,user,convInvite[1],convInvite[2],cors);
-    const messageItem=p.match(/^\/api\/messenger\/conversations\/([^/]+)\/messages\/([^/]+)$/);
+    const settings=p.match(/^\/api\/messenger\/conversations\/([^/]+)\/settings$/);\n    if(settings&&(request.method==='GET'||request.method==='PUT'))return conversationSettings(request,db,user,settings[1],cors);\n    const leave=p.match(/^\/api\/messenger\/conversations\/([^/]+)\/leave$/);\n    if(leave&&request.method==='POST')return leaveConversation(db,user,leave[1],cors);\n    const pin=p.match(/^\/api\/messenger\/conversations\/([^/]+)\/messages\/([^/]+)\/pin$/);\n    if(pin&&(request.method==='POST'||request.method==='DELETE'))return pinMessage(db,user,pin[1],pin[2],request.method,cors);\n    const messageItem=p.match(/^\/api\/messenger\/conversations\/([^/]+)\/messages\/([^/]+)$/);
     if(messageItem&&(request.method==='PATCH'||request.method==='DELETE'))return mutateMessage(request,db,user,messageItem[1],messageItem[2],cors);
     const messages=p.match(/^\/api\/messenger\/conversations\/([^/]+)\/messages$/);
     if(messages){
-      if(request.method==='GET')return getMessages(db,user,messages[1],cors);
+      if(request.method==='GET')return getMessages(db,user,messages[1],url.searchParams.get('q')||'',cors);
       if(request.method==='POST')return sendMessage(request,env,db,user,messages[1],cors);
     }
     const ws=p.match(/^\/api\/messenger\/conversations\/([^/]+)\/ws$/);
@@ -137,21 +137,49 @@ async function decideGroupInvite(db,user,id,action,cors){
  if(action==='accept'){await db.batch([db.prepare("UPDATE groups_invites SET status='accepted' WHERE id=?").bind(id),db.prepare("INSERT OR IGNORE INTO conversation_members(conversation_id,user_id,username,role,joined_at) VALUES(?,?,?,'member',?)").bind(inv.conversation_id,user.id,user.username,Date.now())]);}
  else await db.prepare("UPDATE groups_invites SET status='declined' WHERE id=?").bind(id).run();return json({ok:true,status:action},200,cors)
 }
-async function getMessages(db,user,id,cors){
+async function getMessages(db,user,id,q,cors){
  const member=await db.prepare('SELECT 1 FROM conversation_members WHERE conversation_id=? AND user_id=?').bind(id,user.id).first();if(!member)return json({error:'Conversation not found.'},404,cors);
  const now=Date.now();await db.prepare('UPDATE conversation_members SET last_read_at=? WHERE conversation_id=? AND user_id=?').bind(now,id,user.id).run();
- const r=await db.prepare('SELECT id,sender_id AS senderId,sender_username AS senderUsername,body AS text,created_at AS createdAt,edited_at AS editedAt FROM messages WHERE conversation_id=? AND deleted_at IS NULL ORDER BY created_at DESC LIMIT 100').bind(id).all();
+ const r=q.trim()
+  ? await db.prepare('SELECT id,sender_id AS senderId,sender_username AS senderUsername,body AS text,created_at AS createdAt,edited_at AS editedAt,reply_to_id AS replyToId FROM messages WHERE conversation_id=? AND deleted_at IS NULL AND body LIKE ? ORDER BY created_at DESC LIMIT 100').bind(id,'%'+q.trim().slice(0,100)+'%').all()
+  : await db.prepare('SELECT id,sender_id AS senderId,sender_username AS senderUsername,body AS text,created_at AS createdAt,edited_at AS editedAt,reply_to_id AS replyToId FROM messages WHERE conversation_id=? AND deleted_at IS NULL ORDER BY created_at DESC LIMIT 100').bind(id).all();
  return json({messages:(r.results||[]).reverse()},200,cors)
 }
 async function sendMessage(req,env,db,user,id,cors){
- const b=await body(req),text=cleanText(b.text),nonce=typeof b.clientNonce==='string'?b.clientNonce.slice(0,80):null;if(!text)return json({error:'Message is required.'},400,cors);
+ const b=await body(req),text=cleanText(b.text),nonce=typeof b.clientNonce==='string'?b.clientNonce.slice(0,80):null,replyToId=typeof b.replyToId==='string'?b.replyToId:null;if(!text)return json({error:'Message is required.'},400,cors);
  const member=await db.prepare('SELECT c.type,c.official FROM conversations c JOIN conversation_members m ON m.conversation_id=c.id WHERE c.id=? AND m.user_id=?').bind(id,user.id).first();if(!member)return json({error:'Conversation not found.'},404,cors);
  if(member.type==='channel'&&member.official)return json({error:'Official channel is read-only.'},403,cors);
  if(nonce){const prior=await db.prepare('SELECT id,conversation_id AS conversationId,sender_id AS senderId,sender_username AS senderUsername,body AS text,created_at AS createdAt FROM messages WHERE sender_id=? AND client_nonce=?').bind(user.id,nonce).first();if(prior)return json({ok:true,message:prior,replayed:true},200,cors)}
- const mid=crypto.randomUUID(),now=Date.now();await db.prepare('INSERT INTO messages(id,conversation_id,sender_id,sender_username,body,created_at,client_nonce) VALUES(?,?,?,?,?,?,?)').bind(mid,id,user.id,user.username,text,now,nonce).run();await db.prepare('UPDATE conversations SET updated_at=? WHERE id=?').bind(now,id).run();
+ if(replyToId){const parent=await db.prepare('SELECT 1 FROM messages WHERE id=? AND conversation_id=? AND deleted_at IS NULL').bind(replyToId,id).first();if(!parent)return json({error:'Reply target not found.'},404,cors)}\n const mid=crypto.randomUUID(),now=Date.now();await db.prepare('INSERT INTO messages(id,conversation_id,sender_id,sender_username,body,created_at,client_nonce,reply_to_id) VALUES(?,?,?,?,?,?,?,?)').bind(mid,id,user.id,user.username,text,now,nonce,replyToId).run();await db.prepare('UPDATE conversations SET updated_at=? WHERE id=?').bind(now,id).run();
  const message={id:mid,conversationId:id,senderId:user.id,senderUsername:user.username,text,createdAt:now};
  try{const stub=env.CONVERSATIONS.get(env.CONVERSATIONS.idFromName('messenger:'+id));await stub.fetch('https://conversation-context.internal/messenger/broadcast',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:'MESSAGE',message})})}catch(e){console.error('MESSENGER_BROADCAST_ERROR',e)}
  return json({ok:true,message},201,cors)
+}
+async function groupMembersList(db,user,id,cors){
+ const access=await db.prepare("SELECT 1 FROM conversation_members cm JOIN conversations c ON c.id=cm.conversation_id WHERE cm.conversation_id=? AND cm.user_id=? AND c.type='group'").bind(id,user.id).first();if(!access)return json({error:'Group not found.'},404,cors);
+ const r=await db.prepare('SELECT cm.user_id AS id,cm.username,COALESCE(u.display_name,cm.username) AS name,cm.role,cm.joined_at AS joinedAt FROM conversation_members cm LEFT JOIN users u ON u.user_id=cm.user_id WHERE cm.conversation_id=? ORDER BY cm.joined_at').bind(id).all();return json({members:r.results||[]},200,cors)
+}
+async function removeGroupMember(db,user,id,targetId,cors){
+ const actor=await db.prepare("SELECT role FROM conversation_members WHERE conversation_id=? AND user_id=?").bind(id,user.id).first();if(!actor||!['owner','admin'].includes(actor.role))return json({error:'Only group admins can remove members.'},403,cors);
+ const target=await db.prepare('SELECT role FROM conversation_members WHERE conversation_id=? AND user_id=?').bind(id,targetId).first();if(!target)return json({error:'Member not found.'},404,cors);if(target.role==='owner')return json({error:'Transfer ownership before removing the owner.'},409,cors);
+ await db.prepare('DELETE FROM conversation_members WHERE conversation_id=? AND user_id=?').bind(id,targetId).run();return json({ok:true},200,cors)
+}
+async function leaveConversation(db,user,id,cors){
+ const c=await db.prepare("SELECT type FROM conversations WHERE id=?").bind(id).first();if(!c||c.type!=='group')return json({error:'Only group conversations can be left.'},400,cors);
+ const member=await db.prepare('SELECT role FROM conversation_members WHERE conversation_id=? AND user_id=?').bind(id,user.id).first();if(!member)return json({error:'Group not found.'},404,cors);
+ if(member.role==='owner'){const successor=await db.prepare("SELECT user_id FROM conversation_members WHERE conversation_id=? AND user_id<>? ORDER BY CASE role WHEN 'admin' THEN 0 ELSE 1 END,joined_at LIMIT 1").bind(id,user.id).first();if(successor)await db.prepare("UPDATE conversation_members SET role='owner' WHERE conversation_id=? AND user_id=?").bind(id,successor.user_id).run();else await db.prepare('DELETE FROM conversations WHERE id=?').bind(id).run()}
+ await db.prepare('DELETE FROM conversation_members WHERE conversation_id=? AND user_id=?').bind(id,user.id).run();return json({ok:true},200,cors)
+}
+async function conversationSettings(req,db,user,id,cors){
+ const member=await db.prepare('SELECT 1 FROM conversation_members WHERE conversation_id=? AND user_id=?').bind(id,user.id).first();if(!member)return json({error:'Conversation not found.'},404,cors);
+ if(req.method==='GET'){const v=await db.prepare('SELECT archived,muted FROM conversation_user_settings WHERE conversation_id=? AND user_id=?').bind(id,user.id).first();return json({archived:Boolean(v?.archived),muted:Boolean(v?.muted)},200,cors)}
+ const b=await body(req);await db.prepare('INSERT INTO conversation_user_settings(conversation_id,user_id,archived,muted) VALUES(?,?,?,?) ON CONFLICT(conversation_id,user_id) DO UPDATE SET archived=excluded.archived,muted=excluded.muted').bind(id,user.id,b.archived?1:0,b.muted?1:0).run();return json({ok:true},200,cors)
+}
+async function pinMessage(db,user,conversationId,messageId,method,cors){
+ const member=await db.prepare("SELECT cm.role,c.type FROM conversation_members cm JOIN conversations c ON c.id=cm.conversation_id WHERE cm.conversation_id=? AND cm.user_id=?").bind(conversationId,user.id).first();if(!member)return json({error:'Conversation not found.'},404,cors);
+ if(member.type==='group'&&!['owner','admin'].includes(member.role))return json({error:'Only group admins can pin messages.'},403,cors);
+ const msg=await db.prepare('SELECT 1 FROM messages WHERE id=? AND conversation_id=? AND deleted_at IS NULL').bind(messageId,conversationId).first();if(!msg)return json({error:'Message not found.'},404,cors);
+ if(method==='POST')await db.prepare('INSERT OR IGNORE INTO pinned_messages(conversation_id,message_id,pinned_by,pinned_at) VALUES(?,?,?,?)').bind(conversationId,messageId,user.id,Date.now()).run();else await db.prepare('DELETE FROM pinned_messages WHERE conversation_id=? AND message_id=?').bind(conversationId,messageId).run();return json({ok:true,pinned:method==='POST'},200,cors)
 }
 async function mutateMessage(req,db,user,conversationId,messageId,cors){
  const member=await db.prepare('SELECT 1 FROM conversation_members WHERE conversation_id=? AND user_id=?').bind(conversationId,user.id).first();if(!member)return json({error:'Conversation not found.'},404,cors);
