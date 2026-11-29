@@ -20,6 +20,7 @@ export async function handleMessenger(request,env,ctx,url){
     if(p==='/api/messenger/requests'&&request.method==='POST')return createRequest(request,env,db,user,cors);
     if(p==='/api/messenger/groups'&&request.method==='GET')return groups(db,user,cors);
     if(p==='/api/messenger/groups/invites'&&request.method==='GET')return groupInvites(db,user,cors);
+    if(p==='/api/messenger/groups/invites'&&request.method==='GET')return groupInvites(db,user,cors);
     if(p==='/api/messenger/groups'&&request.method==='POST')return createGroup(request,db,user,cors);
     if(p==='/api/messenger/channel'&&request.method==='GET')return channel(env,db,cors);
     const userMatch=p.match(/^\/api\/messenger\/users\/([^/]+)$/);
@@ -34,6 +35,8 @@ export async function handleMessenger(request,env,ctx,url){
     if(groupInvite&&request.method==='POST')return inviteGroup(request,env,db,user,groupInvite[1],cors);
     const convInvite=p.match(/^\/api\/messenger\/groups\/invites\/([^/]+)\/(accept|decline)$/);
     if(convInvite&&request.method==='POST')return decideGroupInvite(db,user,convInvite[1],convInvite[2],cors);
+    const messageItem=p.match(/^\/api\/messenger\/conversations\/([^/]+)\/messages\/([^/]+)$/);
+    if(messageItem&&(request.method==='PATCH'||request.method==='DELETE'))return mutateMessage(request,db,user,messageItem[1],messageItem[2],cors);
     const messages=p.match(/^\/api\/messenger\/conversations\/([^/]+)\/messages$/);
     if(messages){
       if(request.method==='GET')return getMessages(db,user,messages[1],cors);
@@ -112,6 +115,7 @@ async function appendRequestMessage(req,db,user,id,cors){
  if(!r)return json({error:'Pending request not found.'},404,cors);
  const now=Date.now();await db.prepare('INSERT INTO message_request_messages(id,request_id,sender_id,body,created_at) VALUES(?,?,?,?,?)').bind(crypto.randomUUID(),id,user.id,text,now).run();await db.prepare('UPDATE message_requests SET updated_at=? WHERE id=?').bind(now,id).run();return json({ok:true,createdAt:now},201,cors)
 }
+async function groupInvites(db,user,cors){const r=await db.prepare("SELECT id,conversation_id AS conversationId,invited_by AS invitedBy,created_at AS createdAt FROM groups_invites WHERE invited_user_id=? AND status='pending' ORDER BY created_at DESC LIMIT 100").bind(user.id).all();return json({invites:r.results||[]},200,cors)}
 async function groups(db,user,cors){
  const r=await db.prepare("SELECT c.id,c.title,c.created_at FROM conversations c JOIN conversation_members m ON m.conversation_id=c.id WHERE c.type='group' AND m.user_id=? ORDER BY c.updated_at DESC LIMIT 100").bind(user.id).all();return json({groups:r.results||[]},200,cors)
 }
@@ -137,6 +141,7 @@ async function decideGroupInvite(db,user,id,action,cors){
 }
 async function getMessages(db,user,id,cors){
  const member=await db.prepare('SELECT 1 FROM conversation_members WHERE conversation_id=? AND user_id=?').bind(id,user.id).first();if(!member)return json({error:'Conversation not found.'},404,cors);
+ const now=Date.now();await db.prepare('UPDATE conversation_members SET last_read_at=? WHERE conversation_id=? AND user_id=?').bind(now,id,user.id).run();
  const r=await db.prepare('SELECT id,sender_id AS senderId,sender_username AS senderUsername,body AS text,created_at AS createdAt,edited_at AS editedAt FROM messages WHERE conversation_id=? AND deleted_at IS NULL ORDER BY created_at DESC LIMIT 100').bind(id).all();
  return json({messages:(r.results||[]).reverse()},200,cors)
 }
