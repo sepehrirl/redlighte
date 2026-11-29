@@ -120,7 +120,7 @@ async function createRequest(req,env,db,user,cors){
  return json({requestId:id,status:'pending'},old?200:201,cors)
 }
 async function requests(db,user,cors){
- const r=await db.prepare(`SELECT id,sender_id,sender_username,recipient_id,recipient_username,status,initial_message,created_at,updated_at FROM message_requests WHERE (recipient_id=? AND status='pending') OR (sender_id=? AND status='pending') ORDER BY created_at DESC LIMIT 100`).bind(user.id,user.id).all();
+ const r=await db.prepare(`SELECT r.id,r.sender_id,r.sender_username,r.recipient_id,r.recipient_username,r.status,r.initial_message,r.created_at,r.updated_at,COALESCE(s.display_name,r.sender_username) AS sender_name,s.avatar AS sender_avatar,COALESCE(t.display_name,r.recipient_username) AS recipient_name,t.avatar AS recipient_avatar FROM message_requests r LEFT JOIN users s ON s.user_id=r.sender_id LEFT JOIN users t ON t.user_id=r.recipient_id WHERE (r.recipient_id=? AND r.status='pending') OR (r.sender_id=? AND r.status='pending') ORDER BY r.created_at DESC LIMIT 100`).bind(user.id,user.id).all();
  return json({requests:r.results||[]},200,cors)
 }
 async function decideRequest(db,user,id,action,cors){
