@@ -24,6 +24,22 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Validate Messenger JavaScript syntax and bindings
+        run: |
+          set -e
+          node --check messenger/app.js
+          node --check messenger/sw.js
+          node --input-type=module --check < worker/messenger.js
+          node --input-type=module --check < worker/index.js
+          node <<'NODE'
+          const fs = require('node:fs');
+          const config = JSON.parse(fs.readFileSync('wrangler.jsonc', 'utf8'));
+          const api = fs.readFileSync('worker/messenger.js', 'utf8');
+          if (!config.d1_databases?.some(x => x.binding === 'MESSENGER_DB')) throw new Error('Missing Messenger D1 binding');
+          if (!config.durable_objects?.bindings?.some(x => x.name === 'MESSENGER_ROOMS')) throw new Error('Missing Messenger DO binding');
+          if (!api.includes("core.fetch(authReq,env,ctx)")) throw new Error('Shared Redlighte authentication check missing');
+          console.log('Messenger syntax and configuration checks passed.');
+          NODE
       - name: Check application and Worker JavaScript syntax
         run: |
           set -e
