@@ -32,7 +32,7 @@ jobs:
           const api = fs.readFileSync('worker/messenger.js','utf8');
           if (manifest.start_url !== '/messenger/' || manifest.display !== 'standalone') throw new Error('Invalid Messenger PWA manifest');
           if (!wrangler.d1_databases?.some(x => x.binding === 'MESSENGER_DB')) throw new Error('Missing Messenger D1 binding');
-          if (!wrangler.durable_objects?.bindings?.some(x => x.name === 'MESSENGER_ROOMS' && x.class_name === 'MessengerConversationDurableObject')) throw new Error('Missing Messenger realtime binding');
+          if (!wrangler.durable_objects?.bindings?.some(x => x.name === 'CONVERSATIONS' && x.class_name === 'ConversationContextDurableObject')) throw new Error('Missing shared conversation Durable Object binding');
           if (!worker.includes('handleMessenger') || !api.includes("core.fetch(authReq,env,ctx)")) throw new Error('Messenger route or shared Redlighte auth is missing');
           console.log('Messenger manifest, D1, Durable Object and shared auth checks passed.');
           NODE
