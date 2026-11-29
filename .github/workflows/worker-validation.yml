@@ -4,12 +4,26 @@ on:
   pull_request:
     paths:
       - "worker/**"
+      - "auth.js"
+      - "account/**"
+      - "google-login.js"
+      - "room/**"
+      - "game/**"
+      - "vault/**"
+      - "index.html"
       - "wrangler.jsonc"
       - ".github/workflows/worker-validation.yml"
   push:
     branches: [main]
     paths:
       - "worker/**"
+      - "auth.js"
+      - "account/**"
+      - "google-login.js"
+      - "room/**"
+      - "game/**"
+      - "vault/**"
+      - "index.html"
       - "wrangler.jsonc"
       - ".github/workflows/worker-validation.yml"
 
@@ -42,6 +56,23 @@ jobs:
           for file in worker/*.js; do
             node --input-type=module --check < "$file"
           done
+      - name: Check shared account and service authentication JavaScript
+        run: |
+          set -e
+          node --check auth.js
+          node --check account/auth-ui.js
+          node --check google-login.js
+          node --check room/app.js
+          node --check game/game.js
+          node --check vault/v3.js
+          node <<'NODE'
+          const fs = require('node:fs');
+          const html = fs.readFileSync('account/index.html', 'utf8');
+          const scripts = [...html.matchAll(/<script>([\\s\\S]*?)<\\/script>/g)];
+          if (scripts.length !== 1) throw new Error('Expected exactly one inline Account application script');
+          fs.writeFileSync('/tmp/account-inline.js', scripts[0][1]);
+          NODE
+          node --check /tmp/account-inline.js
       - name: Test Memory 2.0 retrieval and migration compatibility
         run: node --experimental-default-type=module --test worker/memory.test.mjs
       - name: Validate conversation Durable Object binding
