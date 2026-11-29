@@ -13,7 +13,7 @@ export async function handleMessenger(request,env,ctx,url){
   const user=session,db=env.MESSENGER_DB,p=url.pathname;
   try{
     if(p==='/api/messenger/health'&&request.method==='GET')return json({ok:true,service:'messenger',storage:'ready'},200,cors);
-    if(p==='/api/messenger/inbox'&&request.method==='GET')return inbox(db,user,cors);
+    if(p==='/api/messenger/inbox'&&request.method==='GET')return inbox(db,user,cors,url.searchParams.get('archived')==='1');
     if(p==='/api/messenger/requests'&&request.method==='GET')return requests(db,user,cors);
     if(p==='/api/messenger/requests'&&request.method==='POST')return createRequest(request,env,db,user,cors);
     if(p==='/api/messenger/groups'&&request.method==='GET')return groups(db,user,cors);
@@ -55,7 +55,7 @@ export async function handleMessenger(request,env,ctx,url){
   }catch(e){console.error('MESSENGER_API_ERROR',e);return json({error:'Messenger request failed.',code:'MESSENGER_INTERNAL_ERROR'},500,cors)}
 }
 
-async function inbox(db,user,cors){
+async function inbox(db,user,cors,archived=false){
  const r=await db.prepare(`SELECT c.id,c.type,
  COALESCE(c.title,(SELECT COALESCE(u.display_name,cm2.username) FROM conversation_members cm2 LEFT JOIN users u ON u.user_id=cm2.user_id WHERE cm2.conversation_id=c.id AND cm2.user_id<>? LIMIT 1),'گفتگو') AS title,
  c.created_at,c.updated_at,
