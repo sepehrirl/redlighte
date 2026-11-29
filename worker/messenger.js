@@ -12,6 +12,7 @@ export async function handleMessenger(request,env,ctx,url){
   if(!session?.id||!session?.username)return json({error:'Authentication required.',code:'UNAUTHORIZED'},401,cors);
   const user=session,db=env.MESSENGER_DB,p=url.pathname;
   try{
+    if(p==='/api/messenger/profile'&&request.method==='GET')return currentProfile(env,db,user,cors);
     if(p==='/api/messenger/health'&&request.method==='GET')return json({ok:true,service:'messenger',storage:'ready'},200,cors);
     if(p==='/api/messenger/inbox'&&request.method==='GET')return inbox(db,user,cors,url.searchParams.get('archived')==='1');
     if(p==='/api/messenger/requests'&&request.method==='GET')return requests(db,user,cors);
@@ -22,7 +23,7 @@ export async function handleMessenger(request,env,ctx,url){
     if(p==='/api/messenger/groups'&&request.method==='POST')return createGroup(request,db,user,cors);
     if(p==='/api/messenger/channel'&&request.method==='GET')return channel(env,db,cors);
     const userMatch=p.match(/^\/api\/messenger\/users\/([^/]+)$/);
-    if(userMatch&&request.method==='GET')return lookupUser(env,user,decodeURIComponent(userMatch[1]),cors);
+    if(userMatch&&request.method==='GET')return lookupUser(env,db,user,decodeURIComponent(userMatch[1]),cors);
     const reqMatch=p.match(/^\/api\/messenger\/requests\/([^/]+)\/(accept|decline|block|delete|messages)$/);
     if(reqMatch){
       const id=reqMatch[1],action=reqMatch[2];
@@ -59,6 +60,8 @@ export async function handleMessenger(request,env,ctx,url){
 
 async function inbox(db,user,cors,archived=false){
  const r=await db.prepare(`SELECT c.id,c.type,
+ CASE WHEN c.type='direct' THEN (SELECT cm2.username FROM conversation_members cm2 WHERE cm2.conversation_id=c.id AND cm2.user_id<>? LIMIT 1) END AS peerUsername,
+ CASE WHEN c.type='direct' THEN (SELECT u.avatar FROM conversation_members cm2 LEFT JOIN users u ON u.user_id=cm2.user_id WHERE cm2.conversation_id=c.id AND cm2.user_id<>? LIMIT 1) END AS peerAvatar,
  COALESCE(c.title,(SELECT COALESCE(u.display_name,cm2.username) FROM conversation_members cm2 LEFT JOIN users u ON u.user_id=cm2.user_id WHERE cm2.conversation_id=c.id AND cm2.user_id<>? LIMIT 1),'گفتگو') AS title,
  c.created_at,c.updated_at,
  (SELECT body FROM messages m WHERE m.conversation_id=c.id AND m.deleted_at IS NULL ORDER BY m.created_at DESC LIMIT 1) lastMessage,
@@ -66,23 +69,39 @@ async function inbox(db,user,cors,archived=false){
  (SELECT COUNT(*) FROM messages unread WHERE unread.conversation_id=c.id AND unread.deleted_at IS NULL AND unread.sender_id<>cm.user_id AND (cm.last_read_at IS NULL OR unread.created_at>cm.last_read_at)) AS unreadCount,
  (SELECT COUNT(*) FROM conversation_members gm WHERE gm.conversation_id=c.id) AS memberCount
  FROM conversations c JOIN conversation_members cm ON cm.conversation_id=c.id LEFT JOIN conversation_user_settings us ON us.conversation_id=c.id AND us.user_id=cm.user_id
- WHERE cm.user_id=? AND COALESCE(us.archived,0)=? ORDER BY COALESCE(lastMessageAt,c.updated_at) DESC LIMIT 100`).bind(user.id,user.id,archived?1:0).all();
- return json({conversations:(r.results||[]).map(x=>({id:x.id,type:x.type,title:x.title||'',lastMessage:x.lastMessage||'',updatedAt:x.lastMessageAt||x.updated_at,unreadCount:Number(x.unreadCount)||0,memberCount:Number(x.memberCount)||0}))},200,cors)
+ WHERE cm.user_id=? AND COALESCE(us.archived,0)=? ORDER BY COALESCE(lastMessageAt,c.updated_at) DESC LIMIT 100`).bind(user.id,user.id,user.id,user.id,archived?1:0).all();
+ return json({conversations:(r.results||[]).map(x=>({id:x.id,type:x.type,title:x.title||'',peerUsername:x.peerUsername||null,peerAvatar:validAvatar(x.peerAvatar),lastMessage:x.lastMessage||'',updatedAt:x.lastMessageAt||x.updated_at,unreadCount:Number(x.unreadCount)||0,memberCount:Number(x.memberCount)||0}))},200,cors)
 }
-async function lookupUser(env,current,username,cors){
+async function readPublicProfile(env,username){
+ const r=await fetch(`https://api.github.com/repos/${DATA_REPO}/contents/users/${encodeURIComponent(username)}/data.json?ref=main`,{headers:gh(env)});
+ if(r.status===404)return null;if(!r.ok)throw new Error('Account directory unavailable.');
+ const x=await r.json(),raw=atob(x.content.replace(/\n/g,'')),bytes=Uint8Array.from(raw,ch=>ch.charCodeAt(0)),data=JSON.parse(new TextDecoder().decode(bytes));
+ if(!data?.user?.id)return null;
+ return {id:data.user.id,username:data.user.username,name:data.user.name,avatar:validAvatar(data.settings?.avatar)};
+}
+async function cachePublicProfile(db,profile){
+ const now=Date.now();
+ await db.prepare('INSERT INTO users(user_id,username,display_name,avatar,created_at) VALUES(?,?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET username=excluded.username,display_name=excluded.display_name,avatar=excluded.avatar')
+ .bind(profile.id,profile.username,profile.name||profile.username,profile.avatar,now).run();
+}
+async function currentProfile(env,db,user,cors){
+ const profile=await readPublicProfile(env,user.username);
+ if(!profile||profile.id!==user.id)return json({error:'Account profile not found.'},404,cors);
+ await cachePublicProfile(db,profile);
+ return json({user:profile},200,cors);
+}
+async function lookupUser(env,db,current,username,cors){
  const u=username.replace(/^@/,'').toLowerCase();if(!USERNAME.test(u))return json({error:'Invalid username.'},400,cors);if(u===current.username)return json({user:null},200,cors);
- const r=await fetch(`https://api.github.com/repos/${DATA_REPO}/contents/users/${encodeURIComponent(u)}/data.json?ref=main`,{headers:gh(env)});
- if(r.status===404)return json({user:null},200,cors);if(!r.ok)throw new Error('Account directory unavailable.');
- const x=await r.json(),raw=atob(x.content.replace(/\n/g,'')),bytes=Uint8Array.from(raw,c=>c.charCodeAt(0)),data=JSON.parse(new TextDecoder().decode(bytes));
- if(!data?.user?.id)return json({user:null},200,cors);
- return json({user:{id:data.user.id,username:data.user.username,name:data.user.name}},200,cors)
+ const profile=await readPublicProfile(env,u);
+ if(profile)await cachePublicProfile(db,profile);
+ return json({user:profile},200,cors)
 }
 async function createRequest(req,env,db,user,cors){
  const b=await body(req),username=String(b.username||'').trim().replace(/^@/,'').toLowerCase(),text=cleanText(b.text);
  if(!USERNAME.test(username)||!text)return json({error:'Username and a text message are required.'},400,cors);
  const targetRes=await fetch(`https://api.github.com/repos/${DATA_REPO}/contents/users/${encodeURIComponent(username)}/data.json?ref=main`,{headers:gh(env)});
  if(!targetRes.ok)return json({error:'User not found.'},404,cors);
- const x=await targetRes.json(),raw=atob(x.content.replace(/\n/g,'')),target=JSON.parse(new TextDecoder().decode(Uint8Array.from(raw,c=>c.charCodeAt(0)))).user;
+ const x=await targetRes.json(),raw=atob(x.content.replace(/\n/g,'')),targetData=JSON.parse(new TextDecoder().decode(Uint8Array.from(raw,ch=>ch.charCodeAt(0)))),target=targetData.user,targetAvatar=validAvatar(targetData.settings?.avatar);
  if(!target?.id||target.id===user.id)return json({error:'Invalid recipient.'},400,cors);
  const blocked=await db.prepare('SELECT 1 FROM blocks WHERE (blocker_id=? AND blocked_id=?) OR (blocker_id=? AND blocked_id=?)').bind(user.id,target.id,target.id,user.id).first();
  if(blocked)return json({error:'This conversation is unavailable.'},403,cors);
@@ -93,14 +112,15 @@ async function createRequest(req,env,db,user,cors){
  const reverse=await db.prepare("SELECT id,status FROM message_requests WHERE sender_id=? AND recipient_id=? AND status='pending'").bind(target.id,user.id).first();
  if(reverse)return json({requestId:reverse.id,status:'incoming_pending',message:'This user has already requested to message you.'},200,cors);
  const id=old?.id||crypto.randomUUID(),now=Date.now();
- await db.prepare(`INSERT INTO users(user_id,username,display_name,created_at) VALUES(?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET username=excluded.username,display_name=excluded.display_name`).bind(user.id,user.username,user.name,now).run();
- await db.prepare(`INSERT INTO users(user_id,username,display_name,created_at) VALUES(?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET username=excluded.username,display_name=excluded.display_name`).bind(target.id,target.username,target.name,now).run();
+ const selfProfile=await db.prepare('SELECT avatar FROM users WHERE user_id=?').bind(user.id).first();
+ await db.prepare(`INSERT INTO users(user_id,username,display_name,avatar,created_at) VALUES(?,?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET username=excluded.username,display_name=excluded.display_name`).bind(user.id,user.username,user.name,selfProfile?.avatar||null,now).run();
+ await db.prepare(`INSERT INTO users(user_id,username,display_name,avatar,created_at) VALUES(?,?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET username=excluded.username,display_name=excluded.display_name,avatar=excluded.avatar`).bind(target.id,target.username,target.name,targetAvatar,now).run();
  if(old)await db.prepare("UPDATE message_requests SET status='pending',initial_message=?,created_at=?,updated_at=?,conversation_id=NULL WHERE id=?").bind(text,now,now,id).run();
  else await db.prepare('INSERT INTO message_requests(id,sender_id,sender_username,recipient_id,recipient_username,initial_message,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?)').bind(id,user.id,user.username,target.id,target.username,text,now,now).run();
  return json({requestId:id,status:'pending'},old?200:201,cors)
 }
 async function requests(db,user,cors){
- const r=await db.prepare(`SELECT id,sender_id,sender_username,recipient_id,recipient_username,status,initial_message,created_at,updated_at FROM message_requests WHERE (recipient_id=? AND status='pending') OR (sender_id=? AND status='pending') ORDER BY created_at DESC LIMIT 100`).bind(user.id,user.id).all();
+ const r=await db.prepare(`SELECT r.id,r.sender_id,r.sender_username,r.recipient_id,r.recipient_username,r.status,r.initial_message,r.created_at,r.updated_at,COALESCE(s.display_name,r.sender_username) AS sender_name,s.avatar AS sender_avatar,COALESCE(t.display_name,r.recipient_username) AS recipient_name,t.avatar AS recipient_avatar FROM message_requests r LEFT JOIN users s ON s.user_id=r.sender_id LEFT JOIN users t ON t.user_id=r.recipient_id WHERE (r.recipient_id=? AND r.status='pending') OR (r.sender_id=? AND r.status='pending') ORDER BY r.created_at DESC LIMIT 100`).bind(user.id,user.id).all();
  return json({requests:r.results||[]},200,cors)
 }
 async function decideRequest(db,user,id,action,cors){
@@ -142,7 +162,9 @@ async function inviteGroup(req,env,db,user,id,cors){
  const b=await body(req),username=String(b.username||'').trim().replace(/^@/,'').toLowerCase();if(!USERNAME.test(username))return json({error:'Invalid username.'},400,cors);
  const role=await db.prepare("SELECT role FROM conversation_members WHERE conversation_id=? AND user_id=?").bind(id,user.id).first();if(!role||!['owner','admin'].includes(role.role))return json({error:'Only group admins can invite members.'},403,cors);
  const r=await fetch(`https://api.github.com/repos/${DATA_REPO}/contents/users/${encodeURIComponent(username)}/data.json?ref=main`,{headers:gh(env)});if(!r.ok)return json({error:'User not found.'},404,cors);
- const x=await r.json(),raw=atob(x.content.replace(/\n/g,'')),target=JSON.parse(new TextDecoder().decode(Uint8Array.from(raw,c=>c.charCodeAt(0)))).user;
+ const x=await r.json(),raw=atob(x.content.replace(/\n/g,'')),targetData=JSON.parse(new TextDecoder().decode(Uint8Array.from(raw,c=>c.charCodeAt(0)))),target=targetData.user;
+ if(!target?.id)return json({error:'User not found.'},404,cors);
+ await db.prepare('INSERT INTO users(user_id,username,display_name,avatar,created_at) VALUES(?,?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET username=excluded.username,display_name=excluded.display_name,avatar=excluded.avatar').bind(target.id,target.username,target.name||target.username,validAvatar(targetData.settings?.avatar),Date.now()).run();
  const inviteId=crypto.randomUUID();await db.prepare('INSERT OR IGNORE INTO groups_invites(id,conversation_id,invited_user_id,invited_username,invited_by,created_at) VALUES(?,?,?,?,?,?)').bind(inviteId,id,target.id,target.username,user.id,Date.now()).run();return json({ok:true,inviteId},201,cors)
 }
 async function decideGroupInvite(db,user,id,action,cors){
@@ -154,8 +176,8 @@ async function getMessages(db,user,id,q,cors){
  const member=await db.prepare('SELECT 1 FROM conversation_members WHERE conversation_id=? AND user_id=?').bind(id,user.id).first();if(!member)return json({error:'Conversation not found.'},404,cors);
  const now=Date.now();await db.prepare('UPDATE conversation_members SET last_read_at=? WHERE conversation_id=? AND user_id=?').bind(now,id,user.id).run();
  const r=q.trim()
-  ? await db.prepare('SELECT m.id,m.sender_id AS senderId,m.sender_username AS senderUsername,m.body AS text,m.created_at AS createdAt,m.edited_at AS editedAt,mr.reply_to_message_id AS replyToId FROM messages m LEFT JOIN message_replies mr ON mr.message_id=m.id WHERE m.conversation_id=? AND m.deleted_at IS NULL AND m.body LIKE ? ORDER BY m.created_at DESC LIMIT 100').bind(id,'%'+q.trim().slice(0,100)+'%').all()
-  : await db.prepare('SELECT m.id,m.sender_id AS senderId,m.sender_username AS senderUsername,m.body AS text,m.created_at AS createdAt,m.edited_at AS editedAt,mr.reply_to_message_id AS replyToId FROM messages m LEFT JOIN message_replies mr ON mr.message_id=m.id WHERE m.conversation_id=? AND m.deleted_at IS NULL ORDER BY m.created_at DESC LIMIT 100').bind(id).all();
+  ? await db.prepare('SELECT m.id,m.sender_id AS senderId,m.sender_username AS senderUsername,COALESCE(u.display_name,m.sender_username) AS senderName,u.avatar AS senderAvatar,m.body AS text,m.created_at AS createdAt,m.edited_at AS editedAt,mr.reply_to_message_id AS replyToId FROM messages m LEFT JOIN users u ON u.user_id=m.sender_id LEFT JOIN message_replies mr ON mr.message_id=m.id WHERE m.conversation_id=? AND m.deleted_at IS NULL AND m.body LIKE ? ORDER BY m.created_at DESC LIMIT 100').bind(id,'%'+q.trim().slice(0,100)+'%').all()
+  : await db.prepare('SELECT m.id,m.sender_id AS senderId,m.sender_username AS senderUsername,COALESCE(u.display_name,m.sender_username) AS senderName,u.avatar AS senderAvatar,m.body AS text,m.created_at AS createdAt,m.edited_at AS editedAt,mr.reply_to_message_id AS replyToId FROM messages m LEFT JOIN users u ON u.user_id=m.sender_id LEFT JOIN message_replies mr ON mr.message_id=m.id WHERE m.conversation_id=? AND m.deleted_at IS NULL ORDER BY m.created_at DESC LIMIT 100').bind(id).all();
  return json({messages:(r.results||[]).reverse()},200,cors)
 }
 async function sendMessage(req,env,db,user,id,cors){
@@ -165,13 +187,14 @@ async function sendMessage(req,env,db,user,id,cors){
  if(nonce){const prior=await db.prepare('SELECT id,conversation_id AS conversationId,sender_id AS senderId,sender_username AS senderUsername,body AS text,created_at AS createdAt FROM messages WHERE sender_id=? AND client_nonce=?').bind(user.id,nonce).first();if(prior)return json({ok:true,message:prior,replayed:true},200,cors)}
  if(replyToId){const parent=await db.prepare('SELECT 1 FROM messages WHERE id=? AND conversation_id=? AND deleted_at IS NULL').bind(replyToId,id).first();if(!parent)return json({error:'Reply target not found.'},404,cors)}
  const mid=crypto.randomUUID(),now=Date.now();await db.prepare('INSERT INTO messages(id,conversation_id,sender_id,sender_username,body,created_at,client_nonce) VALUES(?,?,?,?,?,?,?)').bind(mid,id,user.id,user.username,text,now,nonce).run();if(replyToId)await db.prepare('INSERT INTO message_replies(message_id,reply_to_message_id) VALUES(?,?)').bind(mid,replyToId).run();await db.prepare('UPDATE conversations SET updated_at=? WHERE id=?').bind(now,id).run();
- const message={id:mid,conversationId:id,senderId:user.id,senderUsername:user.username,text,createdAt:now};
+ const senderProfile=await db.prepare('SELECT display_name AS senderName,avatar AS senderAvatar FROM users WHERE user_id=?').bind(user.id).first();
+ const message={id:mid,conversationId:id,senderId:user.id,senderUsername:user.username,senderName:senderProfile?.senderName||user.name,senderAvatar:validAvatar(senderProfile?.senderAvatar),text,createdAt:now};
  try{const stub=env.CONVERSATIONS.get(env.CONVERSATIONS.idFromName('messenger:'+id));await stub.fetch('https://conversation-context.internal/messenger/broadcast',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:'MESSAGE',message})})}catch(e){console.error('MESSENGER_BROADCAST_ERROR',e)}
  return json({ok:true,message},201,cors)
 }
 async function groupMembersList(db,user,id,cors){
  const access=await db.prepare("SELECT 1 FROM conversation_members cm JOIN conversations c ON c.id=cm.conversation_id WHERE cm.conversation_id=? AND cm.user_id=? AND c.type='group'").bind(id,user.id).first();if(!access)return json({error:'Group not found.'},404,cors);
- const r=await db.prepare('SELECT cm.user_id AS id,cm.username,COALESCE(u.display_name,cm.username) AS name,cm.role,cm.joined_at AS joinedAt FROM conversation_members cm LEFT JOIN users u ON u.user_id=cm.user_id WHERE cm.conversation_id=? ORDER BY cm.joined_at').bind(id).all();return json({members:r.results||[]},200,cors)
+ const r=await db.prepare('SELECT cm.user_id AS id,cm.username,COALESCE(u.display_name,cm.username) AS name,u.avatar,cm.role,cm.joined_at AS joinedAt FROM conversation_members cm LEFT JOIN users u ON u.user_id=cm.user_id WHERE cm.conversation_id=? ORDER BY cm.joined_at').bind(id).all();return json({members:r.results||[]},200,cors)
 }
 async function removeGroupMember(db,user,id,targetId,cors){
  const actor=await db.prepare("SELECT role FROM conversation_members WHERE conversation_id=? AND user_id=?").bind(id,user.id).first();if(!actor||!['owner','admin'].includes(actor.role))return json({error:'Only group admins can remove members.'},403,cors);
@@ -223,7 +246,8 @@ async function connectConversation(req,env,db,user,id){
 }
 async function body(req){return await req.json().catch(()=>({}))}
 function cleanText(v){return typeof v==='string'?v.trim().slice(0,MAX_TEXT):''}
+function validAvatar(v){return typeof v==='string'&&/^[A-Z]$/.test(v)?v:null}
 function gh(env){return{Authorization:`Bearer ${env.GITHUB_TOKEN}`,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28','User-Agent':'Redlighte-Messenger'}}
-function headers(req){const o=req.headers.get('Origin');return{'Access-Control-Allow-Origin':o&&/^https:\/\/(?:www\.)?redlighte\.ir$/.test(o)?o:'https://redlighte.ir','Access-Control-Allow-Credentials':'true','Access-Control-Allow-Headers':'Content-Type','Access-Control-Allow-Methods':'GET,POST,OPTIONS','Cache-Control':'no-store','Vary':'Origin'}}
+function headers(req){const o=req.headers.get('Origin');return{'Access-Control-Allow-Origin':o&&/^https:\/\/(?:www\.)?redlighte\.ir$/.test(o)?o:'https://redlighte.ir','Access-Control-Allow-Credentials':'true','Access-Control-Allow-Headers':'Content-Type','Access-Control-Allow-Methods':'GET,POST,PUT,PATCH,DELETE,OPTIONS','Cache-Control':'no-store','Vary':'Origin'}}
 function json(data,status=200,h={}){return new Response(JSON.stringify(data),{status,headers:{...h,'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'}})}
 
