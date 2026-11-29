@@ -57,12 +57,12 @@ $('#back').onclick=()=>{$('.app-shell').classList.remove('chat-open');if(state.s
 document.querySelectorAll('.menu-grip').forEach(grip=>{
  const dialog=grip.closest('dialog'),sheet=grip.parentElement;
  if(!dialog||!sheet)return;
- let startY=0,deltaY=0,dragging=false;
- grip.addEventListener('pointerdown',e=>{startY=e.clientY;deltaY=0;dragging=true;grip.setPointerCapture?.(e.pointerId);sheet.style.transition='none';});
- grip.addEventListener('pointermove',e=>{if(!dragging)return;deltaY=Math.max(0,e.clientY-startY);sheet.style.transform='translateY('+deltaY+'px)';});
+ let startY=0,deltaY=0,dragging=false,moved=false;
+ grip.addEventListener('pointerdown',e=>{startY=e.clientY;deltaY=0;dragging=true;moved=false;grip.setPointerCapture?.(e.pointerId);sheet.style.transition='none';});
+ grip.addEventListener('pointermove',e=>{if(!dragging)return;const distance=e.clientY-startY;if(Math.abs(distance)>8)moved=true;deltaY=Math.max(0,distance);sheet.style.transform='translateY('+deltaY+'px)';});
  const finish=()=>{if(!dragging)return;dragging=false;sheet.style.transition='';if(deltaY>72){sheet.style.transform='';dialog.close()}else{sheet.style.transform='';}deltaY=0;};
  grip.addEventListener('pointerup',finish);grip.addEventListener('pointercancel',finish);
- grip.addEventListener('click',()=>{if(!dragging)dialog.close()});
+ grip.addEventListener('click',e=>{if(moved){moved=false;e.preventDefault();return}dialog.close()});
  grip.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();dialog.close()}});
 });
 
