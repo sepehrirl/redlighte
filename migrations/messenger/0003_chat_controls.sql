@@ -1,4 +1,7 @@
-ALTER TABLE messages ADD COLUMN reply_to_id TEXT;
+CREATE TABLE IF NOT EXISTS message_replies (
+ message_id TEXT PRIMARY KEY REFERENCES messages(id) ON DELETE CASCADE,
+ reply_to_message_id TEXT NOT NULL REFERENCES messages(id) ON DELETE CASCADE
+);
 CREATE TABLE IF NOT EXISTS pinned_messages (
  conversation_id TEXT NOT NULL REFERENCES conversations(id) ON DELETE CASCADE,
  message_id TEXT NOT NULL REFERENCES messages(id) ON DELETE CASCADE,
