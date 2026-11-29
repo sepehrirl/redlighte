@@ -40,7 +40,7 @@ export async function handleMessenger(request,env,ctx,url){
     if(settings&&(request.method==='GET'||request.method==='PUT'))return conversationSettings(request,db,user,settings[1],cors);
     const leave=p.match(/^\/api\/messenger\/conversations\/([^/]+)\/leave$/);
     if(leave&&request.method==='POST')return leaveConversation(db,user,leave[1],cors);
-    const pin=p.match(/^\/api\/messenger\/conversations\/([^/]+)\/messages\/([^/]+)\/pin$/);
+    const pins=p.match(/^\/api\/messenger\/conversations\/([^/]+)\/pins$/);\n    if(pins&&request.method==='GET')return listPins(db,user,pins[1],cors);\n    const pin=p.match(/^\/api\/messenger\/conversations\/([^/]+)\/messages\/([^/]+)\/pin$/);
     if(pin&&(request.method==='POST'||request.method==='DELETE'))return pinMessage(db,user,pin[1],pin[2],request.method,cors);
     const messageItem=p.match(/^\/api\/messenger\/conversations\/([^/]+)\/messages\/([^/]+)$/);
     if(messageItem&&(request.method==='PATCH'||request.method==='DELETE'))return mutateMessage(request,db,user,messageItem[1],messageItem[2],cors);
@@ -184,6 +184,10 @@ async function conversationSettings(req,db,user,id,cors){
  const member=await db.prepare('SELECT 1 FROM conversation_members WHERE conversation_id=? AND user_id=?').bind(id,user.id).first();if(!member)return json({error:'Conversation not found.'},404,cors);
  if(req.method==='GET'){const v=await db.prepare('SELECT archived,muted FROM conversation_user_settings WHERE conversation_id=? AND user_id=?').bind(id,user.id).first();return json({archived:Boolean(v?.archived),muted:Boolean(v?.muted)},200,cors)}
  const b=await body(req);await db.prepare('INSERT INTO conversation_user_settings(conversation_id,user_id,archived,muted) VALUES(?,?,?,?) ON CONFLICT(conversation_id,user_id) DO UPDATE SET archived=excluded.archived,muted=excluded.muted').bind(id,user.id,b.archived?1:0,b.muted?1:0).run();return json({ok:true},200,cors)
+}
+async function listPins(db,user,id,cors){
+ const member=await db.prepare('SELECT 1 FROM conversation_members WHERE conversation_id=? AND user_id=?').bind(id,user.id).first();if(!member)return json({error:'Conversation not found.'},404,cors);
+ const r=await db.prepare('SELECT m.id,m.body AS text,m.sender_username AS senderUsername,m.created_at AS createdAt,p.pinned_at AS pinnedAt FROM pinned_messages p JOIN messages m ON m.id=p.message_id WHERE p.conversation_id=? AND m.deleted_at IS NULL ORDER BY p.pinned_at DESC LIMIT 50').bind(id).all();return json({pins:r.results||[]},200,cors)
 }
 async function pinMessage(db,user,conversationId,messageId,method,cors){
  const member=await db.prepare("SELECT cm.role,c.type FROM conversation_members cm JOIN conversations c ON c.id=cm.conversation_id WHERE cm.conversation_id=? AND cm.user_id=?").bind(conversationId,user.id).first();if(!member)return json({error:'Conversation not found.'},404,cors);
