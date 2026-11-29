@@ -292,3 +292,14 @@ svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke
 @media(min-width:681px){.app-shell.special-page-open .bottom-nav{left:50%;width:min(560px,calc(100% - 30px));justify-content:space-around}.special-page-content{padding-top:30px}}
 @media(max-width:680px){.app-shell.special-page-open .chat-area{height:100dvh}.app-shell.special-page-open .bottom-nav{display:flex;width:calc(100% - 22px);left:50%;bottom:max(10px,env(safe-area-inset-bottom))}.app-shell.special-page-open .nav-item{min-width:0;flex:1;padding-inline:2px;font-size:7px}.special-page-header{min-height:76px;padding:10px 13px}.special-heading-copy strong{font-size:14px}.special-heading-copy small{font-size:8px}.special-page-content{padding:15px 12px}.account-section{padding:15px}.profile-avatar-grid{gap:6px}.profile-avatar-choice{border-radius:10px}.account-identity-card{padding:16px}.channel-intro{padding:15px}}
 @media(prefers-reduced-motion:reduce){.special-page,.account-section,.account-identity-card,.channel-intro{animation:none!important}}
+
+/* Public profile imagery and richer account surfaces */
+.avatar img,.request-avatar img,.profile-avatar img{width:100%;height:100%;display:block;object-fit:cover;border-radius:inherit}
+.profile-avatar img{border-radius:23px}
+.lookup-avatar{width:48px;height:48px;display:block;margin:10px 0;border-radius:15px;object-fit:cover;box-shadow:0 6px 20px #ff304522}
+.member-avatar{width:30px;height:30px;display:block;object-fit:cover;border-radius:10px;margin-bottom:7px}
+.message-author{margin-bottom:4px;color:#ff9aa5;font-size:9px;font-weight:800}
+.message.mine .message-author{color:#ffd0d5}
+.account-page .profile-avatar-choice{animation:itemIn .28s var(--ease) both}
+.account-page .profile-avatar-choice:nth-child(3n){animation-delay:.025s}
+.account-page .profile-avatar-choice:nth-child(4n){animation-delay:.045s}
