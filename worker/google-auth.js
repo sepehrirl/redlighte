@@ -29,7 +29,7 @@ async function startGoogle(request,env){
   const redirectUri=googleRedirectUri(url);
   const state=randomToken(32);
   const nonce=randomToken(32);
-  const statePayload=await signPayload({state,nonce,exp:Date.now()+600000},env.GITHUB_TOKEN);
+  const returnTo=safeReturnTo(url.searchParams.get('next'));const statePayload=await signPayload({state,nonce,returnTo,exp:Date.now()+600000},env.GITHUB_TOKEN);
   const googleUrl=new URL(GOOGLE_AUTH);
   googleUrl.searchParams.set('client_id',env.GOOGLE_CLIENT_ID);
   googleUrl.searchParams.set('redirect_uri',redirectUri);
@@ -45,32 +45,35 @@ async function googleCallback(request,env){
   const url=new URL(request.url);
   const code=url.searchParams.get('code');
   const returnedState=url.searchParams.get('state');
-  if(url.searchParams.get('error'))return redirect(url,'/?google_error=access_denied');
-  if(!code||!returnedState)return redirect(url,'/?google_error=invalid_request');
   const stateCookie=readCookie(request,STATE_COOKIE);
   const statePayload=stateCookie?await verifyPayload(stateCookie,env.GITHUB_TOKEN):null;
-  if(!statePayload||statePayload.state!==returnedState||statePayload.exp<Date.now())return redirect(url,'/?google_error=state_mismatch');
+  const returnTo=safeReturnTo(statePayload?.returnTo||'/');
+  if(url.searchParams.get('error'))return redirect(url,accountAuthPath(returnTo,'access_denied'));
+  if(!code||!returnedState)return redirect(url,accountAuthPath(returnTo,'invalid_request'));
+  if(!statePayload||statePayload.state!==returnedState||statePayload.exp<Date.now())return redirect(url,accountAuthPath('/','state_mismatch'));
   const redirectUri=googleRedirectUri(url);
   const tokenResponse=await fetch(GOOGLE_TOKEN,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({code,client_id:env.GOOGLE_CLIENT_ID,client_secret:env.GOOGLE_CLIENT_SECRET,redirect_uri:redirectUri,grant_type:'authorization_code'}).toString()});
-  if(!tokenResponse.ok)return redirect(url,'/?google_error=token_exchange');
+  if(!tokenResponse.ok)return redirect(url,accountAuthPath(returnTo,'token_exchange'));
   const tokens=await tokenResponse.json();
-  if(typeof tokens.id_token!=='string')return redirect(url,'/?google_error=missing_id_token');
+  if(typeof tokens.id_token!=='string')return redirect(url,accountAuthPath(returnTo,'missing_id_token'));
   const identity=await verifyGoogleIdToken(tokens.id_token,env.GOOGLE_CLIENT_ID,statePayload.nonce);
-  if(!identity||!identity.email_verified)return redirect(url,'/?google_error=unverified_email');
+  if(!identity||!identity.email_verified)return redirect(url,accountAuthPath(returnTo,'unverified_email'));
   const mapping=await githubFile(env,`google-accounts/${await hashKey(identity.sub)}.json`);
   const clearState=clearCookie(STATE_COOKIE);
   if(mapping){
     const mapped=JSON.parse(mapping.content);
     const account=await githubFile(env,`users/${mapped.username}/data.json`);
-    if(!account)return redirectWithCookies(url,'/?google_error=account_missing',[clearState]);
+    if(!account)return redirectWithCookies(url,accountAuthPath(returnTo,'account_missing'),[clearState]);
     const user=JSON.parse(account.content).user;
     const session=await makeSessionCookie(url,env,user);
-    return redirectWithCookies(url,'/',[clearState,session]);
+    return redirectWithCookies(url,returnTo,[clearState,session]);
   }
   const pending=await signPayload({sub:identity.sub,email:identity.email,name:identity.name||identity.email.split('@')[0],picture:identity.picture||'',emailVerified:true,exp:Date.now()+600000},env.GITHUB_TOKEN);
-  return redirectWithCookies(url,'/?google_pending=1',[clearState,cookie(PENDING_COOKIE,pending,600)]);
+  return redirectWithCookies(url,accountAuthPath(returnTo,null,true),[clearState,cookie(PENDING_COOKIE,pending,600)]);
 }
 
+function safeReturnTo(value){if(typeof value!=='string'||!value.startsWith('/')||value.startsWith('//'))return'/';try{const target=new URL(value,'https://redlighte.ir');if(target.origin!=='https://redlighte.ir')return'/';return target.pathname+target.search+target.hash}catch{return'/'}}
+function accountAuthPath(returnTo,error=null,pending=false){const query=new URLSearchParams();query.set('next',safeReturnTo(returnTo));if(error)query.set('google_error',error);if(pending)query.set('google_pending','1');return'/account/?'+query.toString()}
 async function completeGoogle(request,env,cors){
   const body=await request.json().catch(()=>({}));
   const mode=body?.mode==='link'?'link':'create';
