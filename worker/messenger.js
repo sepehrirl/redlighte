@@ -1,4 +1,4 @@
-import core from './index-core.js';
+import { readSession } from './index-core.js';
 
 const DATA_REPO='amirsepehr2020/redlighte-data';
 const MAX_TEXT=4000;
@@ -8,11 +8,9 @@ export async function handleMessenger(request,env,ctx,url){
   const cors=headers(request);
   if(request.method==='OPTIONS')return new Response(null,{status:204,headers:cors});
   if(!env.MESSENGER_DB)return json({error:'Messenger storage is not configured.',code:'MESSENGER_NOT_CONFIGURED'},503,cors);
-  const authReq=new Request(new URL('/api/auth/me',request.url),{headers:new Headers({Cookie:request.headers.get('Cookie')||''})});
-  const authRes=await core.fetch(authReq,env,ctx);
-  const auth=await authRes.json().catch(()=>({}));
-  if(!auth.authenticated||!auth.user)return json({error:'Authentication required.',code:'UNAUTHORIZED'},401,cors);
-  const user=auth.user,db=env.MESSENGER_DB,p=url.pathname;
+  const session=await readSession(request,env);
+  if(!session?.id||!session?.username)return json({error:'Authentication required.',code:'UNAUTHORIZED'},401,cors);
+  const user=session,db=env.MESSENGER_DB,p=url.pathname;
   try{
     if(p==='/api/messenger/health'&&request.method==='GET')return json({ok:true,service:'messenger',storage:'ready'},200,cors);
     if(p==='/api/messenger/inbox'&&request.method==='GET')return inbox(db,user,cors);
