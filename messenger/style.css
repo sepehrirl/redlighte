@@ -209,3 +209,5 @@ svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke
 .reply-preview+form{border-top-right-radius:0;border-top-left-radius:0}
 @media(min-width:681px){.app-shell.chat-open .bottom-nav{opacity:1;pointer-events:auto;transform:translateX(-50%)}}
 @media(max-width:680px){.reply-preview{margin:0 10px}.app-shell.chat-open .bottom-nav{display:none}}
+
+@media(min-width:681px){.chat-panel{padding-bottom:78px}.chat-panel .messages{padding-bottom:32px}.chat-panel .composer-caption{padding-bottom:8px}}
