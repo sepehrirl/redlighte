@@ -203,7 +203,7 @@ async function channel(env,db,cors){
  const c=await db.prepare("SELECT id,title FROM conversations WHERE type='channel' AND official=1 LIMIT 1").first();
  try{
   const response=await fetch(`https://api.github.com/repos/sepehrirl/redlighte/contents/messenger/official-channel.json?ref=main`,{headers:gh(env)});
-  if(response.ok){const file=await response.json(),raw=atob(file.content.replace(/\\n/g,'')),feed=JSON.parse(new TextDecoder().decode(Uint8Array.from(raw,ch=>ch.charCodeAt(0))));const posts=Array.isArray(feed.posts)?feed.posts.filter(p=>typeof p.body==='string').slice(0,100).map(p=>({id:String(p.id||''),body:p.body.slice(0,10000),publishedAt:Number(p.publishedAt)||Date.now()})):[];return json({channel:feed.channel||c,posts},200,cors)}
+  if(response.ok){const file=await response.json(),raw=atob(file.content.replace(/\n/g,'')),feed=JSON.parse(new TextDecoder().decode(Uint8Array.from(raw,ch=>ch.charCodeAt(0))));const posts=Array.isArray(feed.posts)?feed.posts.filter(p=>typeof p.body==='string').slice(0,100).map(p=>({id:String(p.id||''),body:p.body.slice(0,10000),publishedAt:Number(p.publishedAt)||Date.now()})):[];return json({channel:feed.channel||c,posts},200,cors)}
  }catch(error){console.error('MESSENGER_CHANNEL_REPO_ERROR',error)}
  if(!c)return json({channel:null,posts:[]},200,cors);
  const r=await db.prepare('SELECT id,body,published_at AS publishedAt FROM official_posts ORDER BY published_at DESC LIMIT 50').all();return json({channel:c,posts:r.results||[]},200,cors)
