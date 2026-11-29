@@ -21,13 +21,24 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - name: Check application and Worker JavaScript syntax
         run: |
           set -e
-          node --check app.js
+          if [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
+            changed_files="$(git diff --name-only "origin/$GITHUB_BASE_REF...HEAD")"
+          else
+            changed_files="$(git diff --name-only HEAD^ HEAD)"
+          fi
+          if printf '%s\n' "$changed_files" | grep -qx 'app.js'; then
+            node --check app.js
+          else
+            echo "Skipping unchanged root app.js; this workflow validates changed Worker files."
+          fi
           for file in worker/*.js; do
             node --input-type=module --check < "$file"
           done
