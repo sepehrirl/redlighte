@@ -46,5 +46,7 @@ jobs:
           test -s migrations/messenger/0001_initial.sql
           test -s migrations/messenger/0002_request_messages.sql
           test -s migrations/messenger/0003_chat_controls.sql
+          test -s migrations/messenger/0004_profile_avatars.sql
           grep -q "CREATE TABLE IF NOT EXISTS messages" migrations/messenger/0001_initial.sql
           grep -q "CREATE TABLE IF NOT EXISTS conversation_user_settings" migrations/messenger/0003_chat_controls.sql
+          grep -q "ADD COLUMN avatar TEXT" migrations/messenger/0004_profile_avatars.sql
