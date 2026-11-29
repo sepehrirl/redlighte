@@ -31,3 +31,6 @@ Update `messenger/official-channel.json` on the main branch with posts:
 
 ## Release status
 This branch is not production-ready until the latest Cloudflare build completes, the preview/live API smoke tests pass, and the pull request is reviewed and merged. The production worker must not be switched to this branch merely because the PWA shell loads.
+
+## Validation
+The Messenger-specific GitHub Actions workflow checks JavaScript syntax, PWA manifest metadata, shared-session integration, D1/DO bindings, and migration files on pull requests.
