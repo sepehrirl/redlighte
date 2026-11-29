@@ -36,7 +36,7 @@ jobs:
           const config = JSON.parse(fs.readFileSync('wrangler.jsonc', 'utf8'));
           const api = fs.readFileSync('worker/messenger.js', 'utf8');
           if (!config.d1_databases?.some(x => x.binding === 'MESSENGER_DB')) throw new Error('Missing Messenger D1 binding');
-          if (!config.durable_objects?.bindings?.some(x => x.name === 'MESSENGER_ROOMS')) throw new Error('Missing Messenger DO binding');
+          if (!config.durable_objects?.bindings?.some(x => x.name === 'CONVERSATIONS')) throw new Error('Missing shared conversation DO binding');
           if (!api.includes("core.fetch(authReq,env,ctx)")) throw new Error('Shared Redlighte authentication check missing');
           console.log('Messenger syntax and configuration checks passed.');
           NODE
