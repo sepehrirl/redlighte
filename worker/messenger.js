@@ -75,7 +75,7 @@ async function inbox(db,user,cors,archived=false){
 async function readPublicProfile(env,username){
  const r=await fetch(`https://api.github.com/repos/${DATA_REPO}/contents/users/${encodeURIComponent(username)}/data.json?ref=main`,{headers:gh(env)});
  if(r.status===404)return null;if(!r.ok)throw new Error('Account directory unavailable.');
- const x=await r.json(),raw=atob(x.content.replace(/\\n/g,'')),bytes=Uint8Array.from(raw,ch=>ch.charCodeAt(0)),data=JSON.parse(new TextDecoder().decode(bytes));
+ const x=await r.json(),raw=atob(x.content.replace(/\n/g,'')),bytes=Uint8Array.from(raw,ch=>ch.charCodeAt(0)),data=JSON.parse(new TextDecoder().decode(bytes));
  if(!data?.user?.id)return null;
  return {id:data.user.id,username:data.user.username,name:data.user.name,avatar:validAvatar(data.settings?.avatar)};
 }
@@ -100,7 +100,7 @@ async function createRequest(req,env,db,user,cors){
  if(!USERNAME.test(username)||!text)return json({error:'Username and a text message are required.'},400,cors);
  const targetRes=await fetch(`https://api.github.com/repos/${DATA_REPO}/contents/users/${encodeURIComponent(username)}/data.json?ref=main`,{headers:gh(env)});
  if(!targetRes.ok)return json({error:'User not found.'},404,cors);
- const x=await targetRes.json(),raw=atob(x.content.replace(/\\n/g,'')),targetData=JSON.parse(new TextDecoder().decode(Uint8Array.from(raw,ch=>ch.charCodeAt(0)))),target=targetData.user,targetAvatar=validAvatar(targetData.settings?.avatar);
+ const x=await targetRes.json(),raw=atob(x.content.replace(/\n/g,'')),targetData=JSON.parse(new TextDecoder().decode(Uint8Array.from(raw,ch=>ch.charCodeAt(0)))),target=targetData.user,targetAvatar=validAvatar(targetData.settings?.avatar);
  if(!target?.id||target.id===user.id)return json({error:'Invalid recipient.'},400,cors);
  const blocked=await db.prepare('SELECT 1 FROM blocks WHERE (blocker_id=? AND blocked_id=?) OR (blocker_id=? AND blocked_id=?)').bind(user.id,target.id,target.id,user.id).first();
  if(blocked)return json({error:'This conversation is unavailable.'},403,cors);
