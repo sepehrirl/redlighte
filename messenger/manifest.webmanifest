@@ -7,8 +7,8 @@
   "start_url": "/messenger/",
   "scope": "/messenger/",
   "display": "standalone",
-  "background_color": "#0d0d10",
-  "theme_color": "#111114",
+  "background_color": "#090a0d",
+  "theme_color": "#090a0d",
   "icons": [
     {
       "src": "/messenger/icon.svg",

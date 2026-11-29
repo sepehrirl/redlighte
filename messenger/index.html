@@ -2,30 +2,38 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#111114"><meta name="description" content="Redlighte Messenger — پیام‌رسان مستقل ردلایت">
+<meta name="theme-color" content="#090a0d"><meta name="description" content="Redlighte Messenger — پیام‌رسان ردلایت">
 <link rel="manifest" href="/messenger/manifest.webmanifest"><link rel="icon" href="/messenger/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/messenger/style.css"><title>Redlighte Messenger</title>
 </head>
 <body>
 <div class="app-shell">
 <aside class="sidebar">
-<header class="brand"><img src="/messenger/icon.svg" alt=""><div><strong>Redlighte</strong><span>MESSENGER</span></div><button id="new-chat" class="icon-btn" title="گفتگوی جدید">＋</button></header>
-<div class="me-card"><div class="avatar" id="my-avatar">R</div><div class="me-info"><strong id="my-name">در حال بررسی حساب…</strong><span id="my-username">@—</span></div><button class="icon-btn" id="settings" title="تنظیمات">⚙</button></div>
-<nav class="tabs"><button class="tab active" data-view="chats">گفتگوها</button><button class="tab" data-view="requests">درخواست‌ها <b id="request-count" hidden>0</b></button><button class="tab" data-view="groups">گروه‌ها</button><button class="tab" data-view="channel">رسمی</button><button class="tab" data-view="archived">بایگانی</button></nav>
-<label class="search"><span>⌕</span><input id="search" placeholder="جستجوی گفتگو یا نام کاربری"></label>
-<div id="list-title" class="list-title">پیام‌های اخیر</div><div id="conversation-list" class="conversation-list"><div class="empty-state">برای شروع، یک گفتگوی جدید بسازید.</div></div>
-<footer><span class="online-dot"></span> اتصال امن به ردلایت</footer>
+<header class="brand"><img src="/messenger/icon.svg" alt="Redlighte"><div><strong>REDLIGHTE</strong><span>MESSENGER</span></div><button id="new-chat" class="icon-btn" title="گفتگوی جدید" aria-label="گفتگوی جدید"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></header>
+<div class="me-card"><div class="avatar" id="my-avatar">R</div><div class="me-info"><strong id="my-name">در حال بررسی حساب…</strong><span id="my-username">@—</span></div><button class="icon-btn" id="settings" title="فعال‌سازی اعلان‌ها" aria-label="اعلان‌ها"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></button></div>
+<div class="sidebar-heading"><span>فضای گفتگو</span><span class="live-indicator"><i></i> ONLINE</span></div>
+<nav class="tabs">
+<button class="tab active" data-view="chats"><svg viewBox="0 0 24 24"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H5l1.7-3.4A7.5 7.5 0 1 1 20 11.5Z"/></svg> گفتگوها</button>
+<button class="tab" data-view="requests"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM19 8v6m-3-3h6"/></svg> درخواست‌ها <b id="request-count" hidden>0</b></button>
+<button class="tab" data-view="groups"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg> گروه‌ها</button>
+<button class="tab" data-view="channel"><svg viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4 20-7ZM22 2 11 13"/></svg> رسمی</button>
+<button class="tab" data-view="archived"><svg viewBox="0 0 24 24"><path d="M3 4h18v4H3zM5 8v12h14V8m-9 4h4"/></svg> بایگانی</button>
+</nav>
+<label class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="search" placeholder="جستجو در گفتگوها…" autocomplete="off"></label>
+<div id="list-title" class="list-title">پیام‌های اخیر</div>
+<div id="conversation-list" class="conversation-list"><div class="empty-state">برای شروع، یک گفتگوی جدید بسازید.</div></div>
+<footer><span class="online-dot"></span> زیرساخت ردلایت <span class="footer-version">BETA</span></footer>
 </aside>
 <main class="chat-area">
-<div id="welcome" class="welcome"><img src="/messenger/icon.svg" alt=""><h1>ارتباط، ساده‌تر از همیشه.</h1><p>یک گفتگو را انتخاب کنید یا با نام کاربری، دوستانتان را پیدا کنید.</p><button id="start-chat" class="primary">شروع گفتگوی جدید</button></div>
+<div id="welcome" class="welcome"><div class="welcome-orbit"></div><img src="/messenger/icon.svg" alt="Redlighte Messenger"><div class="welcome-kicker">YOUR SPACE · YOUR PEOPLE</div><h1>گفتگو، با امضای ردلایت.</h1><p>یک فضای سریع و ساده برای ارتباط با آدم‌هایی که برایت مهم‌اند.</p><button id="start-chat" class="primary">شروع گفتگوی جدید <span>←</span></button><div class="welcome-foot"><span>● ارتباط زنده</span><span>● حساب یکپارچه ردلایت</span><span>● گفتگوهای خصوصی</span></div></div>
 <section id="chat-panel" class="chat-panel" hidden>
-<header class="chat-header"><button id="back" class="icon-btn back">‹</button><div class="avatar" id="peer-avatar">R</div><div class="peer-info"><strong id="peer-name">گفتگو</strong><span id="peer-status">Redlighte Messenger</span></div><button class="icon-btn" id="chat-menu">⋯</button></header>
+<header class="chat-header"><button id="back" class="icon-btn back" aria-label="بازگشت"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button><div class="avatar" id="peer-avatar">R</div><div class="peer-info"><strong id="peer-name">گفتگو</strong><span id="peer-status">در ردلایت مسنجر</span></div><button class="icon-btn" id="chat-menu" aria-label="گزینه‌های گفتگو"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg></button></header>
+<div class="chat-subbar"><span>◈ فضای گفتگوی ردلایت</span><span>ارتباط زنده</span></div>
 <div id="messages" class="messages"><div class="empty-state">هنوز پیامی وجود ندارد. اولین پیام را بفرستید.</div></div>
-<form id="message-form" class="composer"><input id="message-input" maxlength="4000" autocomplete="off" placeholder="پیام خود را بنویسید…" required><button class="send" type="submit" aria-label="ارسال">➤</button></form>
+<form id="message-form" class="composer"><button class="composer-tool" type="button" aria-label="ابزار پیام">＋</button><input id="message-input" maxlength="4000" autocomplete="off" placeholder="پیامت رو اینجا بنویس…" required><span class="composer-hint">Enter ↵</span><button class="send" type="submit" aria-label="ارسال">➤</button></form>
+<div class="composer-caption">پیام‌ها از طریق زیرساخت Redlighte منتقل می‌شوند.</div>
 </section>
-</main>
-</div>
-<dialog id="new-chat-dialog"><form method="dialog" class="dialog-card"><button class="close" value="cancel">×</button><h2>گفتگوی جدید</h2><p>نام کاربری فرد موردنظر را وارد کنید.</p><input id="username-input" placeholder="@username" autocomplete="off"><div id="lookup-result"></div><button id="lookup" type="button" class="primary">جستجوی کاربر</button></form></dialog>
-<div id="toast" role="status" aria-live="polite"></div>
-<script src="/messenger/app.js" defer></script>
+</main></div>
+<dialog id="new-chat-dialog"><form method="dialog" class="dialog-card"><button class="close" value="cancel" aria-label="بستن">×</button><div class="dialog-eyebrow">NEW CONVERSATION</div><h2>یک گفتگوی تازه</h2><p>نام کاربری ردلایت شخص موردنظرت رو جستجو کن.</p><input id="username-input" placeholder="@username" autocomplete="off"><div id="lookup-result"></div><button id="lookup" type="button" class="primary">جستجوی کاربر ←</button></form></dialog>
+<div id="toast" role="status" aria-live="polite"></div><script src="/messenger/app.js" defer></script>
 </body></html>
