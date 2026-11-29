@@ -151,7 +151,7 @@ async function sendMessage(req,env,db,user,id,cors){
  if(member.type==='channel'&&member.official)return json({error:'Official channel is read-only.'},403,cors);
  if(nonce){const prior=await db.prepare('SELECT id,conversation_id AS conversationId,sender_id AS senderId,sender_username AS senderUsername,body AS text,created_at AS createdAt FROM messages WHERE sender_id=? AND client_nonce=?').bind(user.id,nonce).first();if(prior)return json({ok:true,message:prior,replayed:true},200,cors)}\n const mid=crypto.randomUUID(),now=Date.now();await db.prepare('INSERT INTO messages(id,conversation_id,sender_id,sender_username,body,created_at,client_nonce) VALUES(?,?,?,?,?,?,?)').bind(mid,id,user.id,user.username,text,now,nonce).run();await db.prepare('UPDATE conversations SET updated_at=? WHERE id=?').bind(now,id).run();
  const message={id:mid,conversationId:id,senderId:user.id,senderUsername:user.username,text,createdAt:now};
- try{const stub=env.MESSENGER_ROOMS.get(env.MESSENGER_ROOMS.idFromName(id));await stub.fetch('https://messenger/broadcast',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:'MESSAGE',message})})}catch(e){console.error('MESSENGER_BROADCAST_ERROR',e)}
+ try{const stub=env.CONVERSATIONS.get(env.CONVERSATIONS.idFromName('messenger:'+id));await stub.fetch('https://conversation-context.internal/messenger/broadcast',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:'MESSAGE',message})})}catch(e){console.error('MESSENGER_BROADCAST_ERROR',e)}
  return json({ok:true,message},201,cors)
 }
 async function mutateMessage(req,db,user,conversationId,messageId,cors){
@@ -172,9 +172,9 @@ async function channel(env,db,cors){
  const r=await db.prepare('SELECT id,body,published_at AS publishedAt FROM official_posts ORDER BY published_at DESC LIMIT 50').all();return json({channel:c,posts:r.results||[]},200,cors)
 }
 async function connectConversation(req,env,db,user,id){
- if(!env.MESSENGER_ROOMS)return json({error:'Realtime service is not configured.'},503,headers(req));
+ if(!env.CONVERSATIONS)return json({error:'Realtime service is not configured.'},503,headers(req));
  const member=await db.prepare('SELECT 1 FROM conversation_members WHERE conversation_id=? AND user_id=?').bind(id,user.id).first();if(!member)return json({error:'Conversation not found.'},404,headers(req));
- const stub=env.MESSENGER_ROOMS.get(env.MESSENGER_ROOMS.idFromName(id));return stub.fetch(new Request('https://messenger/ws',{headers:{Upgrade:'websocket','X-User-Id':user.id}}))
+ const stub=env.CONVERSATIONS.get(env.CONVERSATIONS.idFromName('messenger:'+id));return stub.fetch(new Request('https://conversation-context.internal/messenger/ws',{headers:{Upgrade:'websocket','X-User-Id':user.id}}))
 }
 async function body(req){return await req.json().catch(()=>({}))}
 function cleanText(v){return typeof v==='string'?v.trim().slice(0,MAX_TEXT):''}
@@ -182,22 +182,3 @@ function gh(env){return{Authorization:`Bearer ${env.GITHUB_TOKEN}`,Accept:'appli
 function headers(req){const o=req.headers.get('Origin');return{'Access-Control-Allow-Origin':o&&/^https:\/\/(?:www\.)?redlighte\.ir$/.test(o)?o:'https://redlighte.ir','Access-Control-Allow-Credentials':'true','Access-Control-Allow-Headers':'Content-Type','Access-Control-Allow-Methods':'GET,POST,OPTIONS','Cache-Control':'no-store','Vary':'Origin'}}
 function json(data,status=200,h={}){return new Response(JSON.stringify(data),{status,headers:{...h,'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'}})}
 
-export class MessengerConversationDurableObject{
- constructor(state){this.state=state}
- async fetch(req){
-  const u=new URL(req.url);
-  if(u.pathname==='/ws'){
-   if(req.headers.get('Upgrade')!=='websocket')return new Response('WebSocket required',{status:426});
-   const pair=new WebSocketPair(),client=pair[0],server=pair[1];this.state.acceptWebSocket(server);server.serializeAttachment({userId:req.headers.get('X-User-Id')||''});return new Response(null,{status:101,webSocket:client})
-  }
-  if(u.pathname==='/broadcast'&&req.method==='POST'){
-   const event=JSON.stringify(await req.json());let delivered=0;
-   for(const ws of this.state.getWebSockets()){try{ws.send(event);delivered++}catch{try{ws.close(1011,'Delivery failed')}catch{}}}
-   return Response.json({ok:true,delivered})
-  }
-  return new Response('Not found',{status:404})
- }
- webSocketMessage(ws,message){try{const m=JSON.parse(message);if(m.type==='PING')ws.send(JSON.stringify({type:'PONG',at:Date.now()}))}catch{}}
- webSocketClose(ws){try{ws.close()}catch{}}
- webSocketError(ws){try{ws.close(1011,'Socket error')}catch{}}
-}
