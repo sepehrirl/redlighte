@@ -19,6 +19,7 @@ export async function handleMessenger(request,env,ctx,url){
     if(p==='/api/messenger/requests'&&request.method==='GET')return requests(db,user,cors);
     if(p==='/api/messenger/requests'&&request.method==='POST')return createRequest(request,env,db,user,cors);
     if(p==='/api/messenger/groups'&&request.method==='GET')return groups(db,user,cors);
+    if(p==='/api/messenger/groups/invites'&&request.method==='GET')return groupInvites(db,user,cors);
     if(p==='/api/messenger/groups'&&request.method==='POST')return createGroup(request,db,user,cors);
     if(p==='/api/messenger/channel'&&request.method==='GET')return channel(env,db,cors);
     const userMatch=p.match(/^\/api\/messenger\/users\/([^/]+)$/);
@@ -143,10 +144,18 @@ async function sendMessage(req,env,db,user,id,cors){
  const b=await body(req),text=cleanText(b.text),nonce=typeof b.clientNonce==='string'?b.clientNonce.slice(0,80):null;if(!text)return json({error:'Message is required.'},400,cors);
  const member=await db.prepare('SELECT c.type,c.official FROM conversations c JOIN conversation_members m ON m.conversation_id=c.id WHERE c.id=? AND m.user_id=?').bind(id,user.id).first();if(!member)return json({error:'Conversation not found.'},404,cors);
  if(member.type==='channel'&&member.official)return json({error:'Official channel is read-only.'},403,cors);
- const mid=crypto.randomUUID(),now=Date.now();await db.prepare('INSERT INTO messages(id,conversation_id,sender_id,sender_username,body,created_at,client_nonce) VALUES(?,?,?,?,?,?,?)').bind(mid,id,user.id,user.username,text,now,nonce).run();await db.prepare('UPDATE conversations SET updated_at=? WHERE id=?').bind(now,id).run();
+ if(nonce){const prior=await db.prepare('SELECT id,conversation_id AS conversationId,sender_id AS senderId,sender_username AS senderUsername,body AS text,created_at AS createdAt FROM messages WHERE sender_id=? AND client_nonce=?').bind(user.id,nonce).first();if(prior)return json({ok:true,message:prior,replayed:true},200,cors)}\n const mid=crypto.randomUUID(),now=Date.now();await db.prepare('INSERT INTO messages(id,conversation_id,sender_id,sender_username,body,created_at,client_nonce) VALUES(?,?,?,?,?,?,?)').bind(mid,id,user.id,user.username,text,now,nonce).run();await db.prepare('UPDATE conversations SET updated_at=? WHERE id=?').bind(now,id).run();
  const message={id:mid,conversationId:id,senderId:user.id,senderUsername:user.username,text,createdAt:now};
  try{const stub=env.MESSENGER_ROOMS.get(env.MESSENGER_ROOMS.idFromName(id));await stub.fetch('https://messenger/broadcast',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:'MESSAGE',message})})}catch(e){console.error('MESSENGER_BROADCAST_ERROR',e)}
  return json({ok:true,message},201,cors)
+}
+async function mutateMessage(req,db,user,conversationId,messageId,cors){
+ const member=await db.prepare('SELECT 1 FROM conversation_members WHERE conversation_id=? AND user_id=?').bind(conversationId,user.id).first();if(!member)return json({error:'Conversation not found.'},404,cors);
+ const message=await db.prepare('SELECT id,sender_id FROM messages WHERE id=? AND conversation_id=? AND deleted_at IS NULL').bind(messageId,conversationId).first();if(!message)return json({error:'Message not found.'},404,cors);
+ if(message.sender_id!==user.id)return json({error:'Only the sender can change this message.'},403,cors);
+ if(req.method==='DELETE'){await db.prepare('UPDATE messages SET deleted_at=? WHERE id=?').bind(Date.now(),messageId).run();return json({ok:true,deleted:true},200,cors)}
+ const text=cleanText((await body(req)).text);if(!text)return json({error:'Message text is required.'},400,cors);
+ await db.prepare('UPDATE messages SET body=?,edited_at=? WHERE id=?').bind(text,Date.now(),messageId).run();return json({ok:true,edited:true},200,cors)
 }
 async function channel(env,db,cors){
  const c=await db.prepare("SELECT id,title FROM conversations WHERE type='channel' AND official=1 LIMIT 1").first();
