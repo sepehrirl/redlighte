@@ -1,22 +1,17 @@
 (() => {
   const PENDING_KEY = 'redlighte_google_link_mode';
 
-  function textFor(key) {
-    const fa = localStorage.getItem('redlighte_language') === 'fa';
-    const ar = localStorage.getItem('redlighte_language') === 'ar';
-    const values = {
-      google: fa ? 'ادامه با Google' : ar ? 'المتابعة باستخدام Google' : 'Continue with Google',
-      divider: fa ? 'یا' : ar ? 'أو' : 'or',
-      pendingTitle: fa ? 'حساب Google تأیید شد' : ar ? 'تم التحقق من حساب Google' : 'Google account verified',
-      pendingBody: fa ? 'برای جلوگیری از اتصال اشتباه حساب‌ها، انتخاب کن این حساب Google به یک حساب جدید وصل شود یا به حساب فعلی Redlighte متصل شود.' : ar ? 'لمنع ربط الحسابات بشكل غير صحيح، اختر إنشاء حساب Redlighte جديد أو ربط Google بحسابك الحالي.' : 'To prevent accidental account merging, choose whether to create a new Redlighte account or link Google to an existing account.',
-      create: fa ? 'ساخت حساب جدید' : ar ? 'إنشاء حساب جديد' : 'Create new account',
-      link: fa ? 'اتصال به حساب موجود' : ar ? 'ربط بحساب موجود' : 'Link existing account',
-      linkHint: fa ? 'بعد از انتخاب، با نام کاربری و رمز حساب فعلی وارد شو.' : ar ? 'بعد الاختيار، سجّل الدخول باسم المستخدم وكلمة المرور لحسابك الحالي.' : 'After choosing this option, sign in with your existing username and password.',
-      wait: fa ? 'لطفاً صبر کن…' : ar ? 'يرجى الانتظار…' : 'Please wait…',
-      error: fa ? 'اتصال Google انجام نشد.' : ar ? 'تعذر إكمال تسجيل الدخول باستخدام Google.' : 'Google authentication could not be completed.'
-    };
-    return values[key] || values.google;
-  }
+  const COPY={
+    fa:{google:'ادامه با Google',divider:'یا',pendingTitle:'حساب Google تأیید شد',pendingBody:'برای جلوگیری از اتصال اشتباه حساب‌ها، انتخاب کن این حساب Google به یک حساب جدید وصل شود یا به حساب فعلی Redlighte متصل شود.',create:'ساخت حساب جدید',link:'اتصال به حساب موجود',linkHint:'بعد از انتخاب، با نام کاربری و رمز حساب فعلی وارد شو.',wait:'لطفاً صبر کن…',error:'اتصال Google انجام نشد.'},
+    en:{google:'Continue with Google',divider:'or',pendingTitle:'Google account verified',pendingBody:'Choose whether to create a new Redlighte account or link Google to an existing account.',create:'Create new account',link:'Link existing account',linkHint:'Sign in with your existing username and password.',wait:'Please wait…',error:'Google authentication could not be completed.'},
+    ko:{google:'Google로 계속하기',divider:'또는',pendingTitle:'Google 계정 확인 완료',pendingBody:'새 Redlighte 계정을 만들거나 기존 계정에 Google을 연결할지 선택하세요.',create:'새 계정 만들기',link:'기존 계정 연결',linkHint:'기존 사용자 이름과 비밀번호로 로그인하세요.',wait:'잠시만 기다려 주세요…',error:'Google 인증을 완료할 수 없습니다.'},
+    zh:{google:'使用 Google 继续',divider:'或',pendingTitle:'Google 账户已验证',pendingBody:'请选择创建新的 Redlighte 账户，或将 Google 连接到现有账户。',create:'创建新账户',link:'连接现有账户',linkHint:'使用现有用户名和密码登录。',wait:'请稍候…',error:'无法完成 Google 身份验证。'},
+    tr:{google:'Google ile devam et',divider:'veya',pendingTitle:'Google hesabı doğrulandı',pendingBody:'Yeni bir Redlighte hesabı oluşturmayı veya Google hesabını mevcut hesabına bağlamayı seç.',create:'Yeni hesap oluştur',link:'Mevcut hesabı bağla',linkHint:'Mevcut kullanıcı adın ve şifrenle giriş yap.',wait:'Lütfen bekle…',error:'Google kimlik doğrulaması tamamlanamadı.'},
+    fr:{google:'Continuer avec Google',divider:'ou',pendingTitle:'Compte Google vérifié',pendingBody:'Choisissez de créer un nouveau compte Redlighte ou de lier Google à un compte existant.',create:'Créer un compte',link:'Lier un compte existant',linkHint:'Connectez-vous avec votre identifiant et votre mot de passe.',wait:'Veuillez patienter…',error:'La connexion Google n’a pas abouti.'},
+    es:{google:'Continuar con Google',divider:'o',pendingTitle:'Cuenta de Google verificada',pendingBody:'Elige si quieres crear una cuenta nueva de Redlighte o vincular Google a una cuenta existente.',create:'Crear cuenta nueva',link:'Vincular cuenta existente',linkHint:'Inicia sesión con tu usuario y contraseña actuales.',wait:'Espera un momento…',error:'No se pudo completar la autenticación de Google.'},
+    hi:{google:'Google से जारी रखें',divider:'या',pendingTitle:'Google खाता सत्यापित',pendingBody:'नई Redlighte खाता बनाने या Google को मौजूदा खाते से जोड़ने का विकल्प चुनें।',create:'नया खाता बनाएं',link:'मौजूदा खाता जोड़ें',linkHint:'अपने मौजूदा यूज़रनेम और पासवर्ड से लॉग इन करें।',wait:'कृपया प्रतीक्षा करें…',error:'Google प्रमाणीकरण पूरा नहीं हो सका।'}
+  };
+  function textFor(key) { const lang=localStorage.getItem('redlighte_language')||'fa';return COPY[lang]?.[key]||COPY.en[key]||COPY.fa[key]; }
 
   function styles() {
     if (document.getElementById('redlighteGoogleStyles')) return;
@@ -39,7 +34,7 @@
     wrap.className = 'ra-google-wrap';
     wrap.innerHTML = `<div class="ra-divider">${textFor('divider')}</div><button class="ra-google" type="button">${googleIcon()}<span>${textFor('google')}</span></button>`;
     submit.insertAdjacentElement('afterend', wrap);
-    wrap.querySelector('.ra-google').onclick = () => { window.location.href = '/api/auth/google'; };
+    wrap.querySelector('.ra-google').onclick = () => { const next=new URLSearchParams(location.search).get('next');window.location.href='/api/auth/google'+(next?'?next='+encodeURIComponent(next):''); };
   }
 
   async function complete(mode) {
