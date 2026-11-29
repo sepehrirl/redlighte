@@ -45,11 +45,13 @@ export async function handleMessenger(request,env,ctx,url){
 }
 
 async function inbox(db,user,cors){
- const r=await db.prepare(`SELECT c.id,c.type,c.title,c.created_at,c.updated_at,
+ const r=await db.prepare(`SELECT c.id,c.type,
+ COALESCE(c.title,(SELECT COALESCE(u.display_name,cm2.username) FROM conversation_members cm2 LEFT JOIN users u ON u.user_id=cm2.user_id WHERE cm2.conversation_id=c.id AND cm2.user_id<>? LIMIT 1),'گفتگو') AS title,
+ c.created_at,c.updated_at,
  (SELECT body FROM messages m WHERE m.conversation_id=c.id AND m.deleted_at IS NULL ORDER BY m.created_at DESC LIMIT 1) lastMessage,
  (SELECT created_at FROM messages m WHERE m.conversation_id=c.id AND m.deleted_at IS NULL ORDER BY m.created_at DESC LIMIT 1) lastMessageAt
  FROM conversations c JOIN conversation_members cm ON cm.conversation_id=c.id
- WHERE cm.user_id=? ORDER BY COALESCE(lastMessageAt,c.updated_at) DESC LIMIT 100`).bind(user.id).all();
+ WHERE cm.user_id=? ORDER BY COALESCE(lastMessageAt,c.updated_at) DESC LIMIT 100`).bind(user.id,user.id).all();
  return json({conversations:(r.results||[]).map(x=>({id:x.id,type:x.type,title:x.title||'',lastMessage:x.lastMessage||'',updatedAt:x.lastMessageAt||x.updated_at}))},200,cors)
 }
 async function lookupUser(env,current,username,cors){
