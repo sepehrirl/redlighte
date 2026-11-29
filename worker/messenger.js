@@ -177,7 +177,7 @@ async function getMessages(db,user,id,q,cors){
  const now=Date.now();await db.prepare('UPDATE conversation_members SET last_read_at=? WHERE conversation_id=? AND user_id=?').bind(now,id,user.id).run();
  const r=q.trim()
   ? await db.prepare('SELECT m.id,m.sender_id AS senderId,m.sender_username AS senderUsername,COALESCE(u.display_name,m.sender_username) AS senderName,u.avatar AS senderAvatar,m.body AS text,m.created_at AS createdAt,m.edited_at AS editedAt,mr.reply_to_message_id AS replyToId FROM messages m LEFT JOIN users u ON u.user_id=m.sender_id LEFT JOIN message_replies mr ON mr.message_id=m.id WHERE m.conversation_id=? AND m.deleted_at IS NULL AND m.body LIKE ? ORDER BY m.created_at DESC LIMIT 100').bind(id,'%'+q.trim().slice(0,100)+'%').all()
-  : await db.prepare('SELECT m.id,m.sender_id AS senderId,m.sender_username AS senderUsername,m.body AS text,m.created_at AS createdAt,m.edited_at AS editedAt,mr.reply_to_message_id AS replyToId FROM messages m LEFT JOIN message_replies mr ON mr.message_id=m.id WHERE m.conversation_id=? AND m.deleted_at IS NULL ORDER BY m.created_at DESC LIMIT 100').bind(id).all();
+  : await db.prepare('SELECT m.id,m.sender_id AS senderId,m.sender_username AS senderUsername,COALESCE(u.display_name,m.sender_username) AS senderName,u.avatar AS senderAvatar,m.body AS text,m.created_at AS createdAt,m.edited_at AS editedAt,mr.reply_to_message_id AS replyToId FROM messages m LEFT JOIN users u ON u.user_id=m.sender_id LEFT JOIN message_replies mr ON mr.message_id=m.id WHERE m.conversation_id=? AND m.deleted_at IS NULL ORDER BY m.created_at DESC LIMIT 100').bind(id).all();
  return json({messages:(r.results||[]).reverse()},200,cors)
 }
 async function sendMessage(req,env,db,user,id,cors){
