@@ -128,7 +128,7 @@ async function appendRequestMessage(req,db,user,id,cors){
 }
 async function groupInvites(db,user,cors){const r=await db.prepare("SELECT id,conversation_id AS conversationId,invited_by AS invitedBy,created_at AS createdAt FROM groups_invites WHERE invited_user_id=? AND status='pending' ORDER BY created_at DESC LIMIT 100").bind(user.id).all();return json({invites:r.results||[]},200,cors)}
 async function groups(db,user,cors){
- const r=await db.prepare("SELECT c.id,c.title,c.created_at FROM conversations c JOIN conversation_members m ON m.conversation_id=c.id WHERE c.type='group' AND m.user_id=? ORDER BY c.updated_at DESC LIMIT 100").bind(user.id).all();return json({groups:r.results||[]},200,cors)
+ const r=await db.prepare("SELECT c.id,c.title,c.created_at,(SELECT COUNT(*) FROM conversation_members gm WHERE gm.conversation_id=c.id) AS memberCount FROM conversations c JOIN conversation_members m ON m.conversation_id=c.id WHERE c.type='group' AND m.user_id=? ORDER BY c.updated_at DESC LIMIT 100").bind(user.id).all();return json({groups:(r.results||[]).map(x=>({...x,memberCount:Number(x.memberCount)||0}))},200,cors)
 }
 async function createGroup(req,db,user,cors){
  const b=await body(req),title=String(b.title||'').trim().slice(0,80);if(!title)return json({error:'Group name is required.'},400,cors);
