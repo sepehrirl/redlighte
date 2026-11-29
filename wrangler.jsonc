@@ -33,10 +33,6 @@
       {
         "name": "CONVERSATIONS",
         "class_name": "ConversationContextDurableObject"
-      },
-      {
-        "name": "MESSENGER_ROOMS",
-        "class_name": "MessengerConversationDurableObject"
       }
     ]
   },
@@ -64,12 +60,6 @@
       "tag": "v4-conversation-context",
       "new_sqlite_classes": [
         "ConversationContextDurableObject"
-      ]
-    },
-    {
-      "tag": "v5-messenger-conversations",
-      "new_sqlite_classes": [
-        "MessengerConversationDurableObject"
       ]
     }
   ],
