@@ -1,0 +1,20 @@
+{
+  "name": "Redlighte Messenger",
+  "short_name": "Messenger",
+  "description": "پیام‌رسان مستقل ردلایت",
+  "lang": "fa",
+  "dir": "rtl",
+  "start_url": "/messenger/",
+  "scope": "/messenger/",
+  "display": "standalone",
+  "background_color": "#0d0d10",
+  "theme_color": "#111114",
+  "icons": [
+    {
+      "src": "/messenger/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
