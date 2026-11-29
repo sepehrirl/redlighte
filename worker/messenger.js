@@ -40,7 +40,9 @@ export async function handleMessenger(request,env,ctx,url){
     if(settings&&(request.method==='GET'||request.method==='PUT'))return conversationSettings(request,db,user,settings[1],cors);
     const leave=p.match(/^\/api\/messenger\/conversations\/([^/]+)\/leave$/);
     if(leave&&request.method==='POST')return leaveConversation(db,user,leave[1],cors);
-    const pins=p.match(/^\/api\/messenger\/conversations\/([^/]+)\/pins$/);\n    if(pins&&request.method==='GET')return listPins(db,user,pins[1],cors);\n    const pin=p.match(/^\/api\/messenger\/conversations\/([^/]+)\/messages\/([^/]+)\/pin$/);
+    const pins=p.match(/^\/api\/messenger\/conversations\/([^/]+)\/pins$/);
+    if(pins&&request.method==='GET')return listPins(db,user,pins[1],cors);
+    const pin=p.match(/^\/api\/messenger\/conversations\/([^/]+)\/messages\/([^/]+)\/pin$/);
     if(pin&&(request.method==='POST'||request.method==='DELETE'))return pinMessage(db,user,pin[1],pin[2],request.method,cors);
     const messageItem=p.match(/^\/api\/messenger\/conversations\/([^/]+)\/messages\/([^/]+)$/);
     if(messageItem&&(request.method==='PATCH'||request.method==='DELETE'))return mutateMessage(request,db,user,messageItem[1],messageItem[2],cors);
