@@ -23,7 +23,7 @@ export async function handleMessenger(request,env,ctx,url){
     if(p==='/api/messenger/groups'&&request.method==='POST')return createGroup(request,db,user,cors);
     if(p==='/api/messenger/channel'&&request.method==='GET')return channel(env,db,cors);
     const userMatch=p.match(/^\/api\/messenger\/users\/([^/]+)$/);
-    if(userMatch&&request.method==='GET')return lookupUser(env,user,decodeURIComponent(userMatch[1]),cors);
+    if(userMatch&&request.method==='GET')return lookupUser(env,db,user,decodeURIComponent(userMatch[1]),cors);
     const reqMatch=p.match(/^\/api\/messenger\/requests\/([^/]+)\/(accept|decline|block|delete|messages)$/);
     if(reqMatch){
       const id=reqMatch[1],action=reqMatch[2];
@@ -69,7 +69,7 @@ async function inbox(db,user,cors,archived=false){
  (SELECT COUNT(*) FROM messages unread WHERE unread.conversation_id=c.id AND unread.deleted_at IS NULL AND unread.sender_id<>cm.user_id AND (cm.last_read_at IS NULL OR unread.created_at>cm.last_read_at)) AS unreadCount,
  (SELECT COUNT(*) FROM conversation_members gm WHERE gm.conversation_id=c.id) AS memberCount
  FROM conversations c JOIN conversation_members cm ON cm.conversation_id=c.id LEFT JOIN conversation_user_settings us ON us.conversation_id=c.id AND us.user_id=cm.user_id
- WHERE cm.user_id=? AND COALESCE(us.archived,0)=? ORDER BY COALESCE(lastMessageAt,c.updated_at) DESC LIMIT 100`).bind(user.id,user.id,user.id,archived?1:0).all();
+ WHERE cm.user_id=? AND COALESCE(us.archived,0)=? ORDER BY COALESCE(lastMessageAt,c.updated_at) DESC LIMIT 100`).bind(user.id,user.id,user.id,user.id,archived?1:0).all();
  return json({conversations:(r.results||[]).map(x=>({id:x.id,type:x.type,title:x.title||'',peerUsername:x.peerUsername||null,peerAvatar:validAvatar(x.peerAvatar),lastMessage:x.lastMessage||'',updatedAt:x.lastMessageAt||x.updated_at,unreadCount:Number(x.unreadCount)||0,memberCount:Number(x.memberCount)||0}))},200,cors)
 }
 async function readPublicProfile(env,username){
@@ -90,9 +90,10 @@ async function currentProfile(env,db,user,cors){
  await cachePublicProfile(db,profile);
  return json({user:profile},200,cors);
 }
-async function lookupUser(env,current,username,cors){
+async function lookupUser(env,db,current,username,cors){
  const u=username.replace(/^@/,'').toLowerCase();if(!USERNAME.test(u))return json({error:'Invalid username.'},400,cors);if(u===current.username)return json({user:null},200,cors);
  const profile=await readPublicProfile(env,u);
+ if(profile)await cachePublicProfile(db,profile);
  return json({user:profile},200,cors)
 }
 async function createRequest(req,env,db,user,cors){
@@ -161,7 +162,9 @@ async function inviteGroup(req,env,db,user,id,cors){
  const b=await body(req),username=String(b.username||'').trim().replace(/^@/,'').toLowerCase();if(!USERNAME.test(username))return json({error:'Invalid username.'},400,cors);
  const role=await db.prepare("SELECT role FROM conversation_members WHERE conversation_id=? AND user_id=?").bind(id,user.id).first();if(!role||!['owner','admin'].includes(role.role))return json({error:'Only group admins can invite members.'},403,cors);
  const r=await fetch(`https://api.github.com/repos/${DATA_REPO}/contents/users/${encodeURIComponent(username)}/data.json?ref=main`,{headers:gh(env)});if(!r.ok)return json({error:'User not found.'},404,cors);
- const x=await r.json(),raw=atob(x.content.replace(/\n/g,'')),target=JSON.parse(new TextDecoder().decode(Uint8Array.from(raw,c=>c.charCodeAt(0)))).user;
+ const x=await r.json(),raw=atob(x.content.replace(/\n/g,'')),targetData=JSON.parse(new TextDecoder().decode(Uint8Array.from(raw,c=>c.charCodeAt(0)))),target=targetData.user;
+ if(!target?.id)return json({error:'User not found.'},404,cors);
+ await db.prepare('INSERT INTO users(user_id,username,display_name,avatar,created_at) VALUES(?,?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET username=excluded.username,display_name=excluded.display_name,avatar=excluded.avatar').bind(target.id,target.username,target.name||target.username,validAvatar(targetData.settings?.avatar),Date.now()).run();
  const inviteId=crypto.randomUUID();await db.prepare('INSERT OR IGNORE INTO groups_invites(id,conversation_id,invited_user_id,invited_username,invited_by,created_at) VALUES(?,?,?,?,?,?)').bind(inviteId,id,target.id,target.username,user.id,Date.now()).run();return json({ok:true,inviteId},201,cors)
 }
 async function decideGroupInvite(db,user,id,action,cors){
