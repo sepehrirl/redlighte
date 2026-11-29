@@ -147,3 +147,51 @@ svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke
 @keyframes menuRise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:680px){.bottom-nav{bottom:max(10px,env(safe-area-inset-bottom));width:calc(100% - 22px);justify-content:space-around;gap:1px;padding:6px;border-radius:20px}.nav-item{flex:1;min-width:0;min-height:55px;padding:6px 3px;font-size:8px}.sidebar{padding-bottom:85px}.app-shell.chat-open .bottom-nav{display:none}.account-link{margin-right:auto}}
 @media(min-width:681px){.bottom-nav{left:calc(50% + 195px)}.app-shell{padding-bottom:0}.sidebar{padding-bottom:82px}}
+
+/* Stage 2 — cohesive messenger interaction layer */
+.app-shell{grid-template-columns:370px minmax(0,1fr)}
+.sidebar{min-height:0}
+.sidebar-heading{display:flex;align-items:center;justify-content:space-between;padding:14px 21px 3px;font-size:10px;color:#a7aab4;font-weight:700}
+.live-indicator{font-size:8px;letter-spacing:1px;color:#7b8290;display:flex;align-items:center;gap:6px}
+.live-indicator i{width:6px;height:6px;border-radius:50%;background:#36c98b;box-shadow:0 0 9px #36c98b}
+.footer-version{float:left;color:#ff6878;letter-spacing:1px;font-weight:800}
+.chat-header{height:76px;padding:0 24px;gap:13px;background:rgba(16,17,22,.88);backdrop-filter:blur(18px);border-bottom:1px solid var(--line)}
+.peer-identity{display:flex;align-items:center;gap:12px;min-width:0;flex:1;text-align:right;border:0;background:transparent;color:inherit;padding:0;cursor:pointer}
+.peer-identity .avatar{width:43px;height:43px}
+.peer-info{gap:3px}.peer-info strong{font-size:12px}.peer-info span{font-size:10px}
+.chat-header-actions{display:flex;align-items:center;gap:5px}.chat-header-actions .icon-btn{margin:0}
+.chat-searchbar{display:flex;align-items:center;gap:10px;padding:9px 18px;background:#14151b;border-bottom:1px solid var(--line);animation:itemIn .22s var(--ease)}
+.chat-searchbar input{flex:1;min-width:0;background:#ffffff08;border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:#fff;outline:0;font:11px Vazirmatn}
+.chat-searchbar input:focus{border-color:#ff40554d}.chat-searchbar button{border:0;background:transparent;color:#aaa;font-size:22px;cursor:pointer}
+.messages{padding:25px clamp(15px,4vw,60px);background-image:radial-gradient(#ffffff08 .7px,transparent .7px);background-size:19px 19px}
+.message{position:relative;border:1px solid #ffffff08;box-shadow:0 5px 18px #0002;transition:transform .18s var(--ease),border-color .18s}
+.message:hover{border-color:#ffffff19}.message.mine{background:linear-gradient(145deg,#792538,#571a2b);border-color:#ff62721a}
+.message time{font-variant-numeric:tabular-nums}.message-text{white-space:pre-wrap}
+.composer{align-items:flex-end;gap:10px;margin:0 clamp(12px,3vw,38px) 8px;padding:8px 9px 8px 10px;border-radius:18px;background:#171920;border:1px solid #ffffff13;box-shadow:0 12px 36px #0004;transition:border-color .2s,box-shadow .2s}
+.composer:focus-within{border-color:#ff40554a;box-shadow:0 0 0 3px #ff30450c,0 12px 36px #0004}
+.composer textarea{flex:1;min-width:0;max-height:140px;min-height:40px;resize:none;border:0;outline:0;background:transparent;color:#fff;font:12px/1.8 Vazirmatn;padding:8px 7px}
+.composer textarea::placeholder{color:#747986}
+.send{width:42px;height:42px;flex:none;display:grid;place-items:center;border-radius:14px;box-shadow:0 5px 18px #ff304533;transition:transform .2s var(--ease),box-shadow .2s}
+.send:hover{transform:translateY(-2px) scale(1.03);box-shadow:0 8px 25px #ff304555}
+.send svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.composer-caption{padding:0 22px 12px;text-align:center;color:#606572;font-size:8px}
+.sheet-card{display:grid;gap:5px;padding:12px 16px max(22px,env(safe-area-inset-bottom));border:1px solid #ffffff17;border-bottom:0;border-radius:24px 24px 0 0;background:linear-gradient(150deg,#20222b,#111319);box-shadow:0 -15px 60px #0008;animation:menuRise .25s var(--ease)}
+.sheet-heading{display:grid;gap:3px;padding:5px 8px 12px}.sheet-heading strong{font-size:14px}.sheet-heading span{font-size:10px;color:var(--muted)}
+.sheet-card button{display:flex;align-items:center;gap:12px;padding:13px 14px;border:0;border-radius:12px;background:transparent;color:#f2f2f5;text-align:right;font:12px Vazirmatn;cursor:pointer;transition:background .2s,transform .2s}
+.sheet-card button:hover{background:#ffffff0c;transform:translateX(-3px)}.sheet-card button.danger{color:#ff7a88}
+#chat-actions-dialog,#peer-profile-dialog,#text-dialog,#confirm-dialog{position:fixed;inset:0;margin:auto;width:min(100%,500px);max-width:calc(100% - 24px);max-height:calc(100% - 24px);padding:0;border:0;background:transparent;overflow:visible}
+#chat-actions-dialog{inset:auto 0 0;width:min(100%,520px);max-width:none;margin:0 auto}
+#chat-actions-dialog::backdrop,#peer-profile-dialog::backdrop,#text-dialog::backdrop,#confirm-dialog::backdrop{background:#030408a8;backdrop-filter:blur(8px)}
+.profile-card{position:relative;padding:34px 25px 25px;border:1px solid #ffffff17;border-radius:24px;background:linear-gradient(150deg,#20222b,#111319);box-shadow:0 20px 70px #0009;text-align:center;animation:profileIn .25s var(--ease)}
+.profile-card .close{top:10px;left:13px}.profile-avatar{width:76px;height:76px;margin:4px auto 15px;border-radius:25px;display:grid;place-items:center;background:linear-gradient(145deg,#ff5367,#a10e2a);font-size:28px;font-weight:800;box-shadow:0 12px 35px #ff304533}
+.profile-card h2{margin:0;font-size:18px}.profile-card p{font-size:11px;color:var(--muted);margin:6px 0 18px}
+.profile-facts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}.profile-facts div{padding:12px;border:1px solid var(--line);border-radius:12px;background:#ffffff05}
+.profile-facts strong{display:block;font-size:10px}.profile-facts span{font-size:9px;color:var(--muted)}
+.profile-account-link{display:block;padding:12px;border:1px solid #ff40552a;border-radius:12px;color:#ff8996;text-decoration:none;font-size:11px;background:#ff30450b;transition:background .2s}
+.profile-account-link:hover{background:#ff30451a}.dialog-actions{display:flex;gap:8px;margin-top:12px}.dialog-actions button{flex:1}
+.secondary{border:1px solid var(--line);background:#ffffff08;color:#ddd;border-radius:11px;padding:11px 16px;font:12px Vazirmatn;cursor:pointer}
+#text-dialog .dialog-card,#confirm-dialog .dialog-card{animation:profileIn .22s var(--ease)}#text-dialog-input{width:100%}
+.request-item,.channel-post{animation:itemIn .28s var(--ease) both}
+@keyframes profileIn{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes itemIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:680px){.app-shell{grid-template-columns:1fr}.sidebar{min-height:0}.chat-area{height:100dvh}.chat-header{height:68px;padding:0 12px}.chat-header-actions{gap:1px}.messages{padding:15px 12px 20px}.composer{margin:0 10px 6px}.composer-caption{padding-bottom:7px}.profile-card{margin:12px}#chat-actions-dialog{max-width:100%}}
