@@ -75,11 +75,12 @@ async function createRequest(req,env,db,user,cors){
  if(old?.status==='pending')return json({requestId:old.id,status:'pending'},200,cors);
  const reverse=await db.prepare("SELECT id,status FROM message_requests WHERE sender_id=? AND recipient_id=? AND status='pending'").bind(target.id,user.id).first();
  if(reverse)return json({requestId:reverse.id,status:'incoming_pending',message:'This user has already requested to message you.'},200,cors);
- const id=crypto.randomUUID(),now=Date.now();
+ const id=old?.id||crypto.randomUUID(),now=Date.now();
  await db.prepare(`INSERT INTO users(user_id,username,display_name,created_at) VALUES(?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET username=excluded.username,display_name=excluded.display_name`).bind(user.id,user.username,user.name,now).run();
  await db.prepare(`INSERT INTO users(user_id,username,display_name,created_at) VALUES(?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET username=excluded.username,display_name=excluded.display_name`).bind(target.id,target.username,target.name,now).run();
- await db.prepare('INSERT INTO message_requests(id,sender_id,sender_username,recipient_id,recipient_username,initial_message,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?)').bind(id,user.id,user.username,target.id,target.username,text,now,now).run();
- return json({requestId:id,status:'pending'},201,cors)
+ if(old)await db.prepare("UPDATE message_requests SET status='pending',initial_message=?,created_at=?,updated_at=?,conversation_id=NULL WHERE id=?").bind(text,now,now,id).run();
+ else await db.prepare('INSERT INTO message_requests(id,sender_id,sender_username,recipient_id,recipient_username,initial_message,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?)').bind(id,user.id,user.username,target.id,target.username,text,now,now).run();
+ return json({requestId:id,status:'pending'},old?200:201,cors)
 }
 async function requests(db,user,cors){
  const r=await db.prepare(`SELECT id,sender_id,sender_username,recipient_id,recipient_username,status,initial_message,created_at,updated_at FROM message_requests WHERE (recipient_id=? AND status='pending') OR (sender_id=? AND status='pending') ORDER BY created_at DESC LIMIT 100`).bind(user.id,user.id).all();
@@ -91,12 +92,10 @@ async function decideRequest(db,user,id,action,cors){
  const now=Date.now();
  if(action==='accept'){
   const conv=crypto.randomUUID();
-  await db.batch([
-   db.prepare("UPDATE message_requests SET status='accepted',updated_at=?,conversation_id=? WHERE id=? AND recipient_id=? AND status='pending'").bind(now,conv,id,user.id),
-   db.prepare("INSERT INTO conversations(id,type,created_by,created_at,updated_at) VALUES(?,'direct',?,?,?)").bind(conv,r.sender_id,now,now),
-   db.prepare("INSERT INTO conversation_members(conversation_id,user_id,username,role,joined_at) VALUES(?,?,?,'member',?),(?,?,?,'member',?)").bind(conv,r.sender_id,r.sender_username,now,conv,r.recipient_id,r.recipient_username,now),
-   db.prepare("INSERT INTO messages(id,conversation_id,sender_id,sender_username,body,created_at) VALUES(?,?,?,?,?,?)").bind(crypto.randomUUID(),conv,r.sender_id,r.sender_username,r.initial_message,r.created_at)
-  ]);
+  const pendingMessages=await db.prepare('SELECT sender_id,body,created_at FROM message_request_messages WHERE request_id=? ORDER BY created_at ASC').bind(id).all();
+  const inserts=[db.prepare("UPDATE message_requests SET status='accepted',updated_at=?,conversation_id=? WHERE id=? AND recipient_id=? AND status='pending'").bind(now,conv,id,user.id),db.prepare("INSERT INTO conversations(id,type,created_by,created_at,updated_at) VALUES(?,'direct',?,?,?)").bind(conv,r.sender_id,now,now),db.prepare("INSERT INTO conversation_members(conversation_id,user_id,username,role,joined_at) VALUES(?,?,?,'member',?),(?,?,?,'member',?)").bind(conv,r.sender_id,r.sender_username,now,conv,r.recipient_id,r.recipient_username,now),db.prepare("INSERT INTO messages(id,conversation_id,sender_id,sender_username,body,created_at) VALUES(?,?,?,?,?,?)").bind(crypto.randomUUID(),conv,r.sender_id,r.sender_username,r.initial_message,r.created_at)];
+  for(const m of pendingMessages.results||[]){const sender=m.sender_id===r.sender_id?{id:r.sender_id,username:r.sender_username}:{id:r.recipient_id,username:r.recipient_username};inserts.push(db.prepare("INSERT INTO messages(id,conversation_id,sender_id,sender_username,body,created_at) VALUES(?,?,?,?,?,?)").bind(crypto.randomUUID(),conv,sender.id,sender.username,m.body,m.created_at))}
+  await db.batch(inserts);
   return json({ok:true,status:'accepted',conversationId:conv},200,cors)
  }
  if(action==='block'){
