@@ -10,6 +10,26 @@ export class ConversationContextDurableObject {
   }
 
   async fetch(request) {
+    const url = new URL(request.url);
+    if (url.pathname === '/messenger/ws') {
+      if (request.headers.get('Upgrade') !== 'websocket') return new Response('WebSocket required', { status: 426 });
+      const pair = new WebSocketPair();
+      const client = pair[0], server = pair[1];
+      this.state.acceptWebSocket(server);
+      server.serializeAttachment({ purpose: 'messenger' });
+      return new Response(null, { status: 101, webSocket: client });
+    }
+    if (url.pathname === '/messenger/broadcast' && request.method === 'POST') {
+      let event;
+      try { event = JSON.stringify(await request.json()); }
+      catch { return Response.json({ error: 'Invalid event.' }, { status: 400 }); }
+      let delivered = 0;
+      for (const socket of this.state.getWebSockets()) {
+        try { socket.send(event); delivered++; }
+        catch { try { socket.close(1011, 'Delivery failed'); } catch {} }
+      }
+      return Response.json({ ok: true, delivered });
+    }
     const method = request.method.toUpperCase();
     if (method === 'GET') {
       const conversation = await this.state.storage.get('conversation');
@@ -34,6 +54,16 @@ export class ConversationContextDurableObject {
     }
     return Response.json({ error: 'Method not allowed.' }, { status: 405 });
   }
+
+  webSocketMessage(socket, message) {
+    try {
+      const event = JSON.parse(message);
+      if (event?.type === 'PING') socket.send(JSON.stringify({ type: 'PONG', at: Date.now() }));
+    } catch {}
+  }
+
+  webSocketClose(socket) { try { socket.close(); } catch {} }
+  webSocketError(socket) { try { socket.close(1011, 'Socket error'); } catch {} }
 }
 
 function emptyConversation() {

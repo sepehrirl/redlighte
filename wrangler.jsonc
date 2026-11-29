@@ -1,11 +1,82 @@
 {
-  "$schema":"./node_modules/wrangler/config-schema.json",
-  "name":"redlighte",
-  "main":"./worker/index.js",
-  "compatibility_date":"2026-08-16",
-  "observability":{"enabled":true,"traces":{"enabled":true}},
-  "ai":{"binding":"AI"},
-  "durable_objects":{"bindings":[{"name":"ROOMS","class_name":"RoomDurableObject"},{"name":"PRESENCE","class_name":"PresenceDurableObject"},{"name":"ROOM_INDEX","class_name":"RoomIndexDurableObject"},{"name":"LIVE_SHARE","class_name":"LiveShareDurableObject"},{"name":"CONVERSATIONS","class_name":"ConversationContextDurableObject"}]},
-  "migrations":[{"tag":"v1-room","new_sqlite_classes":["RoomDurableObject","PresenceDurableObject"]},{"tag":"v2-room-index","new_sqlite_classes":["RoomIndexDurableObject"]},{"tag":"v3-live-share","new_sqlite_classes":["LiveShareDurableObject"]},{"tag":"v4-conversation-context","new_sqlite_classes":["ConversationContextDurableObject"]}],
-  "assets":{"directory":".","binding":"ASSETS","run_worker_first":["/api/*"],"not_found_handling":"single-page-application"}
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "redlighte",
+  "main": "./worker/index.js",
+  "compatibility_date": "2026-08-16",
+  "observability": {
+    "enabled": true,
+    "traces": {
+      "enabled": true
+    }
+  },
+  "ai": {
+    "binding": "AI"
+  },
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "ROOMS",
+        "class_name": "RoomDurableObject"
+      },
+      {
+        "name": "PRESENCE",
+        "class_name": "PresenceDurableObject"
+      },
+      {
+        "name": "ROOM_INDEX",
+        "class_name": "RoomIndexDurableObject"
+      },
+      {
+        "name": "LIVE_SHARE",
+        "class_name": "LiveShareDurableObject"
+      },
+      {
+        "name": "CONVERSATIONS",
+        "class_name": "ConversationContextDurableObject"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1-room",
+      "new_sqlite_classes": [
+        "RoomDurableObject",
+        "PresenceDurableObject"
+      ]
+    },
+    {
+      "tag": "v2-room-index",
+      "new_sqlite_classes": [
+        "RoomIndexDurableObject"
+      ]
+    },
+    {
+      "tag": "v3-live-share",
+      "new_sqlite_classes": [
+        "LiveShareDurableObject"
+      ]
+    },
+    {
+      "tag": "v4-conversation-context",
+      "new_sqlite_classes": [
+        "ConversationContextDurableObject"
+      ]
+    }
+  ],
+  "assets": {
+    "directory": ".",
+    "binding": "ASSETS",
+    "run_worker_first": [
+      "/api/*"
+    ],
+    "not_found_handling": "single-page-application"
+  },
+  "d1_databases": [
+    {
+      "binding": "MESSENGER_DB",
+      "database_name": "redlighte-messenger",
+      "database_id": "e16d4078-867b-4b3e-8a9d-73af9cdbc8d0",
+      "migrations_dir": "migrations/messenger"
+    }
+  ]
 }
