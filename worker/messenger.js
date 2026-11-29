@@ -29,11 +29,20 @@ export async function handleMessenger(request,env,ctx,url){
       if(action==='messages'&&request.method==='POST')return appendRequestMessage(request,db,user,id,cors);
       if(request.method==='POST')return decideRequest(db,user,id,action,cors);
     }
-    const groupMembers=p.match(/^\/api\/messenger\/groups\/([^/]+)\/members(?:\/([^/]+))?$/);\n    if(groupMembers&&request.method==='GET'&&!groupMembers[2])return groupMembersList(db,user,groupMembers[1],cors);\n    if(groupMembers&&request.method==='DELETE'&&groupMembers[2])return removeGroupMember(db,user,groupMembers[1],groupMembers[2],cors);\n    const groupInvite=p.match(/^\/api\/messenger\/groups\/([^/]+)\/invite$/);
+    const groupMembers=p.match(/^\/api\/messenger\/groups\/([^/]+)\/members(?:\/([^/]+))?$/);
+    if(groupMembers&&request.method==='GET'&&!groupMembers[2])return groupMembersList(db,user,groupMembers[1],cors);
+    if(groupMembers&&request.method==='DELETE'&&groupMembers[2])return removeGroupMember(db,user,groupMembers[1],groupMembers[2],cors);
+    const groupInvite=p.match(/^\/api\/messenger\/groups\/([^/]+)\/invite$/);
     if(groupInvite&&request.method==='POST')return inviteGroup(request,env,db,user,groupInvite[1],cors);
     const convInvite=p.match(/^\/api\/messenger\/groups\/invites\/([^/]+)\/(accept|decline)$/);
     if(convInvite&&request.method==='POST')return decideGroupInvite(db,user,convInvite[1],convInvite[2],cors);
-    const settings=p.match(/^\/api\/messenger\/conversations\/([^/]+)\/settings$/);\n    if(settings&&(request.method==='GET'||request.method==='PUT'))return conversationSettings(request,db,user,settings[1],cors);\n    const leave=p.match(/^\/api\/messenger\/conversations\/([^/]+)\/leave$/);\n    if(leave&&request.method==='POST')return leaveConversation(db,user,leave[1],cors);\n    const pin=p.match(/^\/api\/messenger\/conversations\/([^/]+)\/messages\/([^/]+)\/pin$/);\n    if(pin&&(request.method==='POST'||request.method==='DELETE'))return pinMessage(db,user,pin[1],pin[2],request.method,cors);\n    const messageItem=p.match(/^\/api\/messenger\/conversations\/([^/]+)\/messages\/([^/]+)$/);
+    const settings=p.match(/^\/api\/messenger\/conversations\/([^/]+)\/settings$/);
+    if(settings&&(request.method==='GET'||request.method==='PUT'))return conversationSettings(request,db,user,settings[1],cors);
+    const leave=p.match(/^\/api\/messenger\/conversations\/([^/]+)\/leave$/);
+    if(leave&&request.method==='POST')return leaveConversation(db,user,leave[1],cors);
+    const pin=p.match(/^\/api\/messenger\/conversations\/([^/]+)\/messages\/([^/]+)\/pin$/);
+    if(pin&&(request.method==='POST'||request.method==='DELETE'))return pinMessage(db,user,pin[1],pin[2],request.method,cors);
+    const messageItem=p.match(/^\/api\/messenger\/conversations\/([^/]+)\/messages\/([^/]+)$/);
     if(messageItem&&(request.method==='PATCH'||request.method==='DELETE'))return mutateMessage(request,db,user,messageItem[1],messageItem[2],cors);
     const messages=p.match(/^\/api\/messenger\/conversations\/([^/]+)\/messages$/);
     if(messages){
@@ -150,7 +159,8 @@ async function sendMessage(req,env,db,user,id,cors){
  const member=await db.prepare('SELECT c.type,c.official FROM conversations c JOIN conversation_members m ON m.conversation_id=c.id WHERE c.id=? AND m.user_id=?').bind(id,user.id).first();if(!member)return json({error:'Conversation not found.'},404,cors);
  if(member.type==='channel'&&member.official)return json({error:'Official channel is read-only.'},403,cors);
  if(nonce){const prior=await db.prepare('SELECT id,conversation_id AS conversationId,sender_id AS senderId,sender_username AS senderUsername,body AS text,created_at AS createdAt FROM messages WHERE sender_id=? AND client_nonce=?').bind(user.id,nonce).first();if(prior)return json({ok:true,message:prior,replayed:true},200,cors)}
- if(replyToId){const parent=await db.prepare('SELECT 1 FROM messages WHERE id=? AND conversation_id=? AND deleted_at IS NULL').bind(replyToId,id).first();if(!parent)return json({error:'Reply target not found.'},404,cors)}\n const mid=crypto.randomUUID(),now=Date.now();await db.prepare('INSERT INTO messages(id,conversation_id,sender_id,sender_username,body,created_at,client_nonce,reply_to_id) VALUES(?,?,?,?,?,?,?,?)').bind(mid,id,user.id,user.username,text,now,nonce,replyToId).run();await db.prepare('UPDATE conversations SET updated_at=? WHERE id=?').bind(now,id).run();
+ if(replyToId){const parent=await db.prepare('SELECT 1 FROM messages WHERE id=? AND conversation_id=? AND deleted_at IS NULL').bind(replyToId,id).first();if(!parent)return json({error:'Reply target not found.'},404,cors)}
+ const mid=crypto.randomUUID(),now=Date.now();await db.prepare('INSERT INTO messages(id,conversation_id,sender_id,sender_username,body,created_at,client_nonce,reply_to_id) VALUES(?,?,?,?,?,?,?,?)').bind(mid,id,user.id,user.username,text,now,nonce,replyToId).run();await db.prepare('UPDATE conversations SET updated_at=? WHERE id=?').bind(now,id).run();
  const message={id:mid,conversationId:id,senderId:user.id,senderUsername:user.username,text,createdAt:now};
  try{const stub=env.CONVERSATIONS.get(env.CONVERSATIONS.idFromName('messenger:'+id));await stub.fetch('https://conversation-context.internal/messenger/broadcast',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:'MESSAGE',message})})}catch(e){console.error('MESSENGER_BROADCAST_ERROR',e)}
  return json({ok:true,message},201,cors)
