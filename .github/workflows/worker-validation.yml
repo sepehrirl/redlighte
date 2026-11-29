@@ -66,6 +66,7 @@ jobs:
           node --check google-login.js
           node --check room/app.js
           node --check game/game.js
+          node --check game/phase2.js
           node --check vault/v3.js
           node <<'NODE'
           const fs = require('node:fs');
