@@ -104,6 +104,7 @@ html[dir="rtl"] #authRoot .ra-form{text-align:right;direction:rtl}
 html[dir="rtl"] #authRoot .ra-label,html[dir="rtl"] #authRoot .ra-error,html[dir="rtl"] #authRoot .ra-switch{text-align:right}
 html[dir="rtl"] #authRoot .ra-input{text-align:start;font-family:Estedad,Vazirmatn,sans-serif}
 html[dir="rtl"] #authRoot input[type="password"]{direction:ltr;text-align:left;letter-spacing:.08em}
+html[dir="rtl"] #authRoot input[type="password"]::placeholder{text-align:right;direction:rtl}
 html[dir="rtl"] #authRoot .ra-settings-panel{direction:rtl;font-family:Estedad,Vazirmatn,sans-serif}
 html[dir="rtl"] #authRoot .ra-settings-panel button{font-family:Estedad,Vazirmatn,sans-serif}
 html[dir="rtl"] #authRoot .ra-settings-head h3,html[dir="rtl"] #authRoot .ra-settings-label{font-family:Estedad,Vazirmatn,sans-serif;letter-spacing:0}
