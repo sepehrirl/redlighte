@@ -8,7 +8,9 @@
 /* Official Persian typeface across every Redlighte product.
    The inherited language selector also follows runtime language switches. */
 :lang(fa),
-:lang(fa) *:not(code):not(pre):not(kbd):not(samp):not(pre *):not(code *) {
+:lang(fa) *:not(code):not(pre):not(kbd):not(samp):not(pre *):not(code *),
+[dir="rtl"],
+[dir="rtl"] *:not(code):not(pre):not(kbd):not(samp):not(pre *):not(code *) {
   font-family: var(--redlighte-font-fa) !important;
 }
 
