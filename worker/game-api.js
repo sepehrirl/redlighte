@@ -16,13 +16,12 @@ if(url.pathname==='/api/game/quests/claim'&&request.method==='POST')return quest
 return json({error:'Not found.'},404,cors)}catch(e){console.error('GAME_API_ERROR',e);return json({error:'Game service error.'},500,cors)}}
 async function social(env,me,cors){
  const f=await account(env,me.username);if(!f)return json({error:'Account data not found.'},404,cors);
- const state=ensure(f.data),q=questState(f.data),day=today();
- const games=[{id:'redrush',name:'Red Rush',tag:'ARCADE',text:'15 seconds. Beat your record.'},{id:'redlight',name:'Redlight',tag:'REACTION',text:'React only on red.'},{id:'grid',name:'Grid',tag:'PUZZLE',text:'Find the glowing tile.'},{id:'red-orbit',name:'Red Orbit',tag:'ARCADE',text:'Chase the moving pulse around the orbit.'},{id:'memory',name:'Memory',tag:'MEMORY',text:'Remember the sequence and repeat it.'},{id:'red-break',name:'Red Break',tag:'ARCADE',text:'Clear the red field and build a combo.'},{id:'red-dash',name:'Red Dash',tag:'REACTION',text:'Catch the red pulse and build your combo.'},{id:'2048',name:'2048',tag:'PUZZLE',text:'Merge matching tiles and chase 2048.'}];
+ const state=ensure(f.data),q=questState(f.data);
  const authors=[{username:me.username,name:me.name},...state.friends.slice(0,12)];
  const batches=await Promise.all(authors.map(async author=>{try{const source=author.username===me.username?f:await account(env,author.username);const arr=source?.data?.settings?.gameSocial?.posts;if(!Array.isArray(arr))return[];return arr.slice(-30).map(post=>({...post,username:author.username,name:author.name||source.data.user?.name||author.username,likes:Array.isArray(post.likes)?post.likes.length:0,likedByMe:Array.isArray(post.likes)&&post.likes.includes(me.username)}))}catch{return[]}}));
  const posts=batches.flat();
  posts.sort((x,y)=>String(y.createdAt||'').localeCompare(String(x.createdAt||'')));
- return json({user:me,friends:state.friends,incomingRequests:state.incomingRequests,outgoingRequests:state.outgoingRequests,challenges:state.challenges,posts:posts.slice(0,40),events:[{id:'red-week',title:'Red Week',description:'Play Originals and earn bonus XP.',active:true},{id:'rush-hour',title:'Rush Hour',description:'Beat 20 in Red Rush.',active:true}],quests:QUESTS.map(x=>({...x,progress:q.progress[x.id]||0,claimed:!!q.claimed[x.id]})),gameOfDay:games[Math.floor(Date.now()/86400000)%games.length],day},200,cors)
+ return json({user:me,friends:state.friends,incomingRequests:state.incomingRequests,outgoingRequests:state.outgoingRequests,challenges:state.challenges,posts:posts.slice(0,40),quests:QUESTS.map(x=>({...x,progress:q.progress[x.id]||0,claimed:!!q.claimed[x.id]}))},200,cors)
 }
 async function createPost(request,env,me,cors){
  const body=await request.json().catch(()=>null),textValue=clean(body?.text,280);
