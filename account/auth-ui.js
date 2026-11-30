@@ -97,11 +97,12 @@ html[dir="rtl"] #authRoot .ra-story-kicker{direction:rtl;letter-spacing:0}
 html[dir="rtl"] #authRoot .ra-story-copy{line-height:2;text-align:right}
 html[dir="rtl"] #authRoot .ra-feature{direction:rtl;text-align:right}
 html[dir="rtl"] #authRoot .ra-card{font-family:Estedad,Vazirmatn,Inter,sans-serif}
+html[dir="rtl"] #authRoot .ra-card *:not(svg):not(path),html[dir="rtl"] #authRoot .ra-settings-panel,html[dir="rtl"] #authRoot .auth-settings-trigger{font-family:Estedad,Vazirmatn,Inter,sans-serif}
 html[dir="rtl"] #authRoot .ra-card .ra-top{text-align:right}
 html[dir="rtl"] #authRoot .ra-logo{margin-inline-start:0;margin-inline-end:auto}
 html[dir="rtl"] #authRoot .ra-form{text-align:right;direction:rtl}
 html[dir="rtl"] #authRoot .ra-label,html[dir="rtl"] #authRoot .ra-error,html[dir="rtl"] #authRoot .ra-switch{text-align:right}
-html[dir="rtl"] #authRoot .ra-input{direction:auto;text-align:start;font-family:Estedad,Vazirmatn,sans-serif}
+html[dir="rtl"] #authRoot .ra-input{text-align:start;font-family:Estedad,Vazirmatn,sans-serif}
 html[dir="rtl"] #authRoot input[type="password"]{direction:ltr;text-align:left;letter-spacing:.08em}
 html[dir="rtl"] #authRoot .ra-settings-panel{direction:rtl;font-family:Estedad,Vazirmatn,sans-serif}
 html[dir="rtl"] #authRoot .ra-settings-head h3,html[dir="rtl"] #authRoot .ra-settings-label{font-family:Estedad,Vazirmatn,sans-serif;letter-spacing:0}
