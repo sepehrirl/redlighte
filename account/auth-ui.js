@@ -20,7 +20,7 @@ function injectStyles(){if($('#redlighteAuthRefresh'))return;const s=document.cr
 #authRoot:not(.hidden):before{width:min(72vw,850px);aspect-ratio:1;left:-30%;top:-34%;box-shadow:0 0 0 55px rgba(255,48,69,.025),0 0 0 110px rgba(255,48,69,.018)}
 #authRoot:not(.hidden):after{width:min(48vw,560px);aspect-ratio:1;right:-20%;bottom:-34%;animation-direction:reverse}
 .auth-shell{position:relative;width:min(1120px,100%);margin:auto;display:grid;direction:ltr;grid-template-columns:minmax(0,1.05fr) minmax(0,.85fr);gap:clamp(28px,6vw,82px);align-items:center}
-.auth-top{position:absolute;z-index:4;top:0;inset-inline-end:0;display:flex;align-items:center;justify-content:flex-end;margin:0}
+.auth-top{position:absolute;z-index:4;top:-58px;inset-inline-end:0;display:flex;align-items:center;justify-content:flex-end;margin:0}
 .auth-brand{display:none}
 .auth-controls{display:flex;align-items:center}
 .auth-settings-trigger{height:44px;padding:0 15px;display:inline-flex;align-items:center;gap:10px;border:1px solid var(--auth-line);border-radius:14px;background:rgba(255,255,255,.055);color:var(--auth-ink);font:700 12px Inter,Manrope,sans-serif;cursor:pointer;backdrop-filter:blur(16px);transition:.22s}
@@ -105,6 +105,7 @@ html[dir="rtl"] #authRoot .ra-label,html[dir="rtl"] #authRoot .ra-error,html[dir
 html[dir="rtl"] #authRoot .ra-input{text-align:start;font-family:Estedad,Vazirmatn,sans-serif}
 html[dir="rtl"] #authRoot input[type="password"]{direction:ltr;text-align:left;letter-spacing:.08em}
 html[dir="rtl"] #authRoot .ra-settings-panel{direction:rtl;font-family:Estedad,Vazirmatn,sans-serif}
+html[dir="rtl"] #authRoot .ra-settings-panel button{font-family:Estedad,Vazirmatn,sans-serif}
 html[dir="rtl"] #authRoot .ra-settings-head h3,html[dir="rtl"] #authRoot .ra-settings-label{font-family:Estedad,Vazirmatn,sans-serif;letter-spacing:0}
 html[dir="rtl"] #authRoot .ra-settings-select{text-align:right;font-family:Estedad,Vazirmatn,sans-serif}
 html[dir="rtl"] #authRoot .ra-settings-actions{direction:rtl}
@@ -114,7 +115,7 @@ html[dir="rtl"] #authRoot .ra-google-wrap,html[dir="rtl"] #authRoot .ra-google{d
 @keyframes raOrbit{to{transform:rotate(360deg)}}
 @keyframes raPulse{0%,100%{transform:scale(.97);opacity:.5}50%{transform:scale(1.04);opacity:1}}
 @media(max-width:850px){.auth-shell{grid-template-columns:minmax(0,1fr) minmax(0,.95fr);gap:24px}.ra-story h2{font-size:clamp(34px,5vw,58px)}.ra-visual{width:min(270px,75%)}}
-@media(max-width:760px){#authRoot:not(.hidden){padding:78px 16px 28px}.auth-shell{width:min(470px,100%);display:block}.ra-story{display:none}.auth-top{top:17px;inset-inline-end:17px}.ra-card{padding:27px 23px;border-radius:25px}.ra-top{margin-bottom:20px}.ra-logo{width:52px;height:52px;margin-bottom:14px}.ra-title{font-size:26px}}
+@media(max-width:760px){#authRoot:not(.hidden){padding:78px 16px 28px}.auth-shell{width:min(470px,100%);display:block}.ra-story{display:none}.auth-top{top:-58px;inset-inline-end:0}.ra-card{padding:27px 23px;border-radius:25px}.ra-top{margin-bottom:20px}.ra-logo{width:52px;height:52px;margin-bottom:14px}.ra-title{font-size:26px}}
 @media(prefers-reduced-motion:reduce){#authRoot *,#authRoot *:before,#authRoot *:after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 `;document.head.appendChild(s)}
 function translateError(error,t){const keys={'Passwords do not match.':'passwordMismatch','Username already exists.':'usernameExists','Invalid username or password.':'invalidCredentials','Please enter a valid name, username and password (minimum 6 characters).':'invalidInput'};return t[keys[error]]||error}
