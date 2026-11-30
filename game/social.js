@@ -22,5 +22,5 @@
  $('#postSubmit').onclick=async()=>{const text=$('#socialPost').value.trim();if(!text)return;say('Posting…');try{await api('/api/game/social/posts',{method:'POST',body:JSON.stringify({text})});$('#socialPost').value='';say('Posted ✨');refresh()}catch(e){say(e.message)}};
  $('#socialAdd').onclick=async()=>{const username=$('#socialFriend').value.trim();if(!username)return;try{await api('/api/game/friends',{method:'POST',body:JSON.stringify({username})});$('#socialFriend').value='';say('Request sent 👥');refresh()}catch(e){say(e.message)}};
  root.addEventListener('click',async e=>{const a=e.target.closest('[data-accept]');if(a)try{await api('/api/game/friends/accept',{method:'POST',body:JSON.stringify({username:a.dataset.accept})});say('Friend added 🎉');refresh()}catch(x){say(x.message)}const r=e.target.closest('[data-reject]');if(r)try{await api('/api/game/friends/remove',{method:'POST',body:JSON.stringify({username:r.dataset.reject})});say('Ignored');refresh()}catch(x){say(x.message)}const l=e.target.closest('[data-like]');if(l)try{await api('/api/game/social/posts/like',{method:'POST',body:JSON.stringify({postId:l.dataset.like,username:l.dataset.owner})});await refresh()}catch(x){say(x.message)}});
- window.addEventListener('redlighte-game-social-refresh',refresh);refresh();
+ window.addEventListener('redlighte-game-refresh',refresh);refresh();
 })();
