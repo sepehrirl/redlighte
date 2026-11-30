@@ -71,6 +71,8 @@ test('navigation and progress screens contain no inactive duplicate controls',()
   assert.doesNotMatch(phase2,/friendUser|challengeGame|gameOfDay|Events/);
   assert.match(phase2,/data-claim/);
   assert.match(phase2,/leaderboard/);
+  assert.match(phase2,/\/api\/game\/progress/);
+  assert.doesNotMatch(phase2,/\/api\/game\/social/);
   const social=read('game/social.js');
   assert.match(social,/socialChallengeSend/);
   assert.match(social,/data-challenge-accept/);
@@ -78,6 +80,8 @@ test('navigation and progress screens contain no inactive duplicate controls',()
 });
 
 test('challenge scores must match a saved run and the challenged game',()=>{
+  assert.match(api,/url\.pathname==='\/api\/game\/progress'/);
+  assert.match(api,/async function progress\(/);
   assert.match(api,/challengeId=clean\(body\?\.challengeId,80\)/);
   assert.match(api,/challenge\.game!==game/);
   assert.match(api,/run\.challengeId!==id\|\|run\.game!==c\.game\|\|run\.score!==score/);
