@@ -43,7 +43,7 @@ export async function handleMessenger(request,env,ctx,url){
     if(leave&&request.method==='POST')return leaveConversation(db,user,leave[1],cors);
     const pins=p.match(/^\/api\/messenger\/conversations\/([^/]+)\/pins$/);
     if(pins&&request.method==='GET')return listPins(db,user,pins[1],cors);
-    const pin=p.match(/^\/api\/messenger\/conversations\/([^/]+)\/messages\/([^/]+)\/pin$/);
+    const groupEdit=p.match(/^\/api\/messenger\/groups\/([^/]+)$/);\n    if(groupEdit&&request.method==='PATCH')return updateGroup(request,db,user,groupEdit[1],cors);\n    const pin=p.match(/^\/api\/messenger\/conversations\/([^/]+)\/messages\/([^/]+)\/pin$/);
     if(pin&&(request.method==='POST'||request.method==='DELETE'))return pinMessage(db,user,pin[1],pin[2],request.method,cors);
     const messageItem=p.match(/^\/api\/messenger\/conversations\/([^/]+)\/messages\/([^/]+)$/);
     if(messageItem&&(request.method==='PATCH'||request.method==='DELETE'))return mutateMessage(request,db,user,messageItem[1],messageItem[2],cors);
@@ -158,7 +158,7 @@ async function createGroup(req,db,user,cors){
  db.prepare("INSERT INTO users(user_id,username,display_name,created_at) VALUES(?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET username=excluded.username,display_name=excluded.display_name").bind(user.id,user.username,user.name,now)
  ]);return json({group:{id,title},ok:true},201,cors)
 }
-async function inviteGroup(req,env,db,user,id,cors){
+async function updateGroup(req,db,user,id,cors){const b=await body(req),title=String(b.title||'').trim().slice(0,80);if(!title)return json({error:'Group name is required.'},400,cors);const member=await db.prepare("SELECT cm.role FROM conversation_members cm JOIN conversations c ON c.id=cm.conversation_id WHERE cm.conversation_id=? AND cm.user_id=? AND c.type='group'").bind(id,user.id).first();if(!member)return json({error:'Group not found.'},404,cors);if(!['owner','admin'].includes(member.role))return json({error:'Only group admins can edit group details.'},403,cors);await db.prepare('UPDATE conversations SET title=?,updated_at=? WHERE id=?').bind(title,Date.now(),id).run();return json({ok:true,title},200,cors)}\nasync function inviteGroup(req,env,db,user,id,cors){
  const b=await body(req),username=String(b.username||'').trim().replace(/^@/,'').toLowerCase();if(!USERNAME.test(username))return json({error:'Invalid username.'},400,cors);
  const role=await db.prepare("SELECT role FROM conversation_members WHERE conversation_id=? AND user_id=?").bind(id,user.id).first();if(!role||!['owner','admin'].includes(role.role))return json({error:'Only group admins can invite members.'},403,cors);
  const r=await fetch(`https://api.github.com/repos/${DATA_REPO}/contents/users/${encodeURIComponent(username)}/data.json?ref=main`,{headers:gh(env)});if(!r.ok)return json({error:'User not found.'},404,cors);
