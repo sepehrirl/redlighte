@@ -10,12 +10,113 @@ es:{name:'Español',dir:'ltr',title:'Te damos la bienvenida a Redlighte',loginSu
 hi:{name:'हिन्दी',dir:'ltr',title:'Redlighte में आपका स्वागत है',loginSub:'अपने Redlighte खाते में आगे बढ़ने के लिए लॉग इन करें।',signupSub:'अपना Redlighte खाता बनाएं और सभी अनुभवों को जोड़ें।',displayName:'प्रदर्शित नाम',yourName:'अपना नाम दर्ज करें',username:'यूज़रनेम',chooseUsername:'यूज़रनेम चुनें',password:'पासवर्ड',enterPassword:'अपना पासवर्ड दर्ज करें',confirmPassword:'पासवर्ड की पुष्टि करें',enterPasswordAgain:'पासवर्ड फिर से दर्ज करें',login:'लॉग इन',signup:'साइन अप',createAccount:'खाता बनाएं',already:'क्या आपका खाता पहले से है?',dont:'Redlighte पर नए हैं?',wait:'जाँच हो रही है…',passwordMismatch:'पासवर्ड मेल नहीं खाते।',usernameExists:'यह यूज़रनेम पहले से उपयोग में है।',invalidCredentials:'यूज़रनेम या पासवर्ड गलत है।',invalidInput:'कृपया नाम, यूज़रनेम और पासवर्ड जाँचें।',footer:'एक खाता, Redlighte के सभी अनुभव',language:'भाषा',themeDark:'डार्क मोड',themeLight:'लाइट मोड',googleFailed:'Google लॉगिन पूरा नहीं हो सका.'}
 };
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function language(){let v=localStorage.getItem('redlighte_language');if(!L[v]){v='fa';localStorage.setItem('redlighte_language',v)}return v}
+function language(){let v=localStorage.getItem('redlighte_language');if(!L[v]){v='en';localStorage.setItem('redlighte_language',v)}return v}
 function theme(){return localStorage.getItem('redlighte_login_theme')||localStorage.getItem('redlighte_theme')||'dark'}
-function applyTheme(){document.body.classList.toggle('auth-light',theme()==='light');const b=$('#authTheme'),t=L[language()];if(b)b.textContent=theme()==='light'?'☾ '+t.themeDark:'☀ '+t.themeLight}
+function applyTheme(){document.body.classList.toggle('auth-light',theme()==='light')}
+function injectStyles(){if($('#redlighteAuthRefresh'))return;const s=document.createElement('style');s.id='redlighteAuthRefresh';s.textContent=`
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Manrope:wght@400;500;600;700;800&family=Vazirmatn:wght@400;500;600;700;800;900&display=swap');
+#authRoot:not(.hidden){--auth-ink:#f7f7fa;--auth-muted:#9696a4;--auth-line:rgba(255,255,255,.11);position:relative;isolation:isolate;min-height:100svh;width:100%;max-width:none;margin:0;padding:clamp(18px,4vw,54px);display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse at 18% 18%,rgba(255,48,69,.15),transparent 36%),radial-gradient(ellipse at 88% 84%,rgba(255,48,69,.09),transparent 34%),#09090d;color:var(--auth-ink);font-family:Inter,Manrope,Vazirmatn,system-ui,sans-serif}
+#authRoot:not(.hidden):before,#authRoot:not(.hidden):after{content:"";position:absolute;z-index:-1;border:1px solid rgba(255,75,92,.13);border-radius:50%;pointer-events:none;animation:raOrbit 24s linear infinite}
+#authRoot:not(.hidden):before{width:min(72vw,850px);aspect-ratio:1;left:-30%;top:-34%;box-shadow:0 0 0 55px rgba(255,48,69,.025),0 0 0 110px rgba(255,48,69,.018)}
+#authRoot:not(.hidden):after{width:min(48vw,560px);aspect-ratio:1;right:-20%;bottom:-34%;animation-direction:reverse}
+.auth-shell{position:relative;width:min(1120px,100%);margin:auto;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(360px,.85fr);gap:clamp(34px,7vw,100px);align-items:center}
+.auth-top{position:absolute;z-index:4;top:0;right:0;display:flex;align-items:center;justify-content:flex-end;margin:0}
+.auth-brand{display:none}
+.auth-controls{display:flex;align-items:center}
+.auth-settings-trigger{height:44px;padding:0 15px;display:inline-flex;align-items:center;gap:10px;border:1px solid var(--auth-line);border-radius:14px;background:rgba(255,255,255,.055);color:var(--auth-ink);font:700 12px Inter,Manrope,sans-serif;cursor:pointer;backdrop-filter:blur(16px);transition:.22s}
+.auth-settings-trigger:hover{border-color:rgba(255,75,92,.5);background:rgba(255,48,69,.1);transform:translateY(-2px)}
+.auth-settings-trigger .gear{font-size:17px;color:#ff6475}
+.ra-story{position:relative;min-width:0;padding:24px 0;animation:raRise .7s cubic-bezier(.2,.8,.2,1) both}
+.ra-story-kicker{display:flex;align-items:center;gap:10px;color:#ff7180;font-size:10px;font-weight:900;letter-spacing:.24em;text-transform:uppercase}
+.ra-story-kicker:before{content:"";width:27px;height:1px;background:#ff4056;box-shadow:0 0 12px #ff4056}
+.ra-story h2{max-width:570px;margin:22px 0 18px;font:800 clamp(42px,6.1vw,76px)/.99 Manrope,Inter,sans-serif;letter-spacing:-.075em}
+.ra-story h2 span{color:#ff4056;text-shadow:0 0 36px rgba(255,48,69,.25)}
+.ra-story-copy{max-width:440px;margin:0;color:#a1a1ad;font-size:14px;line-height:1.9}
+.ra-feature-list{display:grid;gap:13px;margin-top:35px}
+.ra-feature{display:flex;align-items:center;gap:13px;color:#c5c5ce;font-size:12px}
+.ra-feature i{width:30px;height:30px;display:grid;place-items:center;border:1px solid rgba(255,70,88,.25);border-radius:10px;background:rgba(255,48,69,.09);color:#ff6577;font-style:normal;font-size:14px}
+.ra-visual{position:relative;width:min(340px,72%);aspect-ratio:1;margin:38px 0 0 5%;display:grid;place-items:center}
+.ra-visual:before,.ra-visual:after{content:"";position:absolute;inset:0;border:1px solid rgba(255,65,84,.18);border-radius:50%;animation:raPulse 5s ease-in-out infinite}
+.ra-visual:after{inset:13%;border-style:dashed;animation:raOrbit 35s linear infinite}
+.ra-visual-core{width:44%;aspect-ratio:1;display:grid;place-items:center;border:1px solid rgba(255,105,120,.5);border-radius:31%;background:linear-gradient(145deg,#ff4a60,#8f0c20);box-shadow:0 0 70px rgba(255,48,69,.28),inset 0 1px rgba(255,255,255,.4);transform:rotate(-9deg)}
+.ra-visual-core img{width:72%;height:72%;object-fit:contain;filter:drop-shadow(0 8px 18px #3a000a55);transform:rotate(9deg)}
+.ra-orbit-dot{position:absolute;width:10px;height:10px;border-radius:50%;background:#ff6175;box-shadow:0 0 18px #ff4056}
+.ra-orbit-dot.one{top:12%;right:22%}.ra-orbit-dot.two{bottom:17%;left:10%;width:7px;height:7px}
+.ra-card{position:relative;width:100%;padding:clamp(25px,3vw,38px);border:1px solid rgba(255,255,255,.13);border-radius:30px;background:linear-gradient(145deg,rgba(26,26,32,.92),rgba(14,14,19,.96));box-shadow:0 35px 100px rgba(0,0,0,.48),0 0 75px rgba(255,48,69,.08);backdrop-filter:blur(28px);animation:raRise .7s .08s cubic-bezier(.2,.8,.2,1) both}
+.ra-card:before{content:"";position:absolute;inset:0 18% auto;height:1px;background:linear-gradient(90deg,transparent,rgba(255,110,125,.8),transparent)}
+.ra-top{text-align:left;margin-bottom:25px}
+.ra-logo{width:56px;height:56px;margin:0 0 18px;border-radius:17px;overflow:hidden;background:linear-gradient(145deg,#ff3045,#a80d20);padding:2px;box-shadow:0 12px 30px rgba(255,48,69,.3)}
+.ra-logo img{width:100%;height:100%;display:block;object-fit:cover;border-radius:15px}
+.ra-brand{font-size:9px;font-weight:900;letter-spacing:.24em;color:#ff7180;margin-bottom:10px}
+.ra-title{font:800 clamp(25px,3vw,32px)/1.18 Manrope,Inter,Vazirmatn,sans-serif;margin:0 0 9px;color:var(--auth-ink);letter-spacing:-.045em}
+.ra-sub{margin:0;color:var(--auth-muted);font-size:12px;line-height:1.8;max-width:340px}
+.ra-form{display:grid;gap:12px;margin:0}
+.ra-field{display:grid;gap:7px}
+.ra-label{font-size:10px;font-weight:800;color:#b6b6c2;letter-spacing:.02em}
+.ra-input{width:100%;height:51px;padding:0 15px;border:1px solid rgba(255,255,255,.12);border-radius:14px;background:rgba(255,255,255,.045);color:var(--auth-ink);font:500 13px Inter,Manrope,Vazirmatn,sans-serif;outline:none;transition:.2s}
+.ra-input::placeholder{color:#777783;opacity:.85}.ra-input:focus{border-color:rgba(255,65,84,.8);background:rgba(255,48,69,.045);box-shadow:0 0 0 4px rgba(255,48,69,.1)}
+.ra-button{height:51px;margin-top:4px;border:0;border-radius:14px;background:linear-gradient(110deg,#ff4056,#d91835);color:white;font:800 13px Inter,Manrope,Vazirmatn,sans-serif;cursor:pointer;box-shadow:0 12px 30px rgba(255,48,69,.22);transition:transform .2s,box-shadow .2s,opacity .2s}
+.ra-button:hover{transform:translateY(-2px);box-shadow:0 16px 36px rgba(255,48,69,.3)}.ra-button:disabled{opacity:.55;cursor:wait}
+.ra-error{min-height:15px;margin:0;color:#ff8190;font-size:11px;line-height:1.6}
+.ra-switch{margin-top:19px;padding-top:17px;border-top:1px solid var(--auth-line);text-align:center;color:var(--auth-muted);font-size:11px}
+.ra-link{border:0;background:none;color:#ff7180;font:800 11px inherit;cursor:pointer;padding:0 4px}
+.ra-footer{text-align:center;margin-top:18px;color:#777783;font-size:9px;letter-spacing:.08em}
+.ra-settings-overlay{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:18px;background:rgba(0,0,0,.58);backdrop-filter:blur(13px);opacity:0;transition:opacity .22s}
+.ra-settings-overlay[hidden]{display:none}
+.ra-settings-overlay.open{opacity:1}
+.ra-settings-panel{width:min(420px,100%);padding:24px;border:1px solid rgba(255,255,255,.15);border-radius:24px;background:linear-gradient(145deg,#22222a,#111116);box-shadow:0 35px 100px #0009;transform:translateY(14px) scale(.97);transition:transform .25s cubic-bezier(.2,.8,.2,1);color:#f7f7fa}
+.ra-settings-overlay.open .ra-settings-panel{transform:none}
+.ra-settings-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}
+.ra-settings-head h3{margin:0;font:800 19px Manrope,Inter,sans-serif}
+.ra-settings-close{width:34px;height:34px;border:1px solid rgba(255,255,255,.12);border-radius:11px;background:#ffffff0b;color:inherit;font-size:20px;cursor:pointer}
+.ra-settings-label{display:block;margin:18px 0 9px;color:#a6a6b2;font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.ra-settings-select{width:100%;height:47px;padding:0 13px;border:1px solid #ffffff20;border-radius:13px;background:#ffffff0b;color:#f7f7fa;font:600 12px Inter,Manrope,Vazirmatn,sans-serif;outline:none}
+.ra-theme-options{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.ra-theme-option{height:48px;border:1px solid #ffffff20;border-radius:13px;background:#ffffff08;color:#eee;font:700 12px Inter,sans-serif;cursor:pointer;transition:.18s}
+.ra-theme-option.active{border-color:#ff5368;background:#ff30451b;box-shadow:0 0 0 3px #ff304511}
+.ra-settings-actions{display:flex;gap:9px;margin-top:23px}
+.ra-settings-save,.ra-settings-cancel{flex:1;height:45px;border-radius:12px;font:800 12px Inter,sans-serif;cursor:pointer}
+.ra-settings-save{border:0;background:linear-gradient(110deg,#ff4056,#d91835);color:white}
+.ra-settings-cancel{border:1px solid #ffffff20;background:#ffffff08;color:#ddd}
+body.auth-light #authRoot:not(.hidden){--auth-ink:#191920;--auth-muted:#6d6d79;--auth-line:rgba(0,0,0,.12);background:radial-gradient(ellipse at 18% 18%,rgba(255,48,69,.12),transparent 36%),radial-gradient(ellipse at 88% 84%,rgba(255,48,69,.07),transparent 34%),#f5f5f8;color:#191920}
+body.auth-light #authRoot .ra-card{background:linear-gradient(145deg,rgba(255,255,255,.96),rgba(248,248,251,.97));border-color:#ffffff;box-shadow:0 35px 90px #25253520,0 0 70px #ff30450b}
+body.auth-light #authRoot .ra-input{background:#f1f1f5;color:#191920;border-color:#dedee6}
+body.auth-light #authRoot .ra-label{color:#686875}
+body.auth-light #authRoot .ra-settings-trigger{background:#ffffffb8;color:#191920;border-color:#dedee6}
+body.auth-light #authRoot .ra-settings-panel{background:linear-gradient(145deg,#fff,#f3f3f7);color:#191920;border-color:#dedee6}
+body.auth-light #authRoot .ra-settings-select{background:#f5f5f8;color:#191920;border-color:#d8d8e0}
+body.auth-light #authRoot .ra-theme-option{background:#f4f4f7;color:#292932;border-color:#dedee6}
+body.auth-light #authRoot .ra-theme-option.active{background:#ff304514;border-color:#ff5368}
+body.auth-light #authRoot .ra-settings-cancel{background:#f4f4f7;color:#333;border-color:#dedee6}
+body.auth-light #authRoot .ra-google{background:#fff;color:#222;border-color:#d8d8df}
+body.auth-light #authRoot .ra-divider:before,body.auth-light #authRoot .ra-divider:after{background:#ddd}
+html[dir="rtl"] #authRoot .ra-top{text-align:right}
+html[dir="rtl"] #authRoot .ra-story h2{letter-spacing:-.04em;font-family:Vazirmatn,Inter,sans-serif;line-height:1.25}
+html[dir="rtl"] #authRoot .ra-story-copy{line-height:2}
+html[dir="rtl"] #authRoot .ra-card{font-family:Vazirmatn,Inter,sans-serif}
+html[dir="rtl"] #authRoot .ra-top{text-align:right}
+html[dir="rtl"] #authRoot .ra-form{text-align:right}
+html[dir="rtl"] #authRoot .ra-input{text-align:right}
+html[dir="rtl"] #authRoot .ra-settings-select{font-family:Vazirmatn,Inter,sans-serif}
+@keyframes raRise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes raOrbit{to{transform:rotate(360deg)}}
+@keyframes raPulse{0%,100%{transform:scale(.97);opacity:.5}50%{transform:scale(1.04);opacity:1}}
+@media(max-width:850px){.auth-shell{grid-template-columns:minmax(0,1fr) minmax(340px,.95fr);gap:28px}.ra-story h2{font-size:clamp(36px,5vw,58px)}.ra-visual{width:min(270px,75%)}}
+@media(max-width:680px){#authRoot:not(.hidden){padding:74px 16px 28px}.auth-shell{width:min(470px,100%);display:block}.ra-story{display:none}.auth-top{top:17px;right:17px}.ra-card{padding:27px 23px;border-radius:25px}.ra-top{margin-bottom:20px}.ra-logo{width:52px;height:52px;margin-bottom:14px}.ra-title{font-size:26px}}
+@media(prefers-reduced-motion:reduce){#authRoot *,#authRoot *:before,#authRoot *:after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+`;document.head.appendChild(s)}
 function translateError(error,t){const keys={'Passwords do not match.':'passwordMismatch','Username already exists.':'usernameExists','Invalid username or password.':'invalidCredentials','Please enter a valid name, username and password (minimum 6 characters).':'invalidInput'};return t[keys[error]]||error}
-function render({mode='login',error='',api,boot}){const lang=language(),t=L[lang],signup=mode==='signup',googleError=new URLSearchParams(location.search).get('google_error');document.documentElement.lang=lang;document.documentElement.dir=t.dir;$('#appRoot').classList.add('hidden');$('#authRoot').classList.remove('hidden');$('#authRoot').innerHTML=`<div class="auth-shell"><div class="auth-top"><a class="auth-brand" href="/"><img src="/assets/icon-512.png" alt="Redlighte">REDLIGHTE</a><div class="auth-controls"><select class="auth-language" id="authLanguage" aria-label="${t.language}"><option value="fa">فارسی</option><option value="en">English</option><option value="ko">한국어</option><option value="zh">中文</option><option value="tr">Türkçe</option><option value="fr">Français</option><option value="es">Español</option><option value="hi">हिन्दी</option></select><button class="auth-theme" id="authTheme" type="button"></button></div></div><section class="ra-card"><div class="ra-top"><div class="ra-logo"><img src="/assets/icon-512.png" alt="Redlighte"></div><div class="ra-brand">REDLIGHTE</div><h1 class="ra-title">${t.title}</h1><p class="ra-sub">${signup?t.signupSub:t.loginSub}</p></div><form class="ra-form" id="raForm">${signup?`<div class="ra-field"><label class="ra-label" for="authName">${t.displayName}</label><input class="ra-input" id="authName" name="name" maxlength="80" autocomplete="name" placeholder="${t.yourName}" required></div>`:''}<div class="ra-field"><label class="ra-label" for="authUsername">${t.username}</label><input class="ra-input" id="authUsername" name="username" maxlength="32" autocomplete="username" placeholder="${t.chooseUsername}" required></div><div class="ra-field"><label class="ra-label" for="authPassword">${t.password}</label><input class="ra-input" id="authPassword" name="password" type="password" minlength="6" autocomplete="current-password" placeholder="${t.enterPassword}" required></div>${signup?`<div class="ra-field"><label class="ra-label" for="authConfirm">${t.confirmPassword}</label><input class="ra-input" id="authConfirm" name="confirm" type="password" minlength="6" autocomplete="new-password" placeholder="${t.enterPasswordAgain}" required></div>`:''}<p class="ra-error" role="alert">${esc(translateError(error||(googleError?t.googleFailed:''),t))}</p><button class="ra-button" type="submit">${signup?t.createAccount:t.login}</button></form><div class="ra-switch">${signup?t.already:t.dont} <button class="ra-link" id="switchAuth" type="button">${signup?t.login:t.signup}</button></div><div class="ra-footer">${t.footer}</div></section></div>`;
-const select=$('#authLanguage');select.value=lang;select.onchange=()=>{localStorage.setItem('redlighte_language',select.value);render({mode,error,api,boot})};$('#authTheme').onclick=()=>{localStorage.setItem('redlighte_login_theme',theme()==='dark'?'light':'dark');applyTheme()};applyTheme();
+function render({mode='login',error='',api,boot}){const lang=language(),t=L[lang],signup=mode==='signup',googleError=new URLSearchParams(location.search).get('google_error');document.documentElement.lang=lang;document.documentElement.dir=t.dir;$('#appRoot').classList.add('hidden');$('#authRoot').classList.remove('hidden');injectStyles();
+const story=lang==='fa'?{kicker:'یک تجربه متصل',headline:'جایی برای <span>فکر کردن</span>، ساختن و فراتر رفتن.',copy:'با یک حساب، به تجربه‌های هوشمند ردلایت وصل شو؛ ساده، امن و یکپارچه.',features:['یک حساب برای تمام محصولات ردلایت','گفتگوها و تنظیمات همراه تو می‌مانند','ورود سریع با حساب Google']}:{kicker:'A connected experience',headline:'Think clearly. <span>Create freely.</span>',copy:'One account brings your ideas, conversations and every Redlighte experience together.',features:['One account for the Redlighte ecosystem','Your conversations and preferences stay with you','A faster, secure sign-in with Google']};
+$('#authRoot').innerHTML=`<div class="auth-shell"><aside class="ra-story"><div class="ra-story-kicker">${story.kicker}</div><h2>${story.headline}</h2><p class="ra-story-copy">${story.copy}</p><div class="ra-feature-list">${story.features.map((x,i)=>'<div class="ra-feature"><i>'+['✦','◈','↗'][i]+'</i><span>'+x+'</span></div>').join('')}</div><div class="ra-visual" aria-hidden="true"><span class="ra-orbit-dot one"></span><span class="ra-orbit-dot two"></span><div class="ra-visual-core"><img src="/assets/icon-512.png" alt=""></div></div></aside><div class="auth-top"><div class="auth-controls"><button class="auth-settings-trigger" id="authSettings" type="button"><span class="gear">⚙</span><span>${lang==='fa'?'تنظیمات نمایش':'Display settings'}</span><span aria-hidden="true">⌄</span></button></div></div><section class="ra-card"><div class="ra-top"><div class="ra-logo"><img src="/assets/icon-512.png" alt="Redlighte"></div><div class="ra-brand">REDLIGHTE</div><h1 class="ra-title">${t.title}</h1><p class="ra-sub">${signup?t.signupSub:t.loginSub}</p></div><form class="ra-form" id="raForm">${signup?`<div class="ra-field"><label class="ra-label" for="authName">${t.displayName}</label><input class="ra-input" id="authName" name="name" maxlength="80" autocomplete="name" placeholder="${t.yourName}" required></div>`:''}<div class="ra-field"><label class="ra-label" for="authUsername">${t.username}</label><input class="ra-input" id="authUsername" name="username" maxlength="32" autocomplete="username" placeholder="${t.chooseUsername}" required></div><div class="ra-field"><label class="ra-label" for="authPassword">${t.password}</label><input class="ra-input" id="authPassword" name="password" type="password" minlength="6" autocomplete="current-password" placeholder="${t.enterPassword}" required></div>${signup?`<div class="ra-field"><label class="ra-label" for="authConfirm">${t.confirmPassword}</label><input class="ra-input" id="authConfirm" name="confirm" type="password" minlength="6" autocomplete="new-password" placeholder="${t.enterPasswordAgain}" required></div>`:''}<p class="ra-error" role="alert">${esc(translateError(error||(googleError?t.googleFailed:''),t))}</p><button class="ra-button" type="submit">${signup?t.createAccount:t.login}</button></form><div class="ra-switch">${signup?t.already:t.dont} <button class="ra-link" id="switchAuth" type="button">${signup?t.login:t.signup}</button></div><div class="ra-footer">${t.footer}</div></section><div class="ra-settings-overlay" id="raSettingsOverlay" hidden><section class="ra-settings-panel" role="dialog" aria-modal="true" aria-labelledby="raSettingsTitle"><div class="ra-settings-head"><h3 id="raSettingsTitle">${lang==='fa'?'تنظیمات نمایش':'Display settings'}</h3><button class="ra-settings-close" id="raSettingsClose" type="button" aria-label="Close">×</button></div><label class="ra-settings-label" for="raLanguageSelect">${t.language}</label><select class="ra-settings-select" id="raLanguageSelect"><option value="en">English</option><option value="fa">فارسی</option><option value="ko">한국어</option><option value="zh">中文</option><option value="tr">Türkçe</option><option value="fr">Français</option><option value="es">Español</option><option value="hi">हिन्दी</option></select><span class="ra-settings-label">${lang==='fa'?'پوسته':'Appearance'}</span><div class="ra-theme-options"><button class="ra-theme-option" type="button" data-theme="dark">☾ ${t.themeDark}</button><button class="ra-theme-option" type="button" data-theme="light">☀ ${t.themeLight}</button></div><div class="ra-settings-actions"><button class="ra-settings-cancel" id="raSettingsCancel" type="button">${lang==='fa'?'انصراف':'Cancel'}</button><button class="ra-settings-save" id="raSettingsSave" type="button">${lang==='fa'?'اعمال تنظیمات':'Apply settings'}</button></div></section></div></div>`;
+applyTheme();
+let pendingTheme=theme();const overlay=$('#raSettingsOverlay'),select=$('#raLanguageSelect');
+function paintThemeChoice(){overlay.querySelectorAll('[data-theme]').forEach(b=>b.classList.toggle('active',b.dataset.theme===pendingTheme))}
+function closeSettings(){overlay.classList.remove('open');setTimeout(()=>{overlay.hidden=true},230)}
+function openSettings(){pendingTheme=theme();select.value=lang;paintThemeChoice();overlay.hidden=false;requestAnimationFrame(()=>overlay.classList.add('open'))}
+$('#authSettings').onclick=openSettings;$('#raSettingsClose').onclick=closeSettings;$('#raSettingsCancel').onclick=closeSettings;overlay.addEventListener('click',e=>{if(e.target===overlay)closeSettings()});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!overlay.hidden)closeSettings()},{once:true});
+overlay.querySelectorAll('[data-theme]').forEach(b=>b.onclick=()=>{pendingTheme=b.dataset.theme;paintThemeChoice()});
+$('#raSettingsSave').onclick=()=>{localStorage.setItem('redlighte_language',select.value);localStorage.setItem('redlighte_login_theme',pendingTheme);closeSettings();render({mode,error,api,boot})};
 $('#switchAuth').onclick=()=>render({mode:signup?'login':'signup',api,boot});
 $('#raForm').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.currentTarget);if(signup&&f.get('password')!==f.get('confirm'))return render({mode:'signup',error:'Passwords do not match.',api,boot});const button=e.currentTarget.querySelector('.ra-button');button.disabled=true;button.textContent=t.wait;try{const r=await api(signup?'/api/auth/signup':'/api/auth/login',{method:'POST',body:JSON.stringify(signup?{name:f.get('name'),username:f.get('username'),password:f.get('password')}:{username:f.get('username'),password:f.get('password')})});const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||'Authentication failed.');await boot()}catch(err){render({mode,error:err.message,api,boot})}}
 }
