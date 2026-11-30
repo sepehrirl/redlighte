@@ -1,6 +1,7 @@
 const DATA_REPO='amirsepehr2020/redlighte-data';
 const QUESTS=[{id:'play3',title:'Play 3 Games',target:3,reward:30,action:'play'},{id:'win1',title:'Claim a Win',target:1,reward:50,action:'win'},{id:'score20',title:'Beat 20',target:1,reward:40,action:'score20'}];
 export async function handleGameApi(request,env,url){const cors=corsHeaders(request);if(request.method==='OPTIONS')return new Response(null,{status:204,headers:cors});const me=await readSession(request,env);if(!me)return json({error:'Unauthorized.'},401,cors);try{
+if(url.pathname==='/api/game/progress'&&request.method==='GET')return progress(env,me,cors);
 if(url.pathname==='/api/game/social'&&request.method==='GET')return social(env,me,cors);
 if(url.pathname==='/api/game/social/posts'&&request.method==='POST')return createPost(request,env,me,cors);
 if(url.pathname==='/api/game/social/posts/like'&&request.method==='POST')return likePost(request,env,me,cors);
@@ -14,6 +15,7 @@ if(url.pathname==='/api/game/challenges/score'&&request.method==='POST')return c
 if(url.pathname==='/api/game/result'&&request.method==='POST')return gameResult(request,env,me,cors);
 if(url.pathname==='/api/game/quests/claim'&&request.method==='POST')return questClaim(request,env,me,cors);
 return json({error:'Not found.'},404,cors)}catch(e){console.error('GAME_API_ERROR',e);return json({error:'Game service error.'},500,cors)}}
+async function progress(env,me,cors){const f=await account(env,me.username);if(!f)return json({error:'Account data not found.'},404,cors);const q=questState(f.data);return json({quests:QUESTS.map(x=>({...x,progress:q.progress[x.id]||0,claimed:!!q.claimed[x.id]}))},200,cors)}
 async function social(env,me,cors){
  const f=await account(env,me.username);if(!f)return json({error:'Account data not found.'},404,cors);
  const state=ensure(f.data),q=questState(f.data);
