@@ -43,6 +43,8 @@ export async function handleMessenger(request,env,ctx,url){
     if(leave&&request.method==='POST')return leaveConversation(db,user,leave[1],cors);
     const pins=p.match(/^\/api\/messenger\/conversations\/([^/]+)\/pins$/);
     if(pins&&request.method==='GET')return listPins(db,user,pins[1],cors);
+    const groupEdit=p.match(/^\/api\/messenger\/groups\/([^/]+)$/);
+    if(groupEdit&&request.method==='PATCH')return updateGroup(request,db,user,groupEdit[1],cors);
     const pin=p.match(/^\/api\/messenger\/conversations\/([^/]+)\/messages\/([^/]+)\/pin$/);
     if(pin&&(request.method==='POST'||request.method==='DELETE'))return pinMessage(db,user,pin[1],pin[2],request.method,cors);
     const messageItem=p.match(/^\/api\/messenger\/conversations\/([^/]+)\/messages\/([^/]+)$/);
@@ -59,7 +61,7 @@ export async function handleMessenger(request,env,ctx,url){
 }
 
 async function inbox(db,user,cors,archived=false){
- const r=await db.prepare(`SELECT c.id,c.type,
+ const r=await db.prepare(`SELECT c.id,c.type,c.icon,
  CASE WHEN c.type='direct' THEN (SELECT cm2.username FROM conversation_members cm2 WHERE cm2.conversation_id=c.id AND cm2.user_id<>? LIMIT 1) END AS peerUsername,
  CASE WHEN c.type='direct' THEN (SELECT u.avatar FROM conversation_members cm2 LEFT JOIN users u ON u.user_id=cm2.user_id WHERE cm2.conversation_id=c.id AND cm2.user_id<>? LIMIT 1) END AS peerAvatar,
  COALESCE(c.title,(SELECT COALESCE(u.display_name,cm2.username) FROM conversation_members cm2 LEFT JOIN users u ON u.user_id=cm2.user_id WHERE cm2.conversation_id=c.id AND cm2.user_id<>? LIMIT 1),'گفتگو') AS title,
@@ -70,7 +72,7 @@ async function inbox(db,user,cors,archived=false){
  (SELECT COUNT(*) FROM conversation_members gm WHERE gm.conversation_id=c.id) AS memberCount
  FROM conversations c JOIN conversation_members cm ON cm.conversation_id=c.id LEFT JOIN conversation_user_settings us ON us.conversation_id=c.id AND us.user_id=cm.user_id
  WHERE cm.user_id=? AND COALESCE(us.archived,0)=? ORDER BY COALESCE(lastMessageAt,c.updated_at) DESC LIMIT 100`).bind(user.id,user.id,user.id,user.id,archived?1:0).all();
- return json({conversations:(r.results||[]).map(x=>({id:x.id,type:x.type,title:x.title||'',peerUsername:x.peerUsername||null,peerAvatar:validAvatar(x.peerAvatar),lastMessage:x.lastMessage||'',updatedAt:x.lastMessageAt||x.updated_at,unreadCount:Number(x.unreadCount)||0,memberCount:Number(x.memberCount)||0}))},200,cors)
+ return json({conversations:(r.results||[]).map(x=>({id:x.id,type:x.type,title:x.title||'',icon:x.icon||null,peerUsername:x.peerUsername||null,peerAvatar:validAvatar(x.peerAvatar),lastMessage:x.lastMessage||'',updatedAt:x.lastMessageAt||x.updated_at,unreadCount:Number(x.unreadCount)||0,memberCount:Number(x.memberCount)||0}))},200,cors)
 }
 async function readPublicProfile(env,username){
  const r=await fetch(`https://api.github.com/repos/${DATA_REPO}/contents/users/${encodeURIComponent(username)}/data.json?ref=main`,{headers:gh(env)});
@@ -148,7 +150,7 @@ async function appendRequestMessage(req,db,user,id,cors){
 }
 async function groupInvites(db,user,cors){const r=await db.prepare("SELECT id,conversation_id AS conversationId,invited_by AS invitedBy,created_at AS createdAt FROM groups_invites WHERE invited_user_id=? AND status='pending' ORDER BY created_at DESC LIMIT 100").bind(user.id).all();return json({invites:r.results||[]},200,cors)}
 async function groups(db,user,cors){
- const r=await db.prepare("SELECT c.id,c.title,c.created_at,(SELECT COUNT(*) FROM conversation_members gm WHERE gm.conversation_id=c.id) AS memberCount FROM conversations c JOIN conversation_members m ON m.conversation_id=c.id WHERE c.type='group' AND m.user_id=? ORDER BY c.updated_at DESC LIMIT 100").bind(user.id).all();return json({groups:(r.results||[]).map(x=>({...x,memberCount:Number(x.memberCount)||0}))},200,cors)
+ const r=await db.prepare("SELECT c.id,c.title,c.icon,c.created_at,(SELECT COUNT(*) FROM conversation_members gm WHERE gm.conversation_id=c.id) AS memberCount FROM conversations c JOIN conversation_members m ON m.conversation_id=c.id WHERE c.type='group' AND m.user_id=? ORDER BY c.updated_at DESC LIMIT 100").bind(user.id).all();return json({groups:(r.results||[]).map(x=>({...x,memberCount:Number(x.memberCount)||0}))},200,cors)
 }
 async function createGroup(req,db,user,cors){
  const b=await body(req),title=String(b.title||'').trim().slice(0,80);if(!title)return json({error:'Group name is required.'},400,cors);
@@ -158,6 +160,7 @@ async function createGroup(req,db,user,cors){
  db.prepare("INSERT INTO users(user_id,username,display_name,created_at) VALUES(?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET username=excluded.username,display_name=excluded.display_name").bind(user.id,user.username,user.name,now)
  ]);return json({group:{id,title},ok:true},201,cors)
 }
+async function updateGroup(req,db,user,id,cors){const b=await body(req),title=String(b.title||'').trim().slice(0,80),icons=['🎉','🌟','🎮','💬','🚀','🎵','📚','❤️','⚡','🌿','🛠️'];const icon=b.icon===undefined?undefined:String(b.icon).slice(0,8);if(b.title!==undefined&&!title)return json({error:'Group name is required.'},400,cors);if(icon!==undefined&&!icons.includes(icon))return json({error:'Invalid group icon.'},400,cors);if(b.title===undefined&&b.icon===undefined)return json({error:'No group changes provided.'},400,cors);const member=await db.prepare("SELECT cm.role FROM conversation_members cm JOIN conversations c ON c.id=cm.conversation_id WHERE cm.conversation_id=? AND cm.user_id=? AND c.type='group'").bind(id,user.id).first();if(!member)return json({error:'Group not found.'},404,cors);if(!['owner','admin'].includes(member.role))return json({error:'Only group admins can edit group details.'},403,cors);await db.prepare('UPDATE conversations SET title=COALESCE(?,title),icon=COALESCE(?,icon),updated_at=? WHERE id=?').bind(title||null,icon===undefined?null:icon,Date.now(),id).run();return json({ok:true,title:title||undefined,icon},200,cors)}
 async function inviteGroup(req,env,db,user,id,cors){
  const b=await body(req),username=String(b.username||'').trim().replace(/^@/,'').toLowerCase();if(!USERNAME.test(username))return json({error:'Invalid username.'},400,cors);
  const role=await db.prepare("SELECT role FROM conversation_members WHERE conversation_id=? AND user_id=?").bind(id,user.id).first();if(!role||!['owner','admin'].includes(role.role))return json({error:'Only group admins can invite members.'},403,cors);
