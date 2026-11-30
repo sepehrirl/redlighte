@@ -68,8 +68,16 @@ async function googleCallback(request,env){
     const session=await makeSessionCookie(url,env,user);
     return redirectWithCookies(url,returnTo,[clearState,session]);
   }
-  const pending=await signPayload({sub:identity.sub,email:identity.email,name:identity.name||identity.email.split('@')[0],picture:identity.picture||'',emailVerified:true,exp:Date.now()+600000},env.GITHUB_TOKEN);
-  return redirectWithCookies(url,accountAuthPath(returnTo,null,true),[clearState,cookie(PENDING_COOKIE,pending,600)]);
+  const emailLocalPart=identity.email.split('@')[0]||'google';
+  const name=emailLocalPart.slice(0,80);
+  const username=await uniqueUsername(env,emailLocalPart);
+  const id=crypto.randomUUID();
+  const linkedAt=new Date().toISOString();
+  const data={user:{id,name,username,email:identity.email,authProviders:{google:{sub:identity.sub,email:identity.email,emailVerified:true,linkedAt,picture:identity.picture||''}}},settings:{theme:'dark',accent:'#ff3045'},chats:[]};
+  await githubWrite(env,`users/${username}/data.json`,data,null,'Create Google account');
+  await githubWrite(env,`google-accounts/${await hashKey(identity.sub)}.json`,{username,userId:id,linkedAt},null,'Create Google account mapping');
+  const session=await makeSessionCookie(url,env,data.user);
+  return redirectWithCookies(url,returnTo,[clearState,session,clearCookie(PENDING_COOKIE)]);
 }
 
 function safeReturnTo(value){if(typeof value!=='string'||!value.startsWith('/')||value.startsWith('//'))return'/';try{const target=new URL(value,'https://redlighte.ir');if(target.origin!=='https://redlighte.ir')return'/';return target.pathname+target.search+target.hash}catch{return'/'}}
@@ -148,7 +156,7 @@ async function signPayload(payload,secret){const raw=toBase64(JSON.stringify(pay
 async function verifyPayload(value,secret){try{const dot=value.lastIndexOf('.');if(dot<1)return null;const raw=value.slice(0,dot),sig=value.slice(dot+1);const expected=await sign(raw,secret);if(!timingSafeEqual(sig,expected))return null;return JSON.parse(fromBase64(raw))}catch{return null}}
 async function sign(value,secret){const key=await crypto.subtle.importKey('raw',new TextEncoder().encode(secret),{name:'HMAC',hash:'SHA-256'},false,['sign']);const sig=await crypto.subtle.sign('HMAC',key,new TextEncoder().encode(value));return hex(new Uint8Array(sig))}
 function timingSafeEqual(a,b){if(a.length!==b.length)return false;let x=0;for(let i=0;i<a.length;i++)x|=a.charCodeAt(i)^b.charCodeAt(i);return x===0}
-async function makeSessionCookie(url,env,user){const payload=toBase64(JSON.stringify({id:user.id,name:user.name,username:user.username,exp:Date.now()+604800000}));const sig=await sign(payload,env.GITHUB_TOKEN);return `redlighte_session=${payload}.${sig}; Path=/; Domain=redlighte.ir; HttpOnly; Secure; SameSite=Lax; Max-Age=604800`}
+async function makeSessionCookie(url,env,user){const payload=toBase64(JSON.stringify({id:user.id,name:user.name,username:user.username,exp:Date.now()+2592000000}));const sig=await sign(payload,env.GITHUB_TOKEN);return `redlighte_session=${payload}.${sig}; Path=/; Domain=redlighte.ir; HttpOnly; Secure; SameSite=Lax; Max-Age=2592000`}
 async function readSession(request,env){const raw=readCookie(request,'redlighte_session');if(!raw)return null;const dot=raw.lastIndexOf('.');if(dot<1)return null;const payload=raw.slice(0,dot),sig=raw.slice(dot+1);try{const expected=await sign(payload,env.GITHUB_TOKEN);if(!timingSafeEqual(sig,expected))return null;const data=JSON.parse(fromBase64(payload));return data?.exp&&data.exp>Date.now()?data:null}catch{return null}}
 function cookie(name,value,maxAge){return `${name}=${value}; Path=/; Domain=redlighte.ir; HttpOnly; Secure; SameSite=Lax; Max-Age=${maxAge}`}
 function clearCookie(name){return `${name}=; Path=/; Domain=redlighte.ir; HttpOnly; Secure; SameSite=Lax; Max-Age=0`}
