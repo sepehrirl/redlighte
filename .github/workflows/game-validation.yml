@@ -49,3 +49,5 @@ jobs:
           }
           console.log(`Validated ${ids.length} registered games and routes.`);
           NODE
+      - name: Run Game contract tests
+        run: node --test game/tests/*.test.mjs
