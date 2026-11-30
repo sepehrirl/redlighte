@@ -34,7 +34,7 @@ For friend challenges, preserve the `?challenge=<id>` query parameter; the SDK s
 When introducing a new game, update all of these together:
 1. `game/game-registry.js`
 2. `worker/game-api.js` — `GAME_IDS` and `WIN_THRESHOLDS`
-3. `game/phase2.js` — challenge selector options
+3. `game/social.js` — friend challenge creation, responses and play actions
 4. `game/sw.js` — offline route precache
 
 The result endpoint uses client-reported scores. It prevents accidental duplicate submissions, records a stable run ID and applies server-side reward thresholds, but it is not a tamper-proof competitive anti-cheat system. Do not describe scores as cryptographically verified. Challenge submissions must reference the same saved run ID, game ID and score; this validates consistency, not game integrity.
