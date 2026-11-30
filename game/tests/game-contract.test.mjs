@@ -71,6 +71,10 @@ test('navigation and progress screens contain no inactive duplicate controls',()
   assert.doesNotMatch(phase2,/friendUser|challengeGame|gameOfDay|Events/);
   assert.match(phase2,/data-claim/);
   assert.match(phase2,/leaderboard/);
+  const social=read('game/social.js');
+  assert.match(social,/socialChallengeSend/);
+  assert.match(social,/data-challenge-accept/);
+  assert.match(social,/data-challenge-play/);
 });
 
 test('challenge scores must match a saved run and the challenged game',()=>{
@@ -90,5 +94,5 @@ test('service worker precaches all shared game runtime assets',()=>{
   for(const asset of ['standalone.css','standalone.js','game-sdk.js','game-registry.js','phase2.js','phase3.js','game-nav.js','social.js','2048.js','red-dash.js']){
     assert.ok(sw.includes(asset),'missing precached asset '+asset);
   }
-  assert.match(sw,/redlighte-game-v7/);
+  assert.match(sw,/redlighte-game-v9/);
 });
