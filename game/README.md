@@ -37,8 +37,15 @@ When introducing a new game, update all of these together:
 3. `game/phase2.js` — challenge selector options
 4. `game/sw.js` — offline route precache
 
-The result endpoint uses client-reported scores. It prevents accidental duplicate submissions and applies server-side reward thresholds, but it is not a tamper-proof competitive anti-cheat system. Do not describe scores as cryptographically verified.
+The result endpoint uses client-reported scores. It prevents accidental duplicate submissions, records a stable run ID and applies server-side reward thresholds, but it is not a tamper-proof competitive anti-cheat system. Do not describe scores as cryptographically verified. Challenge submissions must reference the same saved run ID, game ID and score; this validates consistency, not game integrity.
 
 ### Compatibility
 
-Keep existing account fields (`gamesPlayed`, `xp`, `coins`, `wins`, `achievements`, `playedOriginals`, `game2048`) intact. Extend `settings.game`; never replace it with a new unrelated profile or local-only save.
+Keep existing account fields (`gamesPlayed`, `xp`, `coins`, `wins`, `achievements`, `playedOriginals`, `game2048`) intact. Extend `settings.game`; never replace it with a new unrelated profile or local-only save. `recentRuns` accepts legacy string IDs and new run records (`id`, `game`, `score`, optional `challengeId`, and `createdAt`) so older account data remains compatible.
+
+### Shared runtime and checks
+
+- Reuse `game/standalone.css` for the six lightweight standalone titles.
+- Keep the 2048 and Red Dash custom layouts on their dedicated stylesheets.
+- `game/tests/game-contract.test.mjs` verifies registry/backend parity, route assets, offline precache and challenge-run consistency.
+- Run the contract suite with `node --test game/tests/*.test.mjs`.
