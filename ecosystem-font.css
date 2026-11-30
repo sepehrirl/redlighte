@@ -10,7 +10,9 @@
 :lang(fa),
 :lang(fa) *:not(code):not(pre):not(kbd):not(samp):not(pre *):not(code *),
 [dir="rtl"],
-[dir="rtl"] *:not(code):not(pre):not(kbd):not(samp):not(pre *):not(code *) {
+[dir="rtl"] *:not(code):not(pre):not(kbd):not(samp):not(pre *):not(code *),
+:dir(rtl),
+:dir(rtl) *:not(code):not(pre):not(kbd):not(samp):not(pre *):not(code *) {
   font-family: var(--redlighte-font-fa) !important;
 }
 
