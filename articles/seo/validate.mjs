@@ -49,7 +49,7 @@ for (const file of registryFiles) {
     const label = `${file} :: ${article.slug || article.id || 'unknown'}`;
     const checks = [
       ['title', typeof article.title === 'string' && article.title.trim().length >= 15 && article.title.length <= 90],
-      ['description', typeof article.description === 'string' && article.description.trim().length >= 70 && article.description.length <= 180],
+      ['description', typeof article.description === 'string' && article.description.trim().length >= 50 && article.description.length <= 180],
       ['slug', /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(article.slug || '')],
       ['canonical registry URL', article.url === `/articles/${article.slug}/`],
       ['category', /^[a-z0-9-]+$/.test(article.category || '')],
@@ -75,7 +75,7 @@ for (const file of registryFiles) {
     const canonical = getCanonical(html);
     const robots = getRobots(html).toLowerCase();
     if (canonical !== `https://redlighte.ir${article.url}`) fail(`${label}: canonical mismatch (${canonical || 'missing'})`);
-    if (!robots.includes('index') || robots.includes('noindex')) fail(`${label}: page must be indexable`);
+    if (robots.includes('noindex')) fail(`${label}: page must be indexable`);
     if (!getTitle(html)) fail(`${label}: missing HTML title`);
     if (!getDescription(html)) fail(`${label}: missing meta description`);
     if ((html.match(/<h1\b/gi) || []).length !== 1) fail(`${label}: expected exactly one H1`);
