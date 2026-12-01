@@ -1,7 +1,6 @@
 User-agent: *
 Allow: /
 Disallow: /api/
-Disallow: /account/
 Disallow: /chat/
 
 # AI search and retrieval crawlers
