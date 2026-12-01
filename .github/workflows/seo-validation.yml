@@ -1,0 +1,32 @@
+name: Redlighte SEO Validation
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "articles/**"
+      - "sitemap.xml"
+      - ".github/workflows/seo-validation.yml"
+  pull_request:
+    paths:
+      - "articles/**"
+      - "sitemap.xml"
+      - ".github/workflows/seo-validation.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  seo-validation:
+    name: Validate published article SEO
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate article registries, pages and sitemap
+        run: node articles/seo/validate.mjs
