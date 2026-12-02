@@ -217,3 +217,69 @@ textarea::placeholder {
     animation-iteration-count: 1 !important;
   }
 }
+
+/* Page structure, lists and feedback surfaces. */
+:where(.section-head, .section-title, .page-heading, .list-heading) {
+  color: rgba(255,255,255,.94);
+}
+:where(.section-head, .dashboard-head, .list-heading) {
+  border-color: rgba(255,255,255,.12);
+}
+:where(.feed-item, .history-item, .conversation-item, .room-item,
+       .game-tile, .list-row, .setting-row, .menu-item) {
+  border-color: rgba(255,255,255,.1);
+  transition: background .2s var(--rl-glass-ease), border-color .2s var(--rl-glass-ease);
+}
+:where(.feed-item, .history-item, .conversation-item, .room-item,
+       .game-tile, .list-row, .setting-row, .menu-item):hover {
+  background: rgba(255,255,255,.055);
+  border-color: rgba(255,255,255,.18);
+}
+:where(.toast, .notification, .alert, .tooltip, .status-popover) {
+  border: 1px solid var(--rl-glass-line);
+  border-radius: 18px;
+  background: rgba(22,23,29,.84);
+  box-shadow: 0 16px 48px rgba(0,0,0,.32), inset 0 1px 0 rgba(255,255,255,.12);
+  -webkit-backdrop-filter: blur(26px) saturate(155%);
+  backdrop-filter: blur(26px) saturate(155%);
+}
+:where(.avatar, .profile-avatar, .brand-mark, .icon-wrap) {
+  box-shadow: 0 0 0 1px rgba(255,255,255,.12), 0 6px 22px rgba(0,0,0,.22);
+}
+:where(img, video) {
+  border-color: rgba(255,255,255,.12);
+}
+input[type="checkbox"],
+input[type="radio"],
+input[type="range"],
+progress {
+  accent-color: var(--rl-accent);
+}
+:where(progress, .progress, .progress-track, .xp-track) {
+  border-color: rgba(255,255,255,.12);
+  background-color: rgba(255,255,255,.09);
+}
+:where(.progress > *, .progress-bar, .xp-bar, .progress-fill) {
+  border-radius: 999px;
+}
+:where(.empty-state, .empty, .no-results) {
+  border: 1px dashed rgba(255,255,255,.17);
+  border-radius: var(--rl-glass-radius);
+  background: rgba(255,255,255,.025);
+}
+:where(.divider, hr) {
+  border-color: rgba(255,255,255,.1);
+}
+a:not([class]) {
+  text-decoration-color: rgba(255,100,119,.38);
+  text-underline-offset: 3px;
+}
+@media (prefers-reduced-transparency: reduce) {
+  :where(.glass, .glass-card, .card, .panel, .surface, .topbar, .top,
+         .navbar, .toolbar, .modal, .dialog, dialog, [role="dialog"],
+         .sheet, .bottom-sheet) {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background-color: rgba(18,19,24,.96) !important;
+  }
+}
