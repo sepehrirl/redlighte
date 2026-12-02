@@ -288,7 +288,7 @@ a:not([class]) {
 :where(.btn:not(.primary):not(.danger):not(.send), .tool, .icon, .icon-btn,
        .mini-action, .cmd, .close, .back, .tab, .nav-item, .play-button,
        .actions button, .memory-dismiss, .memory-save, .memory-add,
-       .panel-action, .message-action, .message-tools button, .nav) {
+       .panel-action, .message-action, .message-tools button, .side .nav) {
   border: 1px solid rgba(255,255,255,.14);
   background: linear-gradient(145deg, rgba(255,255,255,.09), rgba(255,255,255,.025));
   color: rgba(248,249,252,.9);
@@ -299,9 +299,14 @@ a:not([class]) {
 :where(.btn:not(.primary):not(.danger):not(.send), .tool, .icon, .icon-btn,
        .mini-action, .cmd, .close, .back, .tab, .nav-item, .play-button,
        .actions button, .memory-dismiss, .memory-save, .memory-add,
-       .panel-action, .message-action, .message-tools button):hover {
+       .panel-action, .message-action, .message-tools button, .side .nav):hover {
   border-color: rgba(255,255,255,.25);
   background-color: rgba(255,255,255,.09);
+}
+.side .nav.on {
+  border-color: rgba(255,100,119,.3);
+  background: linear-gradient(135deg, rgba(255,48,69,.17), rgba(255,255,255,.045));
+  color: #fff;
 }
 :where(.send, .save, .primary, .play-button.primary, .welcome .primary) {
   border: 1px solid rgba(255,255,255,.24) !important;
