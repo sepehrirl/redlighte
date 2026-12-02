@@ -1,0 +1,219 @@
+/* Redlighte × Glisse — shared Liquid Glass visual language.
+   Presentation-only layer. Keep product behavior and API contracts untouched. */
+:root {
+  color-scheme: dark;
+  --rl-glass-bg: rgba(22, 23, 29, .58);
+  --rl-glass-bg-strong: rgba(27, 28, 35, .78);
+  --rl-glass-bg-soft: rgba(255, 255, 255, .055);
+  --rl-glass-line: rgba(255, 255, 255, .13);
+  --rl-glass-line-strong: rgba(255, 255, 255, .22);
+  --rl-glass-highlight: rgba(255, 255, 255, .24);
+  --rl-glass-shadow: 0 18px 55px rgba(0, 0, 0, .28);
+  --rl-glass-blur: 24px;
+  --rl-glass-radius: 24px;
+  --rl-glass-radius-sm: 16px;
+  --rl-glass-ease: cubic-bezier(.2, .8, .2, 1);
+  --rl-accent: #ff3045;
+  --rl-accent-bright: #ff6477;
+  --rl-accent-wash: rgba(255, 48, 69, .16);
+}
+
+html {
+  color-scheme: dark;
+  scroll-behavior: smooth;
+  scrollbar-color: rgba(255,255,255,.22) transparent;
+}
+
+body {
+  background-color: #08090d;
+  background-image:
+    radial-gradient(ellipse at 50% -18%, rgba(255,48,69,.15), transparent 42%),
+    radial-gradient(ellipse at 100% 42%, rgba(105,115,160,.075), transparent 34%);
+  background-attachment: fixed;
+}
+
+::selection {
+  color: #fff;
+  background: rgba(255,48,69,.38);
+}
+
+/* Shared translucent surfaces across every Redlighte product. */
+:where(.glass, .glass-card, .card, .panel, .surface, .action-card, .stat,
+       .level-card, .dashboard-head, .feature-card, .room-card, .game-card,
+       .agent-card, .vault-card, .article-card, .message-card, .composer,
+       .chat-composer, .input-wrap, .search-box, .search-field-wrap) {
+  border-color: var(--rl-glass-line) !important;
+  background-color: var(--rl-glass-bg) !important;
+  background-image: linear-gradient(145deg, rgba(255,255,255,.075), rgba(255,255,255,.018)) !important;
+  box-shadow: var(--rl-glass-shadow), inset 0 1px 0 rgba(255,255,255,.12) !important;
+  -webkit-backdrop-filter: blur(var(--rl-glass-blur)) saturate(155%);
+  backdrop-filter: blur(var(--rl-glass-blur)) saturate(155%);
+}
+
+:where(.glass, .glass-card, .card, .panel, .surface, .action-card,
+       .feature-card, .room-card, .game-card, .agent-card, .vault-card,
+       .article-card, .message-card) {
+  border-radius: var(--rl-glass-radius) !important;
+  transition:
+    background-color .24s var(--rl-glass-ease),
+    border-color .24s var(--rl-glass-ease),
+    box-shadow .24s var(--rl-glass-ease),
+    transform .24s var(--rl-glass-ease);
+}
+
+:where(.glass, .glass-card, .card, .panel, .surface, .action-card,
+       .feature-card, .room-card, .game-card, .agent-card, .vault-card,
+       .article-card, .message-card):hover {
+  border-color: rgba(255,255,255,.2) !important;
+  box-shadow: 0 22px 62px rgba(0,0,0,.32), inset 0 1px 0 rgba(255,255,255,.17) !important;
+}
+
+/* Navigation and floating controls. */
+:where(.topbar, .top, .topbar.glass, .nav, .navbar, .site-header,
+       .app-header, .dashboard-header, .toolbar, .bottom-nav) {
+  border-color: rgba(255,255,255,.12) !important;
+  background: rgba(12,13,18,.64) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(165%);
+  backdrop-filter: blur(28px) saturate(165%);
+  box-shadow: 0 8px 34px rgba(0,0,0,.16), inset 0 1px 0 rgba(255,255,255,.08);
+}
+
+/* Glisse-inspired tactile controls, while preserving each product's layout. */
+button,
+[role="button"],
+:where(.btn, .button, .glass-button, .icon-button, .ghost, .secondary,
+       .primary, .send-button, .intro-cta, .account-pill, .tab, .tab-button) {
+  border-color: rgba(255,255,255,.16);
+  transition:
+    color .18s var(--rl-glass-ease),
+    background .22s var(--rl-glass-ease),
+    border-color .22s var(--rl-glass-ease),
+    box-shadow .22s var(--rl-glass-ease),
+    transform .22s var(--rl-glass-ease),
+    filter .22s var(--rl-glass-ease);
+}
+
+button:not(:disabled):not([aria-disabled="true"]):hover,
+[role="button"]:not([aria-disabled="true"]):hover,
+:where(.btn, .button, .glass-button, .icon-button, .ghost, .secondary,
+       .primary, .send-button, .intro-cta, .account-pill):hover {
+  border-color: rgba(255,255,255,.28);
+  filter: brightness(1.09);
+  box-shadow: 0 8px 26px rgba(0,0,0,.2), inset 0 1px 0 rgba(255,255,255,.2);
+}
+
+button:not(:disabled):active,
+[role="button"]:active,
+:where(.btn, .button, .glass-button, .icon-button, .ghost, .secondary,
+       .primary, .send-button, .intro-cta):active {
+  transform: scale(.975);
+}
+
+:where(.primary, .send-button, .intro-cta, [data-variant="primary"]) {
+  border: 1px solid rgba(255,255,255,.24) !important;
+  background: linear-gradient(135deg, #ff5366, #e91f3b 72%) !important;
+  color: #fff !important;
+  box-shadow: 0 9px 28px rgba(255,35,62,.24), inset 0 1px 0 rgba(255,255,255,.28) !important;
+}
+
+:where(.icon-button, .ghost, .secondary, .glass-button, .account-pill) {
+  background: rgba(255,255,255,.055);
+  -webkit-backdrop-filter: blur(18px) saturate(145%);
+  backdrop-filter: blur(18px) saturate(145%);
+}
+
+/* Inputs, textareas and selects share a calm frosted field. */
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+textarea,
+select,
+[contenteditable="true"] {
+  border-color: rgba(255,255,255,.15);
+  background-color: rgba(255,255,255,.055);
+  color: inherit;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.055);
+  transition: border-color .2s var(--rl-glass-ease), box-shadow .2s var(--rl-glass-ease), background .2s var(--rl-glass-ease);
+}
+
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):focus,
+textarea:focus,
+select:focus,
+[contenteditable="true"]:focus {
+  border-color: rgba(255,100,119,.62) !important;
+  background-color: rgba(255,255,255,.075);
+  box-shadow: 0 0 0 4px rgba(255,48,69,.11), inset 0 1px 0 rgba(255,255,255,.08) !important;
+  outline: none;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: rgba(235,237,245,.43);
+}
+
+/* Menus, popovers, sheets and dialogs. */
+:where(.dropdown, .dropdown-menu, .menu, .context-menu, .popover,
+       .modal, .dialog, dialog, [role="dialog"], .sheet, .bottom-sheet) {
+  border: 1px solid var(--rl-glass-line-strong);
+  border-radius: 22px;
+  background: rgba(20,21,28,.82);
+  color: inherit;
+  box-shadow: 0 24px 80px rgba(0,0,0,.42), inset 0 1px 0 rgba(255,255,255,.14);
+  -webkit-backdrop-filter: blur(32px) saturate(165%);
+  backdrop-filter: blur(32px) saturate(165%);
+}
+
+/* Pills, tags, status chips and segmented navigation. */
+:where(.badge, .pill, .chip, .tag, .eyebrow, .status-pill,
+       .segmented-control, .tabs, .tab-list) {
+  border-color: rgba(255,255,255,.13);
+}
+
+:where(.badge, .pill, .chip, .tag, .status-pill) {
+  background: rgba(255,255,255,.065);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
+:where(.segmented-control, .tabs, .tab-list) {
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 999px;
+  background: rgba(255,255,255,.045);
+  padding: 4px;
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+}
+
+/* Keyboard access and motion preferences. */
+:focus-visible {
+  outline: 2px solid rgba(255,100,119,.9);
+  outline-offset: 3px;
+}
+
+:disabled,
+[aria-disabled="true"] {
+  cursor: not-allowed;
+  filter: saturate(.55);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :where(.glass, .glass-card, .card, .panel, .surface, .action-card,
+         .feature-card, .room-card, .game-card, .agent-card, .vault-card,
+         .article-card):hover {
+    transform: translateY(-2px);
+  }
+}
+
+@media (max-width: 700px) {
+  :root {
+    --rl-glass-blur: 18px;
+    --rl-glass-radius: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
