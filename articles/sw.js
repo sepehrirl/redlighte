@@ -1,4 +1,4 @@
-const CACHE='redlighte-articles-v1';
+const CACHE='redlighte-articles-v2';
 const APP_SHELL=['/articles/','/articles/index.html','/articles/articles.css','/articles/articles.js','/articles/font.css','/articles/manifest.webmanifest','/articles/articles-icon.svg'];
 self.addEventListener('install',event=>{event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(APP_SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',event=>{event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim()))});

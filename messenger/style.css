@@ -369,3 +369,25 @@ html[data-messenger-theme="light"] body{background:var(--bg);color:var(--text)}
 html[data-messenger-theme="light"] .message.mine{background:#34363d!important;color:#fff!important}
 html[data-messenger-theme="light"] .message:not(.mine){color:#fff!important}
 @media(prefers-reduced-motion:reduce){.message-deleting{animation:none;opacity:0}}
+
+
+/* Messenger: in-app glass accent picker (never invoke the browser's native color UI). */
+.accent-picker-trigger{width:100%;min-height:48px;display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:13px;background:linear-gradient(145deg,#ffffff10,#ffffff04);color:var(--text);text-align:start;cursor:pointer}
+.accent-picker-swatch,.accent-choice span{width:23px;height:23px;flex:0 0 23px;border-radius:50%;background:var(--swatch,#e33b50);box-shadow:0 0 0 3px #ffffff12,0 4px 14px #0005}
+.accent-picker-hint{margin-inline-start:auto;color:var(--muted);font-size:10px}
+.accent-picker-dialog{width:min(440px,calc(100vw - 28px));max-width:none;max-height:calc(100dvh - 28px);padding:0;border:0;background:transparent;color:var(--text);overflow:visible}
+.accent-picker-dialog::backdrop{background:#050509b8;backdrop-filter:blur(9px)}
+.accent-picker-card{padding:20px;border:1px solid #ffffff25;border-radius:24px;background:linear-gradient(145deg,#24242dF2,#111117F5);box-shadow:0 28px 90px #0009,inset 0 1px 0 #ffffff20;backdrop-filter:blur(30px) saturate(160%);animation:accentPickerIn .28s cubic-bezier(.2,.8,.2,1) both}
+.accent-picker-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+.accent-picker-head strong,.accent-picker-head small{display:block}
+.accent-picker-head strong{font-size:15px}
+.accent-picker-head small,.accent-picker-note{margin-top:5px;color:var(--muted);font-size:10px;line-height:1.8}
+.accent-picker-close{width:34px;height:34px;border:1px solid var(--line);border-radius:11px;background:#ffffff0a;color:var(--text);font-size:21px}
+.accent-palette{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.accent-choice{display:flex;align-items:center;gap:10px;min-width:0;padding:11px;border:1px solid #ffffff16;border-radius:13px;background:#ffffff08;color:var(--text);font:inherit;font-size:11px;text-align:start;cursor:pointer;transition:transform .2s,border-color .2s,background .2s}
+.accent-choice:hover{transform:translateY(-2px);border-color:#ffffff45;background:#ffffff12}
+.accent-choice:active{transform:scale(.98)}
+.accent-picker-note{margin:14px 0 0}
+.avatar-fallback{display:grid;place-items:center;color:#fff;font-weight:800;font-size:18px;background:linear-gradient(145deg,#ff5366,#e91f3b)!important}
+@keyframes accentPickerIn{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.accent-picker-card{animation:none}}
