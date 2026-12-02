@@ -50,3 +50,33 @@ test('shared Glisse theme does not style generic layout class names', () => {
   assert.doesNotMatch(css, unsafe);
   assert.match(css, /@keyframes rl-glass-enter/);
 });
+
+test('AI send and navigation controls are present and wired', () => {
+  const html = read('index.html');
+  const source = read('app.js');
+  assert.match(html, /id="menuButton"/);
+  assert.match(html, /id="homeComposer"/);
+  assert.match(html, /class="send-button"/);
+  assert.match(source, /bind\(homeForm,homeInput\)/);
+  assert.match(source, /\$\('#menuButton'\)\.onclick=openDrawer/);
+});
+
+test('PWA caches point at the repaired AI and shared UI assets', () => {
+  const html = read('index.html');
+  const sw = read('sw.js');
+  const font = read('ecosystem-font.css');
+  assert.match(html, /glisse-theme\.css\?v=20261203-4/);
+  assert.match(html, /app\.js\?v=20261203-debug-1/);
+  assert.match(sw, /redlighte-shell-v7/);
+  assert.match(sw, /app\.js\?v=20261203-debug-1/);
+  assert.match(sw, /glisse-theme\.css\?v=20261203-4/);
+  assert.match(font, /glisse-theme\.css\?v=20261203-4/);
+});
+
+test('Messenger assets and Article PWA caches are refreshed', () => {
+  const html = read('messenger/index.html');
+  const sw = read('articles/sw.js');
+  assert.match(html, /messenger\/style\.css\?v=20261203-4/);
+  assert.match(html, /messenger\/app\.js\?v=20261203-4/);
+  assert.match(sw, /redlighte-articles-v2/);
+});
