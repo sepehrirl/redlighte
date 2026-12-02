@@ -80,3 +80,15 @@ test('Messenger assets and Article PWA caches are refreshed', () => {
   assert.match(html, /messenger\/app\.js\?v=20261203-4/);
   assert.match(sw, /redlighte-articles-v2/);
 });
+
+test('Account accent selection stays inside the glass dialog', () => {
+  const html = read('account/index.html');
+  const inline = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
+  assert.equal(inline.length, 1);
+  assert.match(html, /id="accountAccentDialog"/);
+  assert.doesNotMatch(html, /<select id="accentSelect"/);
+  assert.match(html, /data-account-accent="#ff3045"/);
+  assert.match(inline[0][1], /accountAccentDialog\?\.showModal\(\)/);
+  assert.match(inline[0][1], /accent:\$\('#accentSelect'\)\.dataset\.value/);
+  assert.doesNotThrow(() => new vm.Script(inline[0][1]));
+});
