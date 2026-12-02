@@ -98,5 +98,5 @@ test('service worker precaches all shared game runtime assets',()=>{
   for(const asset of ['standalone.css','standalone.js','game-sdk.js','game-registry.js','phase2.js','phase3.js','game-nav.js','social.js','2048.js','red-dash.js']){
     assert.ok(sw.includes(asset),'missing precached asset '+asset);
   }
-  assert.match(sw,/redlighte-game-v10/);
+  assert.match(sw,/redlighte-game-v11/);
 });
