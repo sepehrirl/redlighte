@@ -151,7 +151,7 @@ textarea::placeholder {
 
 /* Menus, popovers, sheets and dialogs. */
 :where(.dropdown, .dropdown-menu, .menu, .context-menu, .popover,
-       .modal, .dialog, dialog, [role="dialog"], .sheet, .bottom-sheet) {
+       .dialog, dialog, [role="dialog"], .sheet, .bottom-sheet) {
   border: 1px solid var(--rl-glass-line-strong);
   border-radius: 22px;
   background: rgba(20,21,28,.82);
@@ -372,7 +372,7 @@ a:not([class]) {
   border-color: rgba(255,255,255,.22);
   background-color: rgba(255,255,255,.055);
 }
-:where(.drawer, .sheet, .sheet-card, .modal, .modal-card, .dialog-card,
+:where(.drawer, .sheet, .sheet-card, .modal-card, .dialog-card,
        .box, .profile-card, .pins-card, .message-menu-card) {
   border: 1px solid rgba(255,255,255,.17);
   border-radius: 24px;
