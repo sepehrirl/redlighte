@@ -25,13 +25,15 @@ test('Messenger script parses and has resilient avatar loading', () => {
   assert.doesNotThrow(() => new vm.Script(source));
 });
 
-test('Messenger accent selection stays inside its glass dialog', () => {
+test('Messenger uses the central ecosystem appearance instead of a local accent override', () => {
   const html = read('messenger/index.html');
   const source = read('messenger/app.js');
-  assert.doesNotMatch(html, /type=["']color["']/i);
-  assert.match(html, /id="messenger-accent-dialog"/);
-  assert.match(source, /messenger-accent-dialog.*showModal/s);
-  assert.match(source, /dataset\.value/);
+  assert.match(html, /ظاهر یکپارچه اکوسیستم/);
+  assert.match(html, /href="\/account\/">مدیریت رنگ و پوسته/);
+  assert.doesNotMatch(html, /messenger-accent-dialog|id="messenger-theme"/);
+  assert.match(source, /getComputedStyle\(document\.documentElement\).*getPropertyValue\('--red'\)/);
+  assert.match(source, /redlighte:themechange/);
+  assert.doesNotMatch(source, /style\.setProperty\('--red'/);
 });
 
 test('all 26 Messenger avatar SVG assets are present and non-empty', () => {
@@ -66,19 +68,27 @@ test('PWA caches point at the repaired AI and shared UI assets', () => {
   const sw = read('sw.js');
   const font = read('ecosystem-font.css');
   assert.ok(html.includes('glisse-theme.css?v=20261203-4'));
+  assert.ok(html.includes('/styles.css?v=20261203-unified-theme-1'));
+  assert.ok(sw.includes('/styles.css?v=20261203-unified-theme-1'));
   assert.ok(html.includes('/app.js?v=20261203-font-fix-1'));
-  assert.ok(sw.includes('redlighte-shell-v8'));
+  assert.ok(sw.includes('redlighte-shell-v9'));
   assert.ok(sw.includes('/app.js?v=20261203-font-fix-1'));
+  assert.ok(sw.includes('/ecosystem-theme.js?v=1'));
   assert.ok(sw.includes('glisse-theme.css?v=20261203-4'));
   assert.ok(font.includes('glisse-theme.css?v=20261203-4'));
 });
 
 test('Messenger assets and Article PWA caches are refreshed', () => {
   const html = read('messenger/index.html');
-  const sw = read('articles/sw.js');
-  assert.match(html, /messenger\/style\.css\?v=20261203-4/);
-  assert.match(html, /messenger\/app\.js\?v=20261203-4/);
-  assert.match(sw, /redlighte-articles-v2/);
+  const articlesSw = read('articles/sw.js');
+  const messengerSw = read('messenger/sw.js');
+  assert.match(html, /messenger\/style\.css\?v=20261203-unified-theme-1/);
+  assert.match(html, /messenger\/app\.js\?v=20261203-unified-theme-1/);
+  assert.match(articlesSw, /redlighte-articles-v3/);
+  assert.ok(articlesSw.includes('/articles/articles.css?v=20261203-unified-theme-1'));
+  assert.ok(articlesSw.includes('/ecosystem-theme.js?v=1'));
+  assert.match(messengerSw, /redlighte-messenger-shell-v7/);
+  assert.ok(messengerSw.includes('/ecosystem-theme.js?v=1'));
 });
 
 test('Account accent selection stays inside the glass dialog', () => {
@@ -87,9 +97,11 @@ test('Account accent selection stays inside the glass dialog', () => {
   assert.equal(inline.length, 1);
   assert.match(html, /id="accountAccentDialog"/);
   assert.doesNotMatch(html, /<select id="accentSelect"/);
-  assert.match(html, /data-account-accent="#ff3045"/);
+  assert.match(html, /data-account-accent="redlighte-red"/ );
+  assert.equal((html.match(/class="account-accent-option"/g) || []).length, 24);
   assert.match(inline[0][1], /accountAccentDialog\?\.showModal\(\)/);
-  assert.match(inline[0][1], /accent:\$\('#accentSelect'\)\.dataset\.value/);
+  assert.match(inline[0][1], /accentPreset:preset/ );
+  assert.match(inline[0][1], /accent:accentHexFor\(preset,theme\)/);
   assert.doesNotThrow(() => new vm.Script(inline[0][1]));
 });
 
@@ -104,4 +116,141 @@ test('Persian AI and user messages opt into the ecosystem font', () => {
   assert.match(font, /font-family: var\(--redlighte-font-fa\) !important/);
   assert.match(font, /Estedad/);
   assert.match(font, /fallback fonts supply missing glyphs/);
+});
+
+test('Unified ecosystem theme uses the central account preference and shared CSS tokens', () => {
+  const theme = read('ecosystem-theme.js');
+  const worker = read('worker/index.js');
+  assert.match(theme, /fetch\('\/api\/account\/data'/);
+  assert.match(theme, /credentials:'include'/);
+  assert.match(theme, /accentPreset/);
+  assert.match(theme, /--red/);
+  assert.match(theme, /adaptive-monochrome/);
+  assert.doesNotThrow(() => new vm.Script(theme));
+  assert.match(worker, /withEcosystemTheme\(await core\.fetch/);
+  assert.match(worker, /ecosystem-theme\.js\?v=1/);
+  assert.match(worker, /new URL\('\/account\/index\.html'/);
+});
+
+test('main products consume the shared accent tokens for branded highlights', () => {
+  const theme = read('ecosystem-theme.js');
+  assert.ok(read('styles.css').includes('rgba(var(--accent-rgb)'));
+  assert.ok(read('articles/articles.css').includes('rgba(var(--accent-rgb)'));
+  assert.ok(read('room/styles.css').includes('rgba(var(--accent-rgb)'));
+  assert.ok(read('game/game.css').includes('background:var(--red)'));
+  assert.ok(read('agents/style.css').includes('background:var(--red)'));
+  assert.ok(read('now/index.html').includes('rgba(var(--accent-rgb)'));
+  assert.ok(read('vault/v3.js').includes("red:'var(--red)'"));
+  assert.ok(theme.includes('hue-rotate(var(--accent-hue-shift)'));
+  assert.ok(theme.includes('adaptive-monochrome'));
+});
+
+test('AI appearance picker writes to the central account preference', () => {
+  const source = read('app.js');
+  assert.match(source, /function saveCentralAppearance\(/);
+  assert.match(source, /settings:patch/);
+  assert.match(source, /data-preset=/);
+  assert.match(source, /redlighte:themechange/);
+  assert.doesNotMatch(source, /localStorage\.setItem\('redlighte_accent'/);
+});
+
+test('shared theme change events do not recursively dispatch themselves', async () => {
+  const source = read('ecosystem-theme.js');
+  const listeners = {};
+  let dispatched = 0;
+  const root = {
+    dataset: {},
+    classList: { toggle() {} },
+    style: { setProperty() {} }
+  };
+  const store = new Map();
+  const fakeWindow = {
+    addEventListener(type, fn) { (listeners[type] ||= []).push(fn); },
+    dispatchEvent(event) {
+      dispatched++;
+      if (dispatched > 4) throw new Error('recursive theme event dispatch');
+      for (const fn of listeners[event.type] || []) fn(event);
+    },
+    matchMedia() { return { matches: false, addEventListener() {} }; }
+  };
+  class FakeCustomEvent {
+    constructor(type, options = {}) { this.type = type; this.detail = options.detail; }
+  }
+  const context = {
+    window: fakeWindow,
+    document: {
+      documentElement: root,
+      head: { appendChild() {} },
+      querySelector() { return null; },
+      getElementById() { return null; },
+      createElement() { return {}; }
+    },
+    localStorage: {
+      getItem(key) { return store.get(key) || null; },
+      setItem(key, value) { store.set(key, value); }
+    },
+    CustomEvent: FakeCustomEvent,
+    matchMedia: () => ({ matches: false }),
+    fetch: async () => ({
+      status: 200,
+      ok: true,
+      json: async () => ({ settings: { theme: 'dark', accent: '#ec4899', accentPreset: 'pink' } })
+    })
+  };
+  vm.runInNewContext(source, context);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.ok(dispatched <= 2, 'initial sync should emit at most one theme event');
+  fakeWindow.dispatchEvent(new FakeCustomEvent('redlighte:themechange', {
+    detail: { theme: 'light', accent: '#ec4899', preset: 'pink' }
+  }));
+  assert.ok(dispatched <= 3, 'a preference update must not cause recursive dispatch');
+  assert.equal(root.style.setProperty ? root.dataset.redlighteTheme : undefined, 'light');
+});
+
+test('Worker theme injection reads a clone before returning untouched HTML', () => {
+  const source = read('worker/index.js');
+  assert.match(source, /async function withEcosystemTheme\(response\)[\s\S]*?response\.clone\(\)\.text\(\)/);
+});
+
+test('every Account Center accent preset is supported by the shared runtime and AI picker', () => {
+  const account = read('account/index.html');
+  const theme = read('ecosystem-theme.js');
+  const app = read('app.js');
+  const presets = [...account.matchAll(/<button[^>]*data-account-accent="([^"]+)"/g)].map(match => match[1]);
+  assert.equal(presets.length, 24);
+  for (const preset of presets) {
+    if (preset === 'adaptive-monochrome') {
+      assert.match(theme, /preset==='adaptive-monochrome'/);
+    } else {
+      assert.ok(theme.includes("'" + preset + "':") || theme.includes(preset + ":"), 'theme runtime is missing ' + preset);
+    }
+    assert.ok(app.includes("'" + preset + "'"), 'AI picker is missing ' + preset);
+  }
+});
+
+test('ecosystem product accent styles use shared tokens without self-referential variables', () => {
+  for (const file of [
+    'styles.css',
+    'articles/articles.css',
+    'room/styles.css',
+    'game/game.css',
+    'agents/style.css',
+    'messenger/style.css',
+    'now/index.html',
+    'account/index.html'
+  ]) {
+    const source = read(file);
+    assert.doesNotMatch(source, /--red\s*:\s*var\(--red\)|--red2\s*:\s*var\(--red2\)/, file + ' has a self-referential accent token');
+    assert.match(source, /var\(--red\)|var\(--accent-rgb\)/, file + ' does not consume shared accent tokens');
+  }
+});
+
+test('Worker HTML rewriting removes stale transport and digest headers', () => {
+  const source = read('worker/index.js');
+  const start = source.indexOf('async function withEcosystemTheme');
+  const end = source.indexOf('async function handlePulse', start);
+  const wrapper = source.slice(start, end);
+  for (const header of ['content-length', 'content-encoding', 'content-md5', 'etag']) {
+    assert.ok(wrapper.includes("headers.delete('" + header + "')"), 'missing invalidated ' + header + ' header');
+  }
 });

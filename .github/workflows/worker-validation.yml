@@ -4,6 +4,11 @@ on:
   pull_request:
     paths:
       - "worker/**"
+      - "agents/**"
+      - "now/**"
+      - "styles.css"
+      - "articles/articles.css"
+      - "ecosystem-theme.js"
       - "auth.js"
       - "account/**"
       - "Account/**"
@@ -24,6 +29,11 @@ on:
     branches: [main]
     paths:
       - "worker/**"
+      - "agents/**"
+      - "now/**"
+      - "styles.css"
+      - "articles/articles.css"
+      - "ecosystem-theme.js"
       - "auth.js"
       - "account/**"
       - "Account/**"
@@ -73,6 +83,7 @@ jobs:
       - name: Check shared account and service authentication JavaScript
         run: |
           set -e
+          node --check ecosystem-theme.js
           node --check auth.js
           node --check account/auth-ui.js
           node --check google-login.js
