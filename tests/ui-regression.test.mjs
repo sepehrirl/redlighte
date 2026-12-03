@@ -145,3 +145,56 @@ test('AI appearance picker writes to the central account preference', () => {
   assert.match(source, /redlighte:themechange/);
   assert.doesNotMatch(source, /localStorage\.setItem\('redlighte_accent'/);
 });
+
+test('shared theme change events do not recursively dispatch themselves', async () => {
+  const source = read('ecosystem-theme.js');
+  const listeners = {};
+  let dispatched = 0;
+  const root = {
+    dataset: {},
+    classList: { toggle() {} },
+    style: { setProperty() {} }
+  };
+  const store = new Map();
+  const fakeWindow = {
+    addEventListener(type, fn) { (listeners[type] ||= []).push(fn); },
+    dispatchEvent(event) {
+      dispatched++;
+      if (dispatched > 4) throw new Error('recursive theme event dispatch');
+      for (const fn of listeners[event.type] || []) fn(event);
+    },
+    matchMedia() { return { matches: false, addEventListener() {} }; }
+  };
+  class FakeCustomEvent {
+    constructor(type, options = {}) { this.type = type; this.detail = options.detail; }
+  }
+  const context = {
+    window: fakeWindow,
+    document: {
+      documentElement: root,
+      head: { appendChild() {} },
+      querySelector() { return null; },
+      getElementById() { return null; },
+      createElement() { return {}; }
+    },
+    localStorage: {
+      getItem(key) { return store.get(key) || null; },
+      setItem(key, value) { store.set(key, value); }
+    },
+    CustomEvent: FakeCustomEvent,
+    matchMedia: () => ({ matches: false }),
+    fetch: async () => ({
+      status: 200,
+      ok: true,
+      json: async () => ({ settings: { theme: 'dark', accent: '#ec4899', accentPreset: 'pink' } })
+    })
+  };
+  vm.runInNewContext(source, context);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.ok(dispatched <= 2, 'initial sync should emit at most one theme event');
+  fakeWindow.dispatchEvent(new FakeCustomEvent('redlighte:themechange', {
+    detail: { theme: 'light', accent: '#ec4899', preset: 'pink' }
+  }));
+  assert.ok(dispatched <= 3, 'a preference update must not cause recursive dispatch');
+  assert.equal(root.style.setProperty ? root.dataset.redlighteTheme : undefined, 'light');
+});
