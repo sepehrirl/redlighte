@@ -24,6 +24,7 @@ on:
       - "messenger/**"
       - "tests/**"
       - "wrangler.jsonc"
+      - "migrations/articles/**"
       - ".github/workflows/worker-validation.yml"
   push:
     branches: [main]
