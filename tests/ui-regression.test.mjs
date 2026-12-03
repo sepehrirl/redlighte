@@ -71,9 +71,9 @@ test('PWA caches point at the repaired AI and shared UI assets', () => {
   assert.ok(html.includes('/styles.css?v=20261203-unified-theme-1'));
   assert.ok(sw.includes('/styles.css?v=20261203-unified-theme-1'));
   assert.ok(html.includes('/app.js?v=20261203-appearance-1'));
-  assert.ok(sw.includes('redlighte-shell-v10'));
+  assert.ok(sw.includes('redlighte-shell-v11'));
   assert.ok(sw.includes('/app.js?v=20261203-appearance-1'));
-  assert.ok(sw.includes('/ecosystem-theme.js?v=2'));
+  assert.ok(sw.includes('/ecosystem-theme.js?v=3'));
   assert.ok(sw.includes('/ecosystem-font.css?v=20261203-5'));
   assert.ok(sw.includes('glisse-theme.css?v=20261203-appearance-1'));
   assert.ok(font.includes('glisse-theme.css?v=20261203-appearance-1'));
@@ -85,11 +85,11 @@ test('Messenger assets and Article PWA caches are refreshed', () => {
   const messengerSw = read('messenger/sw.js');
   assert.match(html, /messenger\/style\.css\?v=20261203-unified-theme-2/);
   assert.match(html, /messenger\/app\.js\?v=20261203-unified-theme-2/);
-  assert.match(articlesSw, /redlighte-articles-v4/);
+  assert.match(articlesSw, /redlighte-articles-v5/);
   assert.ok(articlesSw.includes('/articles/articles.css?v=20261203-unified-theme-1'));
-  assert.ok(articlesSw.includes('/ecosystem-theme.js?v=2'));
-  assert.match(messengerSw, /redlighte-messenger-shell-v8/);
-  assert.ok(messengerSw.includes('/ecosystem-theme.js?v=2'));
+  assert.ok(articlesSw.includes('/ecosystem-theme.js?v=3'));
+  assert.match(messengerSw, /redlighte-messenger-shell-v9/);
+  assert.ok(messengerSw.includes('/ecosystem-theme.js?v=3'));
   assert.ok(messengerSw.includes('/ecosystem-font.css?v=20261203-5'));
 });
 
@@ -130,7 +130,7 @@ test('Unified ecosystem theme uses the central account preference and shared CSS
   assert.match(theme, /adaptive-monochrome/);
   assert.doesNotThrow(() => new vm.Script(theme));
   assert.match(worker, /withEcosystemTheme\(await core\.fetch/);
-  assert.match(worker, /ecosystem-theme\.js\?v=2/);
+  assert.match(worker, /ecosystem-theme\.js\?v=3/);
   assert.match(worker, /new URL\('\/account\/index\.html'/);
 });
 
@@ -147,6 +147,45 @@ test('main products consume the shared accent tokens for branded highlights', ()
   assert.ok(theme.includes('adaptive-monochrome'));
 });
 
+
+
+test('central theme runtime is loaded directly before product UI code', () => {
+  for (const file of ['index.html','account/index.html','messenger/index.html','articles/index.html','game/index.html','room/index.html','agents/index.html','now/index.html','vault/index.html']) {
+    assert.match(read(file), /<script src="\/ecosystem-theme\.js\?v=3"><\/script>/, file + ' must load the shared runtime');
+  }
+});
+
+test('account accent choices preview, apply and persist immediately', () => {
+  const html = read('account/index.html');
+  const start = html.indexOf("accountAccentDialog?.addEventListener('click'");
+  const end = html.indexOf("$('#themeSelect').addEventListener", start);
+  const handler = html.slice(start, end);
+  assert.match(handler, /async e=>/);
+  assert.match(handler, /window\.RedlighteTheme\?\.apply\(settings\)/);
+  assert.match(handler, /api\('\/api\/account\/data',\{method:'PUT'/);
+  assert.match(handler, /account\.settings=\{\.\.\.\(account\.settings\|\|\{\}\),\.\.\.settings\}/);
+});
+
+test('runtime exposes one canonical setter and applies a selected preset to root tokens', async () => {
+  const source = read('ecosystem-theme.js');
+  const listeners = {};
+  const values = {};
+  const root = {dataset:{},classList:{toggle(){}},style:{setProperty(k,v){values[k]=v}}};
+  const storage = new Map();
+  const fakeWindow = {addEventListener(k,fn){(listeners[k] ||= []).push(fn)},dispatchEvent(e){for(const fn of listeners[e.type]||[])fn(e)}};
+  class FakeCustomEvent {constructor(type,options={}){this.type=type;this.detail=options.detail}}
+  const context = {
+    window:fakeWindow,document:{documentElement:root,head:{appendChild(){}},querySelector(){return null},getElementById(){return null},createElement(){return {}}},
+    localStorage:{getItem(k){return storage.get(k)||null},setItem(k,v){storage.set(k,v)}},
+    CustomEvent:FakeCustomEvent,matchMedia(){return {matches:false}},fetch:async()=>({ok:true,status:200,json:async()=>({settings:{theme:'dark',accent:'#ff3045',accentPreset:'redlighte-red'}})})
+  };
+  vm.runInNewContext(source,context);
+  context.window.RedlighteTheme.apply({theme:'dark',accent:'#39ff88',accentPreset:'neon-green'});
+  assert.equal(values['--red'],'#39ff88');
+  assert.equal(values['--accent'],'#39ff88');
+  assert.equal(root.dataset.redlighteAccent,'neon-green');
+  assert.equal(storage.has('redlighte_unified_theme_v2'),true);
+});
 
 test('AI appearance saves are serialized and only report login when the API returns 401', () => {
   const source = read('app.js');
