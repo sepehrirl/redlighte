@@ -16,7 +16,7 @@ test('all four legacy registries remain the feed sources', () => {
 });
 test('all currently published registry records pass feed validation', async () => {
   const files = ['articles.json', 'articles-more.json', 'articles-redlighte.json', 'articles-game.json'];
-  const payloads = await Promise.all(files.map(async file => JSON.parse(await readFile(new URL(\`../data/${file}\`, import.meta.url), 'utf8'))));
+  const payloads = await Promise.all(files.map(async file => JSON.parse(await readFile(new URL(`../data/${file}`, import.meta.url), 'utf8'))));
   const articles = mergeFeeds(payloads);
   assert.equal(articles.length, 37);
   assert.equal(new Set(articles.map(item => item.slug)).size, 37);
@@ -58,7 +58,7 @@ test('loadFeeds tolerates one failed registry and reports partial availability',
   const fetcher = async url => {
     if (url.endsWith('articles-more.json')) throw new Error('offline');
     const slug = url.split('/').pop().replace('.json', '');
-    return { ok: true, json: async () => ({ articles: [article({ slug, id: slug, url: \`/articles/${slug}/\` })] }) };
+    return { ok: true, json: async () => ({ articles: [article({ slug, id: slug, url: `/articles/${slug}/` })] }) };
   };
   const result = await loadFeeds(FEED_URLS, fetcher);
   assert.equal(result.loadedSources, 3);
