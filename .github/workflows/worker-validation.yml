@@ -3,7 +3,8 @@ name: Redlighte Worker Validation
 on:
   pull_request:
     paths:
-      - "worker/**"\n      - "ecosystem-theme.js"
+      - "worker/**"
+      - "ecosystem-theme.js"
       - "auth.js"
       - "account/**"
       - "Account/**"
@@ -74,7 +75,8 @@ jobs:
       - name: Check shared account and service authentication JavaScript
         run: |
           set -e
-          node --check ecosystem-theme.js\n          node --check auth.js
+          node --check ecosystem-theme.js
+          node --check auth.js
           node --check account/auth-ui.js
           node --check google-login.js
           node --check room/app.js
