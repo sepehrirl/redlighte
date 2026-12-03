@@ -44,7 +44,7 @@ function apply(settings){
   const rgb=hexToRgb(accent);
   const accentStrong='color-mix(in srgb, '+accent+' 78%, white)';
   root.dataset.redlighteTheme=theme;
-  root.dataset.redlighteAccent=String(value.accentPreset||'custom');
+  root.dataset.redlighteAccent=String(value.accentPreset||'custom');\n  root.dataset.messengerTheme=theme;
   root.style.setProperty('--red',accent);
   root.style.setProperty('--red2',accentStrong);
   root.style.setProperty('--redSoft','rgba('+rgb+',.13)');
@@ -62,7 +62,7 @@ function apply(settings){
 function ensureLogoTheme(){
   if(document.getElementById('redlighte-unified-logo-theme'))return;
   const style=document.createElement('style');style.id='redlighte-unified-logo-theme';
-  const logos='img[src*="/assets/icon-"],img[src*="/articles/articles-icon.svg"],img[src*="/game/redlighte-game-icon.svg"],img[src*="/account/redlighte-account.svg"]';
+  const logos='img[src*="/assets/icon-"],img[src*="/articles/articles-icon.svg"],img[src*="/game/redlighte-game-icon.svg"],img[src*="/account/redlighte-account.svg"],img[src*="/messenger/icon.svg"]';
   const scoped=prefix=>logos.split(',').map(selector=>prefix+' '+selector).join(',');
   style.textContent=logos+'{filter:hue-rotate(var(--accent-hue-shift)) saturate(1.12)}'+scoped('html[data-redlighte-theme="dark"][data-redlighte-accent="adaptive-monochrome"]')+'{filter:brightness(0) invert(1)}'+scoped('html[data-redlighte-theme="light"][data-redlighte-accent="adaptive-monochrome"]')+'{filter:brightness(0)}';
   document.head.appendChild(style);
