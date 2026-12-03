@@ -65,12 +65,12 @@ test('PWA caches point at the repaired AI and shared UI assets', () => {
   const html = read('index.html');
   const sw = read('sw.js');
   const font = read('ecosystem-font.css');
-  assert.match(html, /glisse-theme\.css\?v=20261203-4/);
-  assert.match(html, /app\.js\?v=20261203-debug-1/);
-  assert.match(sw, /redlighte-shell-v7/);
-  assert.match(sw, /app\.js\?v=20261203-debug-1/);
-  assert.match(sw, /glisse-theme\.css\?v=20261203-4/);
-  assert.match(font, /glisse-theme\.css\?v=20261203-4/);
+  assert.ok(html.includes('glisse-theme.css?v=20261203-4'));
+  assert.ok(html.includes('/app.js?v=20261203-font-fix-1'));
+  assert.ok(sw.includes('redlighte-shell-v8'));
+  assert.ok(sw.includes('/app.js?v=20261203-font-fix-1'));
+  assert.ok(sw.includes('glisse-theme.css?v=20261203-4'));
+  assert.ok(font.includes('glisse-theme.css?v=20261203-4'));
 });
 
 test('Messenger assets and Article PWA caches are refreshed', () => {
@@ -91,4 +91,14 @@ test('Account accent selection stays inside the glass dialog', () => {
   assert.match(inline[0][1], /accountAccentDialog\?\.showModal\(\)/);
   assert.match(inline[0][1], /accent:\$\('#accentSelect'\)\.dataset\.value/);
   assert.doesNotThrow(() => new vm.Script(inline[0][1]));
+});
+
+test('Persian AI and user messages opt into the ecosystem font', () => {
+  const source = read('app.js');
+  const font = read('ecosystem-font.css');
+  assert.match(source, /function setMessageLanguage\(/);
+  assert.match(source, /setMessageLanguage\(b,\s*text\)/);
+  assert.match(source, /el\.lang\s*=\s*isPersian\s*\?\s*'fa'\s*:\s*'en'/);
+  assert.match(source, /el\.dir\s*=\s*'auto'/);
+  assert.match(font, /:lang\(fa\)/);
 });
