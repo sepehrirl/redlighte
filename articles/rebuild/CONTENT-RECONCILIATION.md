@@ -58,7 +58,7 @@ Their HTML includes title/H1/description/canonical fields, but the file size is 
 
 ### 2.5 Metadata requiring manual attention
 
-The extracted meta description for `no-mans-sky-cosmos-space-stations` appears cut off at “No Man”. Inspect the raw HTML attribute and article metadata before adding it to a registry.
+A follow-up inspection of the raw HTML confirmed the `no-mans-sky-cosmos-space-stations` meta description is complete; the earlier truncated extraction was a parser artifact. The article names GamesRadar in plain text but does not link to the source.
 
 ## 3. Existing engagement implementation — compatibility risk
 
