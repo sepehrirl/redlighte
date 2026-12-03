@@ -82,6 +82,9 @@ jobs:
           for file in worker/*.js; do
             node --input-type=module --check < "$file"
           done
+          node --check articles/library.js
+          node --check articles/engagement.js
+          node --check articles/sw.js
       - name: Check shared account and service authentication JavaScript
         run: |
           set -e
