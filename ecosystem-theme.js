@@ -52,15 +52,17 @@ function apply(settings){
   root.style.setProperty('--accent-strong',accentStrong);
   root.style.setProperty('--accent-soft','rgba('+rgb+',.13)');
   root.style.setProperty('--accent-rgb',rgb);
-  root.style.setProperty('--accent-shadow','rgba('+rgb+',.28)');\n  root.style.setProperty('--accent-hue-shift',hueShift(accent));
+  root.style.setProperty('--accent-shadow','rgba('+rgb+',.28)');
+  root.style.setProperty('--accent-hue-shift',hueShift(accent));
   const meta=document.querySelector('meta[name="theme-color"]');
   if(meta)meta.setAttribute('content',theme==='light'?'#f7f7f9':'#09090c');
-  ensureLogoTheme();\n  window.dispatchEvent(new CustomEvent('redlighte:themechange',{detail:{theme,accent,preset:value.accentPreset||null}}));
+  ensureLogoTheme();
+  window.dispatchEvent(new CustomEvent('redlighte:themechange',{detail:{theme,accent,preset:value.accentPreset||null}}));
 }
 function ensureLogoTheme(){
   if(document.getElementById('redlighte-unified-logo-theme'))return;
   const style=document.createElement('style');style.id='redlighte-unified-logo-theme';
-  style.textContent='img[src*="/assets/icon-"],img[src*="/articles/articles-icon.svg"],img[src*="/game/redlighte-game-icon.svg"],img[src*="/account/redlighte-account.svg"]{filter:hue-rotate(var(--accent-hue-shift)) saturate(1.12)}html[data-redlighte-accent="adaptive-monochrome"] img[src*="/assets/icon-"],html[data-redlighte-accent="adaptive-monochrome"] img[src*="/articles/articles-icon.svg"],html[data-redlighte-accent="adaptive-monochrome"] img[src*="/game/redlighte-game-icon.svg"],html[data-redlighte-accent="adaptive-monochrome"] img[src*="/account/redlighte-account.svg"]{filter:brightness(0) '+(root.dataset.redlighteTheme==='dark'?'invert(1)':'none')+'}';
+  style.textContent='img[src*="/assets/icon-"],img[src*="/articles/articles-icon.svg"],img[src*="/game/redlighte-game-icon.svg"],img[src*="/account/redlighte-account.svg"] {filter:hue-rotate(var(--accent-hue-shift)) saturate(1.12)}html[data-redlighte-theme="dark"][data-redlighte-accent="adaptive-monochrome"] img[src*="/assets/icon-"],img[src*="/articles/articles-icon.svg"],img[src*="/game/redlighte-game-icon.svg"],img[src*="/account/redlighte-account.svg"] {filter:brightness(0) invert(1)}html[data-redlighte-theme="light"][data-redlighte-accent="adaptive-monochrome"] img[src*="/assets/icon-"],img[src*="/articles/articles-icon.svg"],img[src*="/game/redlighte-game-icon.svg"],img[src*="/account/redlighte-account.svg"] {filter:brightness(0)}';
   document.head.appendChild(style);
 }
 function cache(settings){try{localStorage.setItem(cacheKey,JSON.stringify(settings))}catch{}}
