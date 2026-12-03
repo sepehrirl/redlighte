@@ -72,18 +72,18 @@ test('PWA caches point at the repaired AI and shared UI assets', () => {
   assert.ok(sw.includes('/styles.css?v=20261203-unified-theme-1'));
   assert.ok(html.includes('/app.js?v=20261203-appearance-1'));
   assert.ok(sw.includes('redlighte-shell-v10'));
-  assert.ok(sw.includes('/app.js?v=20261203-font-fix-1'));
+  assert.ok(sw.includes('/app.js?v=20261203-appearance-1'));
   assert.ok(sw.includes('/ecosystem-theme.js?v=2'));
-  assert.ok(sw.includes('glisse-theme.css?v=20261203-4'));
-  assert.ok(font.includes('glisse-theme.css?v=20261203-4'));
+  assert.ok(sw.includes('glisse-theme.css?v=20261203-appearance-1'));
+  assert.ok(font.includes('glisse-theme.css?v=20261203-appearance-1'));
 });
 
 test('Messenger assets and Article PWA caches are refreshed', () => {
   const html = read('messenger/index.html');
   const articlesSw = read('articles/sw.js');
   const messengerSw = read('messenger/sw.js');
-  assert.match(html, /messenger\/style\.css\?v=20261203-unified-theme-1/);
-  assert.match(html, /messenger\/app\.js\?v=20261203-unified-theme-1/);
+  assert.match(html, /messenger\/style\.css\?v=20261203-unified-theme-2/);
+  assert.match(html, /messenger\/app\.js\?v=20261203-unified-theme-2/);
   assert.match(articlesSw, /redlighte-articles-v4/);
   assert.ok(articlesSw.includes('/articles/articles.css?v=20261203-unified-theme-1'));
   assert.ok(articlesSw.includes('/ecosystem-theme.js?v=2'));
@@ -128,7 +128,7 @@ test('Unified ecosystem theme uses the central account preference and shared CSS
   assert.match(theme, /adaptive-monochrome/);
   assert.doesNotThrow(() => new vm.Script(theme));
   assert.match(worker, /withEcosystemTheme\(await core\.fetch/);
-  assert.match(worker, /ecosystem-theme\.js\?v=1/);
+  assert.match(worker, /ecosystem-theme\.js\?v=2/);
   assert.match(worker, /new URL\('\/account\/index\.html'/);
 });
 
