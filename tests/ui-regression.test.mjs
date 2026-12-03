@@ -203,3 +203,36 @@ test('Worker theme injection reads a clone before returning untouched HTML', () 
   const source = read('worker/index.js');
   assert.match(source, /async function withEcosystemTheme\(response\)[\s\S]*?response\.clone\(\)\.text\(\)/);
 });
+
+test('every Account Center accent preset is supported by the shared runtime and AI picker', () => {
+  const account = read('account/index.html');
+  const theme = read('ecosystem-theme.js');
+  const app = read('app.js');
+  const presets = [...account.matchAll(/data-account-accent="([^"]+)"/g)].map(match => match[1]);
+  assert.equal(presets.length, 24);
+  for (const preset of presets) {
+    if (preset === 'adaptive-monochrome') {
+      assert.match(theme, /preset==='adaptive-monochrome'/);
+    } else {
+      assert.match(theme, new RegExp("(?:'" + preset + "'|\\\\b" + preset + ")\\\\s*:"));
+    }
+    assert.ok(app.includes("'" + preset + "'"), 'AI picker is missing ' + preset);
+  }
+});
+
+test('ecosystem product accent styles use shared tokens without self-referential variables', () => {
+  for (const file of [
+    'styles.css',
+    'articles/articles.css',
+    'room/styles.css',
+    'game/game.css',
+    'agents/style.css',
+    'messenger/style.css',
+    'now/index.html',
+    'account/index.html'
+  ]) {
+    const source = read(file);
+    assert.doesNotMatch(source, /--red\\s*:\\s*var\\(--red\\)|--red2\\s*:\\s*var\\(--red2\\)/, file + ' has a self-referential accent token');
+    assert.match(source, /var\\(--red\\)|var\\(--accent-rgb\\)/, file + ' does not consume shared accent tokens');
+  }
+});
