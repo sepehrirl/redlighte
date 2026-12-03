@@ -8,11 +8,11 @@ const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const CATEGORY = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 function isDate(value) {
   if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
-  const date = new Date(\`${value}T00:00:00Z\`);
+  const date = new Date(`${value}T00:00:00Z`);
   return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
 }
 function dateValue(article) {
-  return Date.parse(\`${article.updatedAt || article.publishedAt}T00:00:00Z\`) || 0;
+  return Date.parse(`${article.updatedAt || article.publishedAt}T00:00:00Z`) || 0;
 }
 export function normalizeArticle(raw) {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
@@ -25,7 +25,7 @@ export function normalizeArticle(raw) {
   if (!SLUG.test(slug) || raw.status !== 'published') return null;
   if (!title || !description || !CATEGORY.test(category)) return null;
   if (!isDate(publishedAt) || !isDate(updatedAt)) return null;
-  if (raw.url !== \`/articles/${slug}/\`) return null;
+  if (raw.url !== `/articles/${slug}/`) return null;
   const readingTime = Number(raw.readingTime);
   if (!Number.isInteger(readingTime) || readingTime < 1 || readingTime > 180) return null;
   return {
@@ -36,8 +36,8 @@ export function normalizeArticle(raw) {
   };
 }
 export function sortNewest(a, b) {
-  const dateA = Date.parse(\`${a.publishedAt || a.updatedAt || ''}T00:00:00Z\`) || 0;
-  const dateB = Date.parse(\`${b.publishedAt || b.updatedAt || ''}T00:00:00Z\`) || 0;
+  const dateA = Date.parse(`${a.publishedAt || a.updatedAt || ''}T00:00:00Z`) || 0;
+  const dateB = Date.parse(`${b.publishedAt || b.updatedAt || ''}T00:00:00Z`) || 0;
   return dateB - dateA || a.title.localeCompare(b.title, 'fa');
 }
 export function mergeFeeds(payloads) {
@@ -57,9 +57,9 @@ export async function loadFeeds(urls = FEED_URLS, fetcher = globalThis.fetch) {
   if (typeof fetcher !== 'function') throw new TypeError('A fetch function is required.');
   const results = await Promise.allSettled(urls.map(async url => {
     const response = await fetcher(url, { headers: { Accept: 'application/json' }, cache: 'no-cache' });
-    if (!response?.ok) throw new Error(\`Feed request failed: ${url}\`);
+    if (!response?.ok) throw new Error(`Feed request failed: ${url}`);
     const payload = await response.json();
-    if (!payload || !Array.isArray(payload.articles)) throw new Error(\`Invalid feed payload: ${url}\`);
+    if (!payload || !Array.isArray(payload.articles)) throw new Error(`Invalid feed payload: ${url}`);
     return payload;
   }));
   const payloads = results.filter(result => result.status === 'fulfilled').map(result => result.value);
@@ -91,6 +91,6 @@ export function escapeHtml(value = '') {
 export function formatFaDate(value) {
   try {
     return new Intl.DateTimeFormat('fa-IR', { year: 'numeric', month: 'long', day: 'numeric' })
-      .format(new Date(\`${value}T00:00:00\`));
+      .format(new Date(`${value}T00:00:00`));
   } catch { return value; }
 }
