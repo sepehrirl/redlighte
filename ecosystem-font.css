@@ -2,18 +2,16 @@
 @import url("https://fonts.googleapis.com/css2?family=Estedad:wght@400;500;600;700;800;900&display=swap");
 
 :root {
-  --redlighte-font-fa: "Estedad", ui-sans-serif, system-ui, -apple-system,
-    BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --redlighte-font-fa: "Estedad", "Noto Sans", ui-sans-serif, system-ui,
+    -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
-/* Official Persian typeface across every Redlighte product.
-   The inherited language selector also follows runtime language switches. */
-:lang(fa),
-:lang(fa) *:not(code):not(pre):not(kbd):not(samp):not(pre *):not(code *),
-[dir="rtl"],
-[dir="rtl"] *:not(code):not(pre):not(kbd):not(samp):not(pre *):not(code *),
-:dir(rtl),
-:dir(rtl) *:not(code):not(pre):not(kbd):not(samp):not(pre *):not(code *) {
+/* Estedad is the official typography for every Redlighte product and language.
+   It covers Persian/Arabic and Latin text; fallback fonts supply missing glyphs
+   for scripts that Estedad does not contain. */
+html,
+body,
+body *:not(code):not(pre):not(kbd):not(samp):not(svg):not(svg *):not(pre *):not(code *):not([class*="icon"]):not(.material-icons):not(.material-symbols-outlined) {
   font-family: var(--redlighte-font-fa) !important;
 }
 
