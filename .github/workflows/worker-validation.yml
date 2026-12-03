@@ -27,6 +27,8 @@ on:
     branches: [main]
     paths:
       - "worker/**"
+      - "styles.css"
+      - "articles/articles.css"
       - "ecosystem-theme.js"
       - "auth.js"
       - "account/**"
