@@ -4,6 +4,8 @@ on:
   pull_request:
     paths:
       - "worker/**"
+      - "styles.css"
+      - "articles/articles.css"
       - "ecosystem-theme.js"
       - "auth.js"
       - "account/**"
