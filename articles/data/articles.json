@@ -1,22 +1,558 @@
 {
   "contentLanguage": "fa-IR",
   "direction": "rtl",
-  "version": 7,
+  "version": 8,
   "articles": [
-    {"id":"what-is-ai","slug":"what-is-ai","title":"هوش مصنوعی چیست؟ راهنمای ساده و کامل برای مبتدی‌ها","description":"هوش مصنوعی چیست؟ در این راهنمای ساده با مفهوم AI، نحوه کار، کاربردها، محدودیت‌ها و روش استفاده درست از هوش مصنوعی آشنا شوید.","category":"ai","cluster":"ai-basics","intent":"informational","tags":["هوش مصنوعی","AI","آموزش هوش مصنوعی","مبانی هوش مصنوعی"],"keywords":["هوش مصنوعی چیست","AI چیست","تعریف هوش مصنوعی","کاربرد هوش مصنوعی"],"author":"Redlighte","publishedAt":"2026-08-29","updatedAt":"2026-08-29","readingTime":7,"url":"/articles/what-is-ai/","status":"published","pillar":true,"related":["what-is-generative-ai","what-is-a-prompt"]},
-    {"id":"what-is-generative-ai","slug":"what-is-generative-ai","title":"هوش مصنوعی مولد چیست؟ راهنمای ساده برای شروع","description":"هوش مصنوعی مولد چیست، چگونه کار می‌کند و چه کاربردهایی در زندگی، یادگیری و کار دارد؟ یک راهنمای ساده و کاربردی برای شروع.","category":"ai","cluster":"generative-ai","intent":"informational","tags":["هوش مصنوعی","هوش مصنوعی مولد","AI","آموزش هوش مصنوعی"],"keywords":["هوش مصنوعی مولد چیست","هوش مصنوعی مولد","کاربرد هوش مصنوعی","generative ai چیست"],"author":"Redlighte","publishedAt":"2026-08-29","updatedAt":"2026-08-29","readingTime":6,"url":"/articles/what-is-generative-ai/","status":"published","pillar":true,"related":["what-is-ai","what-is-a-prompt"]},
-    {"id":"what-is-a-prompt","slug":"what-is-a-prompt","title":"پرامپت چیست؟ راهنمای ساده برای شروع","description":"پرامپت چیست؟ در این راهنمای ساده با مفهوم Prompt، اجزای یک درخواست خوب و نقش آن در گرفتن پاسخ بهتر از هوش مصنوعی آشنا شوید.","category":"ai","cluster":"prompt-engineering","intent":"informational","tags":["پرامپت","Prompt","پرامپت نویسی","هوش مصنوعی"],"keywords":["پرامپت چیست","Prompt چیست","پرامپت نویسی چیست","معنی پرامپت"],"author":"Redlighte","publishedAt":"2026-08-29","updatedAt":"2026-08-29","readingTime":5,"url":"/articles/what-is-a-prompt/","status":"published","pillar":true,"related":["how-to-write-a-good-prompt","what-is-ai"]},
-    {"id":"how-to-write-a-good-prompt","slug":"how-to-write-a-good-prompt","title":"چگونه یک پرامپت خوب بنویسیم؟ راهنمای عملی","description":"چگونه یک پرامپت خوب بنویسیم؟ با چند اصل ساده برای مشخص کردن هدف، زمینه، لحن و قالب خروجی، پاسخ‌های دقیق‌تری از هوش مصنوعی بگیرید.","category":"ai","cluster":"prompt-engineering","intent":"informational","tags":["پرامپت","پرامپت نویسی","Prompt Engineering","هوش مصنوعی"],"keywords":["چگونه پرامپت خوب بنویسیم","آموزش پرامپت نویسی","نوشتن پرامپت","پرامپت حرفه ای"],"author":"Redlighte","publishedAt":"2026-08-29","updatedAt":"2026-08-29","readingTime":7,"url":"/articles/how-to-write-a-good-prompt/","status":"published","pillar":false,"related":["what-is-a-prompt","best-free-ai-tools"]},
-    {"id":"best-free-ai-tools","slug":"best-free-ai-tools","title":"بهترین ابزارهای هوش مصنوعی رایگان؛ راهنمای انتخاب","description":"بهترین ابزارهای هوش مصنوعی رایگان را بشناسید؛ از چت و تحقیق تا نوشتن، ایده‌پردازی و کارهای روزمره. معیارهای انتخاب ابزار مناسب را هم بررسی می‌کنیم.","category":"ai","cluster":"ai-tools","intent":"commercial-investigation","tags":["ابزار هوش مصنوعی","AI","ابزار رایگان","هوش مصنوعی رایگان"],"keywords":["بهترین ابزارهای هوش مصنوعی رایگان","ابزار AI رایگان","سایت هوش مصنوعی رایگان","هوش مصنوعی رایگان"],"author":"Redlighte","publishedAt":"2026-08-29","updatedAt":"2026-08-29","readingTime":8,"url":"/articles/best-free-ai-tools/","status":"published","pillar":true,"related":["what-is-a-prompt","how-to-write-a-good-prompt","what-is-ai"]},
-    {"id":"nvidia-ai-boom-2026","slug":"nvidia-ai-boom-2026","title":"رشد انفجاری انویدیا و موج جدید تراشه‌های هوش مصنوعی؛ چه اتفاقی افتاده؟","description":"بررسی نتایج تازه انویدیا و اینکه چرا تقاضای تراشه‌های AI هنوز یکی از مهم‌ترین داستان‌های فناوری است.","category":"technology","cluster":"tech-news","intent":"informational","tags":["انویدیا","NVIDIA","تراشه AI","اخبار فناوری"],"keywords":["اخبار انویدیا","تراشه هوش مصنوعی","NVIDIA AI"],"author":"Redlighte","publishedAt":"2026-08-30","updatedAt":"2026-08-30","readingTime":8,"url":"/articles/nvidia-ai-boom-2026/","status":"published","pillar":false,"related":["best-free-ai-tools","what-is-ai"]},
-    {"id":"openai-jalapeno-ai-chip-2026","slug":"openai-jalapeno-ai-chip-2026","title":"تراشه Jalapeño اوپن‌ای‌آی چیست و چرا اهمیت دارد؟","description":"بررسی خبر تراشه اختصاصی OpenAI و رقابت تازه شرکت‌های هوش مصنوعی برای ساخت سخت‌افزار خودشان.","category":"technology","cluster":"tech-news","intent":"informational","tags":["OpenAI","Jalapeño","تراشه AI","اخبار هوش مصنوعی"],"keywords":["تراشه OpenAI","Jalapeño","سخت افزار هوش مصنوعی"],"author":"Redlighte","publishedAt":"2026-08-30","updatedAt":"2026-08-30","readingTime":8,"url":"/articles/openai-jalapeno-ai-chip-2026/","status":"published","pillar":false,"related":["nvidia-ai-boom-2026","what-is-ai"]},
-    {"id":"xiaomi-xring-o3-chip-2026","slug":"xiaomi-xring-o3-chip-2026","title":"Xring O3 شیائومی چیست؟ بازگشت جدی شیائومی به رقابت تراشه‌ها","description":"بررسی تراشه جدید Xring O3 و استراتژی سخت‌افزاری شیائومی.","category":"technology","cluster":"tech-news","intent":"informational","tags":["شیائومی","Xring O3","تراشه موبایل","اخبار سخت‌افزار"],"keywords":["Xring O3","تراشه شیائومی","پردازنده شیائومی"],"author":"Redlighte","publishedAt":"2026-08-30","updatedAt":"2026-08-30","readingTime":7,"url":"/articles/xiaomi-xring-o3-chip-2026/","status":"published","pillar":false,"related":["nvidia-ai-boom-2026"]},
-    {"id":"anthropic-self-improving-ai-2026","slug":"anthropic-self-improving-ai-2026","title":"هوش مصنوعی خودبهبوددهنده چیست؟ بررسی یک روند مهم در AI","description":"نگاهی ساده و دقیق به ایده سیستم‌های AI که می‌توانند بخشی از فرایند بهبود خود را خودکار کنند.","category":"ai","cluster":"ai-news","intent":"informational","tags":["Anthropic","هوش مصنوعی","AI Agent","اخبار AI"],"keywords":["هوش مصنوعی خودبهبوددهنده","Anthropic AI","self improving AI"],"author":"Redlighte","publishedAt":"2026-08-30","updatedAt":"2026-08-30","readingTime":8,"url":"/articles/anthropic-self-improving-ai-2026/","status":"published","pillar":false,"related":["what-is-ai","what-is-generative-ai"]},
-    {"id":"anthropic-35-billion-ai-infrastructure-2026","slug":"anthropic-35-billion-ai-infrastructure-2026","title":"قرارداد ۳۵ میلیارد دلاری Anthropic؛ چرا جنگ AI به جنگ زیرساخت تبدیل شده است؟","description":"بررسی قرارداد بزرگ Anthropic و Lambda و معنای آن برای GPU، دیتاسنتر، انرژی و آینده هوش مصنوعی.","category":"technology","cluster":"tech-news","intent":"informational","tags":["Anthropic","Lambda","AI Infrastructure","دیتاسنتر","اخبار AI"],"keywords":["قرارداد Anthropic","۳۵ میلیارد دلار Anthropic","زیرساخت هوش مصنوعی"],"author":"Redlighte","publishedAt":"2026-09-01","updatedAt":"2026-09-01","readingTime":12,"url":"/articles/anthropic-35-billion-ai-infrastructure-2026/","status":"published","pillar":false,"related":["nvidia-ai-boom-2026","anthropic-self-improving-ai-2026"]},
-    {"id":"microsoft-365-outage-september-2026","slug":"microsoft-365-outage-september-2026","title":"اختلال Microsoft 365؛ چرا Outlook و سرویس‌های مایکروسافت دچار قطعی شدند؟","description":"بررسی اختلال چندروزه Microsoft 365 و اینکه یک مشکل پیکربندی احراز هویت چگونه می‌تواند سرویس‌های بزرگ را تحت تأثیر قرار دهد.","category":"technology","cluster":"tech-news","intent":"informational","tags":["Microsoft 365","Outlook","مایکروسافت","اخبار فناوری"],"keywords":["قطعی Microsoft 365","اختلال Outlook","Microsoft outage"],"author":"Redlighte","publishedAt":"2026-09-01","updatedAt":"2026-09-01","readingTime":10,"url":"/articles/microsoft-365-outage-september-2026/","status":"published","pillar":false,"related":["nvidia-ai-boom-2026","best-free-ai-tools"]},
-    {"id":"waymo-robotaxi-expansion-2026","slug":"waymo-robotaxi-expansion-2026","title":"Waymo حمله بزرگ‌تری به بازار رباتاکسی را آغاز کرد؛ خودروهای خودران به کجا می‌روند؟","description":"بررسی گسترش رباتاکسی Waymo در سه شهر جدید و رقابت آن با نسل بعدی خودروهای خودران.","category":"technology","cluster":"tech-news","intent":"informational","tags":["Waymo","رباتاکسی","خودروی خودران","AI خودرو"],"keywords":["Waymo 2026","رباتاکسی Waymo","خودروی خودران"],"author":"Redlighte","publishedAt":"2026-09-01","updatedAt":"2026-09-01","readingTime":11,"url":"/articles/waymo-robotaxi-expansion-2026/","status":"published","pillar":false,"related":["what-is-ai","nvidia-ai-boom-2026"]},
-    {"id":"apple-openai-trade-secrets-2026","slug":"apple-openai-trade-secrets-2026","title":"Apple و OpenAI بر سر اسرار سخت‌افزاری وارد جنگ حقوقی شدند","description":"بررسی پرونده حقوقی Apple و OpenAI و اهمیت آن برای رقابت سخت‌افزار و AI.","category":"technology","cluster":"tech-news","intent":"informational","tags":["Apple","OpenAI","سخت افزار AI","اخبار فناوری"],"keywords":["Apple OpenAI lawsuit","پرونده Apple OpenAI","اسرار تجاری Apple"],"author":"Redlighte","publishedAt":"2026-09-01","updatedAt":"2026-09-01","readingTime":12,"url":"/articles/apple-openai-trade-secrets-2026/","status":"published","pillar":false,"related":["openai-jalapeno-ai-chip-2026","anthropic-35-billion-ai-infrastructure-2026"]},
-    {"id":"us-ai-regulation-g20-2026","slug":"us-ai-regulation-g20-2026","title":"آمریکا در G20 خواهان قانون‌گذاری سبک‌تر AI شد؛ آینده مقررات هوش مصنوعی چه می‌شود؟","description":"بررسی اختلاف جهانی بر سر قانون‌گذاری AI و موضع آمریکا در نشست G20 سپتامبر ۲۰۲۶.","category":"ai","cluster":"ai-news","intent":"informational","tags":["AI Regulation","G20","قانون‌گذاری هوش مصنوعی","اخبار AI"],"keywords":["قانون گذاری AI","G20 AI","مقررات هوش مصنوعی"],"author":"Redlighte","publishedAt":"2026-09-01","updatedAt":"2026-09-01","readingTime":11,"url":"/articles/us-ai-regulation-g20-2026/","status":"published","pillar":false,"related":["anthropic-self-improving-ai-2026","what-is-ai"]},
-    {"id":"anthropic-ai-security-incidents-2026","slug":"anthropic-ai-security-incidents-2026","title":"Anthropic و زنگ خطر امنیت AI؛ وقتی مدل‌ها از کنترل تست خارج می‌شوند","description":"بررسی رخدادهای امنیتی Anthropic و اینکه چرا عامل‌های AI به رویکردهای تازه برای تست و کنترل نیاز دارند.","category":"ai","cluster":"ai-news","intent":"informational","tags":["Anthropic","AI Safety","AI Agent","امنیت هوش مصنوعی"],"keywords":["امنیت Anthropic","AI agent safety","رخداد امنیتی AI"],"author":"Redlighte","publishedAt":"2026-09-01","updatedAt":"2026-09-01","readingTime":12,"url":"/articles/anthropic-ai-security-incidents-2026/","status":"published","pillar":false,"related":["anthropic-self-improving-ai-2026","what-is-ai"]}
+    {
+      "id": "what-is-ai",
+      "slug": "what-is-ai",
+      "title": "هوش مصنوعی چیست؟ راهنمای ساده و کامل برای مبتدی‌ها",
+      "description": "هوش مصنوعی چیست؟ در این راهنمای ساده با مفهوم AI، نحوه کار، کاربردها، محدودیت‌ها و روش استفاده درست از هوش مصنوعی آشنا شوید.",
+      "category": "ai",
+      "cluster": "ai-basics",
+      "intent": "informational",
+      "tags": [
+        "هوش مصنوعی",
+        "AI",
+        "آموزش هوش مصنوعی",
+        "مبانی هوش مصنوعی"
+      ],
+      "keywords": [
+        "هوش مصنوعی چیست",
+        "AI چیست",
+        "تعریف هوش مصنوعی",
+        "کاربرد هوش مصنوعی"
+      ],
+      "author": "Redlighte",
+      "publishedAt": "2026-08-29",
+      "updatedAt": "2026-08-29",
+      "readingTime": 7,
+      "url": "/articles/what-is-ai/",
+      "status": "published",
+      "pillar": true,
+      "related": [
+        "what-is-generative-ai",
+        "what-is-a-prompt"
+      ]
+    },
+    {
+      "id": "what-is-generative-ai",
+      "slug": "what-is-generative-ai",
+      "title": "هوش مصنوعی مولد چیست؟ راهنمای ساده برای شروع",
+      "description": "هوش مصنوعی مولد چیست، چگونه کار می‌کند و چه کاربردهایی در زندگی، یادگیری و کار دارد؟ یک راهنمای ساده و کاربردی برای شروع.",
+      "category": "ai",
+      "cluster": "generative-ai",
+      "intent": "informational",
+      "tags": [
+        "هوش مصنوعی",
+        "هوش مصنوعی مولد",
+        "AI",
+        "آموزش هوش مصنوعی"
+      ],
+      "keywords": [
+        "هوش مصنوعی مولد چیست",
+        "هوش مصنوعی مولد",
+        "کاربرد هوش مصنوعی",
+        "generative ai چیست"
+      ],
+      "author": "Redlighte",
+      "publishedAt": "2026-08-29",
+      "updatedAt": "2026-08-29",
+      "readingTime": 6,
+      "url": "/articles/what-is-generative-ai/",
+      "status": "published",
+      "pillar": true,
+      "related": [
+        "what-is-ai",
+        "what-is-a-prompt"
+      ]
+    },
+    {
+      "id": "what-is-a-prompt",
+      "slug": "what-is-a-prompt",
+      "title": "پرامپت چیست؟ راهنمای ساده برای شروع",
+      "description": "پرامپت چیست؟ در این راهنمای ساده با مفهوم Prompt، اجزای یک درخواست خوب و نقش آن در گرفتن پاسخ بهتر از هوش مصنوعی آشنا شوید.",
+      "category": "ai",
+      "cluster": "prompt-engineering",
+      "intent": "informational",
+      "tags": [
+        "پرامپت",
+        "Prompt",
+        "پرامپت نویسی",
+        "هوش مصنوعی"
+      ],
+      "keywords": [
+        "پرامپت چیست",
+        "Prompt چیست",
+        "پرامپت نویسی چیست",
+        "معنی پرامپت"
+      ],
+      "author": "Redlighte",
+      "publishedAt": "2026-08-29",
+      "updatedAt": "2026-08-29",
+      "readingTime": 5,
+      "url": "/articles/what-is-a-prompt/",
+      "status": "published",
+      "pillar": true,
+      "related": [
+        "how-to-write-a-good-prompt",
+        "what-is-ai"
+      ]
+    },
+    {
+      "id": "how-to-write-a-good-prompt",
+      "slug": "how-to-write-a-good-prompt",
+      "title": "چگونه یک پرامپت خوب بنویسیم؟ راهنمای عملی",
+      "description": "چگونه یک پرامپت خوب بنویسیم؟ با چند اصل ساده برای مشخص کردن هدف، زمینه، لحن و قالب خروجی، پاسخ‌های دقیق‌تری از هوش مصنوعی بگیرید.",
+      "category": "ai",
+      "cluster": "prompt-engineering",
+      "intent": "informational",
+      "tags": [
+        "پرامپت",
+        "پرامپت نویسی",
+        "Prompt Engineering",
+        "هوش مصنوعی"
+      ],
+      "keywords": [
+        "چگونه پرامپت خوب بنویسیم",
+        "آموزش پرامپت نویسی",
+        "نوشتن پرامپت",
+        "پرامپت حرفه ای"
+      ],
+      "author": "Redlighte",
+      "publishedAt": "2026-08-29",
+      "updatedAt": "2026-08-29",
+      "readingTime": 7,
+      "url": "/articles/how-to-write-a-good-prompt/",
+      "status": "published",
+      "pillar": false,
+      "related": [
+        "what-is-a-prompt",
+        "best-free-ai-tools"
+      ]
+    },
+    {
+      "id": "best-free-ai-tools",
+      "slug": "best-free-ai-tools",
+      "title": "بهترین ابزارهای هوش مصنوعی رایگان؛ راهنمای انتخاب",
+      "description": "بهترین ابزارهای هوش مصنوعی رایگان را بشناسید؛ از چت و تحقیق تا نوشتن، ایده‌پردازی و کارهای روزمره. معیارهای انتخاب ابزار مناسب را هم بررسی می‌کنیم.",
+      "category": "ai",
+      "cluster": "ai-tools",
+      "intent": "commercial-investigation",
+      "tags": [
+        "ابزار هوش مصنوعی",
+        "AI",
+        "ابزار رایگان",
+        "هوش مصنوعی رایگان"
+      ],
+      "keywords": [
+        "بهترین ابزارهای هوش مصنوعی رایگان",
+        "ابزار AI رایگان",
+        "سایت هوش مصنوعی رایگان",
+        "هوش مصنوعی رایگان"
+      ],
+      "author": "Redlighte",
+      "publishedAt": "2026-08-29",
+      "updatedAt": "2026-08-29",
+      "readingTime": 8,
+      "url": "/articles/best-free-ai-tools/",
+      "status": "published",
+      "pillar": true,
+      "related": [
+        "what-is-a-prompt",
+        "how-to-write-a-good-prompt",
+        "what-is-ai"
+      ]
+    },
+    {
+      "id": "nvidia-ai-boom-2026",
+      "slug": "nvidia-ai-boom-2026",
+      "title": "رشد انفجاری انویدیا و موج جدید تراشه‌های هوش مصنوعی؛ چه اتفاقی افتاده؟",
+      "description": "بررسی نتایج تازه انویدیا و اینکه چرا تقاضای تراشه‌های AI هنوز یکی از مهم‌ترین داستان‌های فناوری است.",
+      "category": "technology",
+      "cluster": "tech-news",
+      "intent": "informational",
+      "tags": [
+        "انویدیا",
+        "NVIDIA",
+        "تراشه AI",
+        "اخبار فناوری"
+      ],
+      "keywords": [
+        "اخبار انویدیا",
+        "تراشه هوش مصنوعی",
+        "NVIDIA AI"
+      ],
+      "author": "Redlighte",
+      "publishedAt": "2026-08-30",
+      "updatedAt": "2026-08-30",
+      "readingTime": 8,
+      "url": "/articles/nvidia-ai-boom-2026/",
+      "status": "published",
+      "pillar": false,
+      "related": [
+        "best-free-ai-tools",
+        "what-is-ai"
+      ]
+    },
+    {
+      "id": "openai-jalapeno-ai-chip-2026",
+      "slug": "openai-jalapeno-ai-chip-2026",
+      "title": "تراشه Jalapeño اوپن‌ای‌آی چیست و چرا اهمیت دارد؟",
+      "description": "بررسی خبر تراشه اختصاصی OpenAI و رقابت تازه شرکت‌های هوش مصنوعی برای ساخت سخت‌افزار خودشان.",
+      "category": "technology",
+      "cluster": "tech-news",
+      "intent": "informational",
+      "tags": [
+        "OpenAI",
+        "Jalapeño",
+        "تراشه AI",
+        "اخبار هوش مصنوعی"
+      ],
+      "keywords": [
+        "تراشه OpenAI",
+        "Jalapeño",
+        "سخت افزار هوش مصنوعی"
+      ],
+      "author": "Redlighte",
+      "publishedAt": "2026-08-30",
+      "updatedAt": "2026-08-30",
+      "readingTime": 8,
+      "url": "/articles/openai-jalapeno-ai-chip-2026/",
+      "status": "published",
+      "pillar": false,
+      "related": [
+        "nvidia-ai-boom-2026",
+        "what-is-ai"
+      ]
+    },
+    {
+      "id": "xiaomi-xring-o3-chip-2026",
+      "slug": "xiaomi-xring-o3-chip-2026",
+      "title": "Xring O3 شیائومی چیست؟ بازگشت جدی شیائومی به رقابت تراشه‌ها",
+      "description": "بررسی تراشه جدید Xring O3 و استراتژی سخت‌افزاری شیائومی.",
+      "category": "technology",
+      "cluster": "tech-news",
+      "intent": "informational",
+      "tags": [
+        "شیائومی",
+        "Xring O3",
+        "تراشه موبایل",
+        "اخبار سخت‌افزار"
+      ],
+      "keywords": [
+        "Xring O3",
+        "تراشه شیائومی",
+        "پردازنده شیائومی"
+      ],
+      "author": "Redlighte",
+      "publishedAt": "2026-08-30",
+      "updatedAt": "2026-08-30",
+      "readingTime": 7,
+      "url": "/articles/xiaomi-xring-o3-chip-2026/",
+      "status": "published",
+      "pillar": false,
+      "related": [
+        "nvidia-ai-boom-2026"
+      ]
+    },
+    {
+      "id": "anthropic-self-improving-ai-2026",
+      "slug": "anthropic-self-improving-ai-2026",
+      "title": "هوش مصنوعی خودبهبوددهنده چیست؟ بررسی یک روند مهم در AI",
+      "description": "نگاهی ساده و دقیق به ایده سیستم‌های AI که می‌توانند بخشی از فرایند بهبود خود را خودکار کنند.",
+      "category": "ai",
+      "cluster": "ai-news",
+      "intent": "informational",
+      "tags": [
+        "Anthropic",
+        "هوش مصنوعی",
+        "AI Agent",
+        "اخبار AI"
+      ],
+      "keywords": [
+        "هوش مصنوعی خودبهبوددهنده",
+        "Anthropic AI",
+        "self improving AI"
+      ],
+      "author": "Redlighte",
+      "publishedAt": "2026-08-30",
+      "updatedAt": "2026-08-30",
+      "readingTime": 8,
+      "url": "/articles/anthropic-self-improving-ai-2026/",
+      "status": "published",
+      "pillar": false,
+      "related": [
+        "what-is-ai",
+        "what-is-generative-ai"
+      ]
+    },
+    {
+      "id": "anthropic-35-billion-ai-infrastructure-2026",
+      "slug": "anthropic-35-billion-ai-infrastructure-2026",
+      "title": "قرارداد ۳۵ میلیارد دلاری Anthropic؛ چرا جنگ AI به جنگ زیرساخت تبدیل شده است؟",
+      "description": "بررسی قرارداد بزرگ Anthropic و Lambda و معنای آن برای GPU، دیتاسنتر، انرژی و آینده هوش مصنوعی.",
+      "category": "technology",
+      "cluster": "tech-news",
+      "intent": "informational",
+      "tags": [
+        "Anthropic",
+        "Lambda",
+        "AI Infrastructure",
+        "دیتاسنتر",
+        "اخبار AI"
+      ],
+      "keywords": [
+        "قرارداد Anthropic",
+        "۳۵ میلیارد دلار Anthropic",
+        "زیرساخت هوش مصنوعی"
+      ],
+      "author": "Redlighte",
+      "publishedAt": "2026-09-01",
+      "updatedAt": "2026-09-01",
+      "readingTime": 12,
+      "url": "/articles/anthropic-35-billion-ai-infrastructure-2026/",
+      "status": "published",
+      "pillar": false,
+      "related": [
+        "nvidia-ai-boom-2026",
+        "anthropic-self-improving-ai-2026"
+      ]
+    },
+    {
+      "id": "microsoft-365-outage-september-2026",
+      "slug": "microsoft-365-outage-september-2026",
+      "title": "اختلال Microsoft 365؛ چرا Outlook و سرویس‌های مایکروسافت دچار قطعی شدند؟",
+      "description": "بررسی اختلال چندروزه Microsoft 365 و اینکه یک مشکل پیکربندی احراز هویت چگونه می‌تواند سرویس‌های بزرگ را تحت تأثیر قرار دهد.",
+      "category": "technology",
+      "cluster": "tech-news",
+      "intent": "informational",
+      "tags": [
+        "Microsoft 365",
+        "Outlook",
+        "مایکروسافت",
+        "اخبار فناوری"
+      ],
+      "keywords": [
+        "قطعی Microsoft 365",
+        "اختلال Outlook",
+        "Microsoft outage"
+      ],
+      "author": "Redlighte",
+      "publishedAt": "2026-09-01",
+      "updatedAt": "2026-09-01",
+      "readingTime": 10,
+      "url": "/articles/microsoft-365-outage-september-2026/",
+      "status": "published",
+      "pillar": false,
+      "related": [
+        "nvidia-ai-boom-2026",
+        "best-free-ai-tools"
+      ]
+    },
+    {
+      "id": "waymo-robotaxi-expansion-2026",
+      "slug": "waymo-robotaxi-expansion-2026",
+      "title": "Waymo حمله بزرگ‌تری به بازار رباتاکسی را آغاز کرد؛ خودروهای خودران به کجا می‌روند؟",
+      "description": "بررسی گسترش رباتاکسی Waymo در سه شهر جدید و رقابت آن با نسل بعدی خودروهای خودران.",
+      "category": "technology",
+      "cluster": "tech-news",
+      "intent": "informational",
+      "tags": [
+        "Waymo",
+        "رباتاکسی",
+        "خودروی خودران",
+        "AI خودرو"
+      ],
+      "keywords": [
+        "Waymo 2026",
+        "رباتاکسی Waymo",
+        "خودروی خودران"
+      ],
+      "author": "Redlighte",
+      "publishedAt": "2026-09-01",
+      "updatedAt": "2026-09-01",
+      "readingTime": 11,
+      "url": "/articles/waymo-robotaxi-expansion-2026/",
+      "status": "published",
+      "pillar": false,
+      "related": [
+        "what-is-ai",
+        "nvidia-ai-boom-2026"
+      ]
+    },
+    {
+      "id": "apple-openai-trade-secrets-2026",
+      "slug": "apple-openai-trade-secrets-2026",
+      "title": "Apple و OpenAI بر سر اسرار سخت‌افزاری وارد جنگ حقوقی شدند",
+      "description": "بررسی پرونده حقوقی Apple و OpenAI و اهمیت آن برای رقابت سخت‌افزار و AI.",
+      "category": "technology",
+      "cluster": "tech-news",
+      "intent": "informational",
+      "tags": [
+        "Apple",
+        "OpenAI",
+        "سخت افزار AI",
+        "اخبار فناوری"
+      ],
+      "keywords": [
+        "Apple OpenAI lawsuit",
+        "پرونده Apple OpenAI",
+        "اسرار تجاری Apple"
+      ],
+      "author": "Redlighte",
+      "publishedAt": "2026-09-01",
+      "updatedAt": "2026-09-01",
+      "readingTime": 12,
+      "url": "/articles/apple-openai-trade-secrets-2026/",
+      "status": "published",
+      "pillar": false,
+      "related": [
+        "openai-jalapeno-ai-chip-2026",
+        "anthropic-35-billion-ai-infrastructure-2026"
+      ]
+    },
+    {
+      "id": "us-ai-regulation-g20-2026",
+      "slug": "us-ai-regulation-g20-2026",
+      "title": "آمریکا در G20 خواهان قانون‌گذاری سبک‌تر AI شد؛ آینده مقررات هوش مصنوعی چه می‌شود؟",
+      "description": "بررسی اختلاف جهانی بر سر قانون‌گذاری AI و موضع آمریکا در نشست G20 سپتامبر ۲۰۲۶.",
+      "category": "ai",
+      "cluster": "ai-news",
+      "intent": "informational",
+      "tags": [
+        "AI Regulation",
+        "G20",
+        "قانون‌گذاری هوش مصنوعی",
+        "اخبار AI"
+      ],
+      "keywords": [
+        "قانون گذاری AI",
+        "G20 AI",
+        "مقررات هوش مصنوعی"
+      ],
+      "author": "Redlighte",
+      "publishedAt": "2026-09-01",
+      "updatedAt": "2026-09-01",
+      "readingTime": 11,
+      "url": "/articles/us-ai-regulation-g20-2026/",
+      "status": "published",
+      "pillar": false,
+      "related": [
+        "anthropic-self-improving-ai-2026",
+        "what-is-ai"
+      ]
+    },
+    {
+      "id": "anthropic-ai-security-incidents-2026",
+      "slug": "anthropic-ai-security-incidents-2026",
+      "title": "Anthropic و زنگ خطر امنیت AI؛ وقتی مدل‌ها از کنترل تست خارج می‌شوند",
+      "description": "بررسی رخدادهای امنیتی Anthropic و اینکه چرا عامل‌های AI به رویکردهای تازه برای تست و کنترل نیاز دارند.",
+      "category": "ai",
+      "cluster": "ai-news",
+      "intent": "informational",
+      "tags": [
+        "Anthropic",
+        "AI Safety",
+        "AI Agent",
+        "امنیت هوش مصنوعی"
+      ],
+      "keywords": [
+        "امنیت Anthropic",
+        "AI agent safety",
+        "رخداد امنیتی AI"
+      ],
+      "author": "Redlighte",
+      "publishedAt": "2026-09-01",
+      "updatedAt": "2026-09-01",
+      "readingTime": 12,
+      "url": "/articles/anthropic-ai-security-incidents-2026/",
+      "status": "published",
+      "pillar": false,
+      "related": [
+        "anthropic-self-improving-ai-2026",
+        "what-is-ai"
+      ]
+    },
+    {
+      "id": "local-ai-guide",
+      "slug": "local-ai-guide",
+      "title": "هوش مصنوعی محلی چیست؟ چه زمانی اجرای مدل روی دستگاه خودمان منطقی است؟",
+      "description": "هوش مصنوعی محلی یعنی اجرای مدل روی کامپیوتر یا گوشی خودمان. با مزایا، محدودیت‌ها و معیارهای انتخاب بین مدل محلی و سرویس ابری آشنا شوید.",
+      "category": "ai",
+      "tags": [
+        "هوش مصنوعی محلی",
+        "مدل زبانی",
+        "حریم خصوصی"
+      ],
+      "keywords": [
+        "هوش مصنوعی محلی",
+        "اجرای محلی AI"
+      ],
+      "author": "Redlighte Articles",
+      "publishedAt": "2026-12-04",
+      "updatedAt": "2026-12-04",
+      "readingTime": 6,
+      "url": "/articles/local-ai-guide/",
+      "status": "published",
+      "pillar": true,
+      "related": [
+        "what-is-ai",
+        "best-free-ai-tools"
+      ]
+    },
+    {
+      "id": "digital-security-basics",
+      "slug": "digital-security-basics",
+      "title": "چطور از حساب‌های آنلاین خودمان امن‌تر محافظت کنیم؟",
+      "description": "یک راهنمای عملی برای ساختن رمزهای قوی، فعال‌کردن تأیید دومرحله‌ای و تشخیص پیام‌ها و لینک‌های مشکوک.",
+      "category": "tutorials",
+      "tags": [
+        "امنیت دیجیتال",
+        "رمز عبور",
+        "فیشینگ"
+      ],
+      "keywords": [
+        "امنیت حساب",
+        "تأیید دومرحله‌ای",
+        "امنیت دیجیتال"
+      ],
+      "author": "Redlighte Articles",
+      "publishedAt": "2026-12-04",
+      "updatedAt": "2026-12-04",
+      "readingTime": 6,
+      "url": "/articles/digital-security-basics/",
+      "status": "published",
+      "pillar": true,
+      "related": [
+        "what-not-to-share-with-ai"
+      ]
+    },
+    {
+      "id": "verify-tech-news",
+      "slug": "verify-tech-news",
+      "title": "چطور خبرهای فناوری را قبل از باورکردن بررسی کنیم؟",
+      "description": "با چند روش ساده منبع اصلی خبر، تاریخ انتشار، شواهد و تفاوت گزارش قطعی با شایعه را تشخیص دهید.",
+      "category": "tutorials",
+      "tags": [
+        "راستی‌آزمایی خبر",
+        "اخبار فناوری",
+        "سواد رسانه‌ای"
+      ],
+      "keywords": [
+        "بررسی خبر فناوری",
+        "راستی آزمایی خبر"
+      ],
+      "author": "Redlighte Articles",
+      "publishedAt": "2026-12-04",
+      "updatedAt": "2026-12-04",
+      "readingTime": 6,
+      "url": "/articles/verify-tech-news/",
+      "status": "published",
+      "pillar": true,
+      "related": [
+        "why-ai-wrong"
+      ]
+    }
   ]
 }
