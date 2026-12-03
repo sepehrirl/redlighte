@@ -105,6 +105,8 @@ jobs:
         run: node --experimental-default-type=module --test worker/memory.test.mjs
       - name: Test Articles engagement D1 compatibility
         run: node --experimental-default-type=module --test worker/article-engagement.test.mjs
+      - name: Test Articles personal library APIs
+        run: node --experimental-default-type=module --test worker/article-library.test.mjs
       - name: Run cross-service UI regression tests
         run: node --test tests/*.test.mjs
       - name: Validate Articles D1 binding and schema
