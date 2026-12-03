@@ -130,6 +130,9 @@ test('main products consume the shared accent tokens for branded highlights', ()
   assert.ok(read('articles/articles.css').includes('rgba(var(--accent-rgb)'));
   assert.ok(read('room/styles.css').includes('rgba(var(--accent-rgb)'));
   assert.ok(read('game/game.css').includes('background:var(--red)'));
-  assert.ok(theme.includes('hue-rotate(var(--accent-hue-shift))'));
+  assert.ok(read('agents/style.css').includes('background:var(--red)'));
+  assert.ok(read('now/index.html').includes('rgba(var(--accent-rgb)'));
+  assert.ok(read('vault/v3.js').includes("red:'var(--red)'"));
+  assert.ok(theme.includes('hue-rotate(var(--accent-hue-shift)'));
   assert.ok(theme.includes('adaptive-monochrome'));
 });
