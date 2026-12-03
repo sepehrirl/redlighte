@@ -243,6 +243,6 @@ test('Worker HTML rewriting removes stale transport and digest headers', () => {
   const end = source.indexOf('async function handlePulse', start);
   const wrapper = source.slice(start, end);
   for (const header of ['content-length', 'content-encoding', 'content-md5', 'etag']) {
-    assert.match(wrapper, new RegExp("headers\\\\.delete\\\\('" + header + "'\\\\)"), 'missing invalidated ' + header + ' header');
+    assert.ok(wrapper.includes("headers.delete('" + header + "')"), 'missing invalidated ' + header + ' header');
   }
 });
