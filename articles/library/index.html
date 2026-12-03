@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#090909">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="description" content="کتابخانه شخصی مقالات ردلایت؛ مقاله‌های ذخیره‌شده، تاریخچه مطالعه و علایق شما.">
+  <link rel="canonical" href="https://redlighte.ir/articles/library/">
+  <link rel="stylesheet" href="/articles/font.css?v=20261203-2">
+  <link rel="stylesheet" href="/articles/library.css?v=1">
+  <script src="/ecosystem-theme.js?v=3"></script>
+  <title>کتابخانه من | مقالات ردلایت</title>
+</head>
+<body>
+  <header class="library-header">
+    <a class="brand" href="/articles/"><span class="brand-mark">R</span><span>Redlighte / Articles</span></a>
+    <nav><a href="/articles/">مقالات</a><a href="/account/">حساب کاربری</a></nav>
+  </header>
+  <main class="library-main">
+    <section class="library-hero">
+      <p class="eyebrow">PERSONAL SPACE / ARTICLES</p>
+      <h1>کتابخانه <em>من</em></h1>
+      <p>چیزهایی که ذخیره کردی، ادامه‌ی مطالعه‌ات و موضوعاتی که دنبال می‌کنی؛ همه یک‌جا.</p>
+    </section>
+    <section id="login-prompt" class="login-prompt" hidden>
+      <div class="login-icon">✦</div>
+      <h2>کتابخانه‌ات منتظرته</h2>
+      <p>برای دیدن مقاله‌های ذخیره‌شده و تاریخچه مطالعه، وارد حساب ردلایت شو.</p>
+      <a href="/account/" class="primary-link">ورود به حساب ردلایت <span>↗</span></a>
+    </section>
+    <section id="library-app" hidden>
+      <p id="library-status" class="status" role="status" aria-live="polite"></p>
+      <div class="tabs" role="tablist" aria-label="بخش‌های کتابخانه">
+        <button class="active" type="button" data-tab="bookmarks" role="tab" aria-selected="true">ذخیره‌شده‌ها</button>
+        <button type="button" data-tab="history" role="tab" aria-selected="false">تاریخچه مطالعه</button>
+        <button type="button" data-tab="preferences" role="tab" aria-selected="false">علایق من</button>
+      </div>
+      <section class="panel" data-panel="bookmarks">
+        <div class="panel-heading"><div><p class="eyebrow">YOUR COLLECTION</p><h2>مقاله‌های ذخیره‌شده</h2></div><span id="bookmark-count" class="count">۰</span></div>
+        <div id="bookmark-list" class="article-list"></div>
+        <div id="bookmark-empty" class="empty" hidden><span>☆</span><h3>هنوز چیزی ذخیره نکردی</h3><p>در صفحه هر مقاله می‌تونی آن را به کتابخانه‌ات اضافه کنی.</p><a href="/articles/">رفتن به مقالات ←</a></div>
+      </section>
+      <section class="panel" data-panel="history" hidden>
+        <div class="panel-heading"><div><p class="eyebrow">READING JOURNEY</p><h2>تاریخچه مطالعه</h2></div><span id="history-count" class="count">۰</span></div>
+        <div id="history-list" class="article-list"></div>
+        <div id="history-empty" class="empty" hidden><span>◷</span><h3>هنوز مطالعه‌ای ثبت نشده</h3><p>با مطالعه مقاله‌ها، مسیر خواندنت اینجا ذخیره می‌شه.</p><a href="/articles/">شروع مطالعه ←</a></div>
+      </section>
+      <section class="panel" data-panel="preferences" hidden>
+        <div class="panel-heading"><div><p class="eyebrow">YOUR INTERESTS</p><h2>موضوعات موردعلاقه</h2></div></div>
+        <form id="preferences-form" class="preferences-form">
+          <fieldset><legend>دسته‌بندی‌هایی که دوست داری</legend>
+            <div class="category-options">
+              <label><input type="checkbox" name="category" value="ai"><span>هوش مصنوعی</span></label>
+              <label><input type="checkbox" name="category" value="technology"><span>تکنولوژی</span></label>
+              <label><input type="checkbox" name="category" value="tutorials"><span>آموزش‌ها</span></label>
+              <label><input type="checkbox" name="category" value="redlighte"><span>ردلایت</span></label>
+              <label><input type="checkbox" name="category" value="game"><span>گیمینگ</span></label>
+            </div>
+          </fieldset>
+          <label class="tag-field" for="tags-input">برچسب‌های موردعلاقه <span>با ویرگول جداشون کن</span>
+            <textarea id="tags-input" rows="3" maxlength="1600" placeholder="مثلاً: هوش مصنوعی، Cloudflare، اندروید"></textarea>
+          </label>
+          <button class="primary-button" type="submit">ذخیره علایق</button>
+          <p id="preferences-status" class="form-status" role="status" aria-live="polite"></p>
+        </form>
+      </section>
+    </section>
+  </main>
+  <footer><a href="/articles/">← بازگشت به مقالات ردلایت</a><span>© Redlighte</span></footer>
+  <script src="/articles/library.js?v=1" defer></script>
+  <script src="/redlighte-inc-badge.js"></script>
+</body>
+</html>
