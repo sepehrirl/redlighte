@@ -44,7 +44,7 @@ function resolveAccent(settings){
   const legacy=String(settings?.accent||'').toLowerCase();
   return /^#[0-9a-f]{6}$/.test(legacy)?legacy:DEFAULTS.accent;
 }
-function apply(settings){
+function apply(settings,emitChange=true){
   const value={...DEFAULTS,...(settings||{})};
   const theme=resolvedTheme(value.theme);
   const accent=resolveAccent(value);
@@ -66,7 +66,7 @@ function apply(settings){
   const meta=document.querySelector('meta[name="theme-color"]');
   if(meta)meta.setAttribute('content',theme==='light'?'#f7f7f9':'#09090c');
   ensureLogoTheme();
-  window.dispatchEvent(new CustomEvent('redlighte:themechange',{detail:{theme,accent,preset:value.accentPreset||null}}));
+  if(emitChange)window.dispatchEvent(new CustomEvent('redlighte:themechange',{detail:{theme,accent,preset:value.accentPreset||null}}));
 }
 function ensureLogoTheme(){
   if(document.getElementById('redlighte-unified-logo-theme'))return;
@@ -93,7 +93,7 @@ async function sync(){
   }catch{}
 }
 sync();
-window.addEventListener('redlighte:themechange',event=>{const detail=event.detail||{};const settings={theme:detail.theme||'dark',accent:detail.accent||DEFAULTS.accent,accentPreset:detail.preset||'redlighte-red'};cache(settings);apply(settings)});
+window.addEventListener('redlighte:themechange',event=>{const detail=event.detail||{};const settings={theme:detail.theme||'dark',accent:detail.accent||DEFAULTS.accent,accentPreset:detail.preset||'redlighte-red'};cache(settings);apply(settings,false)});
 if(window.matchMedia){
   const media=matchMedia('(prefers-color-scheme: light)');
   media.addEventListener?.('change',()=>{const settings=readCache()||DEFAULTS;if(settings.theme==='system'||settings.accentPreset==='adaptive-monochrome')apply(settings)});
