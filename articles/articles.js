@@ -1,5 +1,5 @@
 (()=>{'use strict';
-const SOURCES=['/articles/data/articles.json','/articles/data/articles-more.json','/articles/data/articles-redlighte.json','/articles/data/articles-game.json'];
+const SOURCES=['/articles/data/articles.json','/articles/data/articles-more.json','/articles/data/articles-redlighte.json','/articles/data/articles-game.json','/articles/data/articles-archive-1.json','/articles/data/articles-archive-2.json','/articles/data/articles-archive-3.json','/articles/data/articles-archive-4.json','/articles/data/articles-archive-5.json','/articles/data/articles-archive-6.json'];
 const $=s=>document.querySelector(s),state={all:[],category:'all',query:''};
 const names={ai:'هوش مصنوعی',technology:'تکنولوژی',tutorials:'آموزش',redlighte:'ردلایت',game:'گیمینگ'};
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
