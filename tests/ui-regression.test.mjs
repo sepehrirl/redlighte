@@ -208,7 +208,7 @@ test('every Account Center accent preset is supported by the shared runtime and 
   const account = read('account/index.html');
   const theme = read('ecosystem-theme.js');
   const app = read('app.js');
-  const presets = [...account.matchAll(/data-account-accent="([^"]+)"/g)].map(match => match[1]);
+  const presets = [...account.matchAll(/<button[^>]*data-account-accent="([^"]+)"/g)].map(match => match[1]);
   assert.equal(presets.length, 24);
   for (const preset of presets) {
     if (preset === 'adaptive-monochrome') {
