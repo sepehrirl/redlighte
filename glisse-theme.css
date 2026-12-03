@@ -11,9 +11,9 @@
   --rl-glass-blur: 24px;
   --rl-glass-radius: 22px;
   --rl-glass-ease: cubic-bezier(.2, .8, .2, 1);
-  --rl-accent: #ff3045;
-  --rl-accent-bright: #ff6477;
-  --rl-accent-wash: rgba(255, 48, 69, .16);
+  --rl-accent: var(--red, #ff3045);
+  --rl-accent-bright: var(--red2, #ff6477);
+  --rl-accent-wash: var(--redSoft, rgba(255, 48, 69, .16));
 }
 
 html {
@@ -24,7 +24,7 @@ html {
 
 ::selection {
   color: #fff;
-  background: rgba(255,48,69,.38);
+  background: var(--accent-soft, rgba(255,48,69,.38));
 }
 
 /* Only elements explicitly marked as glass become translucent surfaces. */
@@ -73,9 +73,9 @@ button:not(:disabled):active,
 
 :where(.primary, .send-button, .intro-cta, [data-variant="primary"]) {
   border: 1px solid rgba(255,255,255,.24);
-  background: linear-gradient(135deg, #ff5366, #e91f3b 72%);
+  background: linear-gradient(135deg, var(--red2, #ff5366), var(--red, #e91f3b) 72%);
   color: #fff;
-  box-shadow: 0 9px 28px rgba(255,35,62,.24), inset 0 1px 0 rgba(255,255,255,.28);
+  box-shadow: 0 9px 28px rgba(var(--accent-rgb,255,48,69),.24), inset 0 1px 0 rgba(255,255,255,.28);
 }
 
 :where(.icon-button, .ghost, .secondary, .glass-button, .account-pill,
@@ -99,8 +99,8 @@ button:not(:disabled):active,
 :where(.field, .search, .select, .composer input, .composer textarea,
        .chat-form input, .account-field input, .create-row input,
        .join-row input, .content-bar input, .search input):focus {
-  border-color: rgba(255,100,119,.62);
-  box-shadow: 0 0 0 4px rgba(255,48,69,.11), inset 0 1px 0 rgba(255,255,255,.08);
+  border-color: var(--red2, rgba(255,100,119,.62));
+  box-shadow: 0 0 0 4px rgba(var(--accent-rgb,255,48,69),.11), inset 0 1px 0 rgba(255,255,255,.08);
   outline: none;
 }
 
@@ -133,7 +133,7 @@ button:not(:disabled):active,
 }
 
 :focus-visible {
-  outline: 2px solid rgba(255,100,119,.9);
+  outline: 2px solid var(--red2, rgba(255,100,119,.9));
   outline-offset: 3px;
 }
 
@@ -195,7 +195,7 @@ button:not(:disabled):active,
 }
 
 a:not([class]) {
-  text-decoration-color: rgba(255,100,119,.38);
+  text-decoration-color: var(--red2, rgba(255,100,119,.38));
   text-underline-offset: 3px;
 }
 
