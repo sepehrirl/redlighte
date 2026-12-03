@@ -50,7 +50,7 @@ function apply(settings){
   window.dispatchEvent(new CustomEvent('redlighte:themechange',{detail:{theme,accent,preset:value.accentPreset||null}}));
 }
 function cache(settings){try{localStorage.setItem(cacheKey,JSON.stringify(settings))}catch{}}
-function readCache(){try{return JSON.parse(localStorage.getItem(cacheKey)||'null')}catch{return null}}
+function readCache(){try{const cached=JSON.parse(localStorage.getItem(cacheKey)||'null');if(cached)return cached;return{theme:localStorage.getItem('redlighte_theme')||DEFAULTS.theme,accent:localStorage.getItem('redlighte_accent')||DEFAULTS.accent}}catch{return null}}
 const cached=readCache();
 if(cached)apply(cached);
 else apply(DEFAULTS);
@@ -66,6 +66,7 @@ async function sync(){
   }catch{}
 }
 sync();
+window.addEventListener('redlighte:themechange',event=>{const detail=event.detail||{};apply({theme:detail.theme||'dark',accent:detail.accent||DEFAULTS.accent,accentPreset:detail.preset||'redlighte-red'})});
 if(window.matchMedia){
   const media=matchMedia('(prefers-color-scheme: light)');
   media.addEventListener?.('change',()=>{const settings=readCache()||DEFAULTS;if(settings.theme==='system'||settings.accentPreset==='adaptive-monochrome')apply(settings)});
