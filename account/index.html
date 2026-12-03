@@ -21,7 +21,7 @@
 .auth-theme{height:38px;padding:0 11px;border:1px solid var(--line);border-radius:11px;background:var(--panel);color:var(--text);font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap}
 .ra-card{position:relative;padding:32px;border:1px solid var(--line);border-radius:27px;background:linear-gradient(145deg,#15151aee,#101014ee);box-shadow:0 30px 90px #0006,0 0 70px rgba(var(--accent-rgb),0.051);backdrop-filter:blur(20px)}
 .ra-top{text-align:center;margin-bottom:23px}
-.ra-logo{width:66px;height:66px;margin:0 auto 13px;border-radius:20px;overflow:hidden;background:linear-gradient(145deg,var(--red),#a80d20);padding:3px;box-shadow:0 12px 30px rgba(var(--accent-rgb),0.2)}
+.ra-logo{width:66px;height:66px;margin:0 auto 13px;border-radius:20px;overflow:hidden;background:linear-gradient(145deg,var(--red),color-mix(in srgb,var(--red) 68%,#180b11));padding:3px;box-shadow:0 12px 30px rgba(var(--accent-rgb),0.2)}
 .ra-logo img{width:100%;height:100%;display:block;object-fit:cover;border-radius:17px}
 .ra-brand{font-size:11px;font-weight:900;letter-spacing:.17em;color:var(--red2);margin-bottom:8px}
 .ra-title{font-size:27px;line-height:1.2;margin:0 0 8px;color:var(--text);letter-spacing:-.03em}
@@ -67,7 +67,7 @@ body.auth-light #authRoot .ra-divider:before,body.auth-light #authRoot .ra-divid
 </style><link rel="stylesheet" href="/ecosystem-font.css?v=20261203-5"></head><body>
 <div id="authRoot" class="shell hidden"></div>
 <div id="appRoot" class="shell hidden">
-<header class="top"><a class="brand" href="/"><img src="/account/redlighte-account.svg" alt="Redlighte Account">Redlighte <span style="color:#ff596b">Account</span></a><div class="top-actions"><a class="btn" href="/">← صفحه اصلی</a><button class="btn" id="logoutBtn">خروج از حساب</button></div></header>
+<header class="top"><a class="brand" href="/"><img src="/account/redlighte-account.svg" alt="Redlighte Account">Redlighte <span style="color:var(--red2)">Account</span></a><div class="top-actions"><a class="btn" href="/">← صفحه اصلی</a><button class="btn" id="logoutBtn">خروج از حساب</button></div></header>
 <div class="layout"><aside class="side">
 <div class="side-label">حساب کاربری</div>
 <button class="nav active" data-tab="overview"><i>⌂</i> نمای کلی</button><button class="nav" data-tab="profile"><i>◉</i> پروفایل</button><button class="nav" data-tab="products"><i>✦</i> محصولات</button>
