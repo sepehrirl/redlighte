@@ -63,17 +63,30 @@ function apply(settings,emitChange=true){
   root.style.setProperty('--accent-rgb',rgb);
   root.style.setProperty('--accent-shadow','rgba('+rgb+',.28)');
   root.style.setProperty('--accent-hue-shift',hueShift(accent));
+  root.style.setProperty('--rl-accent',accent);
+  root.style.setProperty('--rl-accent-bright',accentStrong);
+  root.style.setProperty('--rl-accent-wash','rgba('+rgb+',.16)');
+  root.style.setProperty('--rl-control-radius','14px');
   const meta=document.querySelector('meta[name="theme-color"]');
   if(meta)meta.setAttribute('content',theme==='light'?'#f7f7f9':'#09090c');
   ensureLogoTheme();
+  ensureControlTheme();
   if(emitChange)window.dispatchEvent(new CustomEvent('redlighte:themechange',{detail:{theme,accent,preset:value.accentPreset||null}}));
 }
 function ensureLogoTheme(){
   if(document.getElementById('redlighte-unified-logo-theme'))return;
   const style=document.createElement('style');style.id='redlighte-unified-logo-theme';
-  const logos='img[src*="/assets/icon-"],img[src*="/articles/articles-icon.svg"],img[src*="/game/redlighte-game-icon.svg"],img[src*="/account/redlighte-account.svg"],img[src*="/messenger/icon.svg"]';
+  const logos='img[src*="/assets/icon-"],img[src*="/articles/articles-icon.svg"],img[src*="/game/redlighte-game-icon.svg"],img[src*="/account/redlighte-account.svg"],img[src*="/messenger/icon.svg"],img[src*="redlighte-logo"],.brand-logo,.logo-mark img,.brand img,svg[data-brand-logo]';
   const scoped=prefix=>logos.split(',').map(selector=>prefix+' '+selector).join(',');
   style.textContent=logos+'{filter:hue-rotate(var(--accent-hue-shift)) saturate(1.12)}'+scoped('html[data-redlighte-theme="dark"][data-redlighte-accent="adaptive-monochrome"]')+'{filter:brightness(0) invert(1)}'+scoped('html[data-redlighte-theme="light"][data-redlighte-accent="adaptive-monochrome"]')+'{filter:brightness(0)}';
+  document.head.appendChild(style);
+}
+function ensureControlTheme(){
+  if(document.getElementById('redlighte-unified-control-theme'))return;
+  const style=document.createElement('style');style.id='redlighte-unified-control-theme';
+  style.textContent=':root{--rl-control-radius:14px}'+
+    ':where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]):not([type="hidden"]):not([type="button"]):not([type="submit"]):not([type="reset"]),textarea,select,[contenteditable="true"]){border-radius:var(--rl-control-radius)!important}'+
+    ':where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]):not([type="hidden"]):not([type="button"]):not([type="submit"]):not([type="reset"]),textarea,select,[contenteditable="true"]):focus-visible{border-color:var(--red)!important;box-shadow:0 0 0 3px rgba(var(--accent-rgb),.13)!important;outline:0}';
   document.head.appendChild(style);
 }
 function cache(settings){try{localStorage.setItem(cacheKey,JSON.stringify(settings))}catch{}}

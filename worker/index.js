@@ -27,7 +27,7 @@ async function withEcosystemTheme(response){
     headers.delete('content-encoding');
     headers.delete('content-md5');
     headers.delete('etag');
-    const script='<script src="/ecosystem-theme.js?v=1" defer></script>';
+    const script='<script src="/ecosystem-theme.js?v=2" defer></script>';
     return new Response(html.replace(/<\/head>/i,script+'</head>'),{status:response.status,statusText:response.statusText,headers});
   }catch(error){
     console.error('ECOSYSTEM_THEME_INJECTION_ERROR',error);

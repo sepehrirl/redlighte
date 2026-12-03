@@ -67,28 +67,30 @@ test('PWA caches point at the repaired AI and shared UI assets', () => {
   const html = read('index.html');
   const sw = read('sw.js');
   const font = read('ecosystem-font.css');
-  assert.ok(html.includes('glisse-theme.css?v=20261203-4'));
+  assert.ok(html.includes('glisse-theme.css?v=20261203-appearance-1'));
   assert.ok(html.includes('/styles.css?v=20261203-unified-theme-1'));
   assert.ok(sw.includes('/styles.css?v=20261203-unified-theme-1'));
-  assert.ok(html.includes('/app.js?v=20261203-font-fix-1'));
-  assert.ok(sw.includes('redlighte-shell-v9'));
-  assert.ok(sw.includes('/app.js?v=20261203-font-fix-1'));
-  assert.ok(sw.includes('/ecosystem-theme.js?v=1'));
-  assert.ok(sw.includes('glisse-theme.css?v=20261203-4'));
-  assert.ok(font.includes('glisse-theme.css?v=20261203-4'));
+  assert.ok(html.includes('/app.js?v=20261203-appearance-1'));
+  assert.ok(sw.includes('redlighte-shell-v10'));
+  assert.ok(sw.includes('/app.js?v=20261203-appearance-1'));
+  assert.ok(sw.includes('/ecosystem-theme.js?v=2'));
+  assert.ok(sw.includes('/ecosystem-font.css?v=20261203-5'));
+  assert.ok(sw.includes('glisse-theme.css?v=20261203-appearance-1'));
+  assert.ok(font.includes('glisse-theme.css?v=20261203-appearance-1'));
 });
 
 test('Messenger assets and Article PWA caches are refreshed', () => {
   const html = read('messenger/index.html');
   const articlesSw = read('articles/sw.js');
   const messengerSw = read('messenger/sw.js');
-  assert.match(html, /messenger\/style\.css\?v=20261203-unified-theme-1/);
-  assert.match(html, /messenger\/app\.js\?v=20261203-unified-theme-1/);
-  assert.match(articlesSw, /redlighte-articles-v3/);
+  assert.match(html, /messenger\/style\.css\?v=20261203-unified-theme-2/);
+  assert.match(html, /messenger\/app\.js\?v=20261203-unified-theme-2/);
+  assert.match(articlesSw, /redlighte-articles-v4/);
   assert.ok(articlesSw.includes('/articles/articles.css?v=20261203-unified-theme-1'));
-  assert.ok(articlesSw.includes('/ecosystem-theme.js?v=1'));
-  assert.match(messengerSw, /redlighte-messenger-shell-v7/);
-  assert.ok(messengerSw.includes('/ecosystem-theme.js?v=1'));
+  assert.ok(articlesSw.includes('/ecosystem-theme.js?v=2'));
+  assert.match(messengerSw, /redlighte-messenger-shell-v8/);
+  assert.ok(messengerSw.includes('/ecosystem-theme.js?v=2'));
+  assert.ok(messengerSw.includes('/ecosystem-font.css?v=20261203-5'));
 });
 
 test('Account accent selection stays inside the glass dialog', () => {
@@ -128,7 +130,7 @@ test('Unified ecosystem theme uses the central account preference and shared CSS
   assert.match(theme, /adaptive-monochrome/);
   assert.doesNotThrow(() => new vm.Script(theme));
   assert.match(worker, /withEcosystemTheme\(await core\.fetch/);
-  assert.match(worker, /ecosystem-theme\.js\?v=1/);
+  assert.match(worker, /ecosystem-theme\.js\?v=2/);
   assert.match(worker, /new URL\('\/account\/index\.html'/);
 });
 
@@ -145,10 +147,46 @@ test('main products consume the shared accent tokens for branded highlights', ()
   assert.ok(theme.includes('adaptive-monochrome'));
 });
 
+
+test('AI appearance saves are serialized and only report login when the API returns 401', () => {
+  const source = read('app.js');
+  assert.match(source, /let appearanceSaveQueue=Promise\.resolve\(\)/);
+  assert.match(source, /appearanceSaveQueue=appearanceSaveQueue\.catch\(\(\)=>\{\}\)\.then/);
+  assert.match(source, /response\.status===401/);
+  assert.match(source, /response\.status===409&&attempt===0/);
+  assert.doesNotMatch(source, /ابتدا وارد حساب ردلایت شو/);
+});
+
+test('Messenger removes the unused Enter-send setting and its local preference logic', () => {
+  const html = read('messenger/index.html');
+  const source = read('messenger/app.js');
+  assert.doesNotMatch(html, /messenger-enter-send|ارسال پیام با کلید Enter/);
+  assert.doesNotMatch(source, /messenger-enter-send|enterSend|redlighte-messenger-prefs/);
+  assert.match(source, /function applyMessengerPrefs\(\)/);
+});
+
+test('ecosystem-wide text controls use one rounded radius and accent focus ring', () => {
+  const theme = read('ecosystem-theme.js');
+  assert.match(theme, /--rl-control-radius/);
+  assert.match(theme, /textarea,select/);
+  assert.match(theme, /border-radius:var\(--rl-control-radius\)!important/);
+  assert.match(theme, /border-color:var\(--red\)!important/);
+});
+
+test('shared Glisse accents and Messenger brand details resolve from the selected accent', () => {
+  const glisse = read('glisse-theme.css');
+  const messenger = read('messenger/style.css');
+  assert.match(glisse, /--rl-accent: var\(--red/);
+  assert.match(glisse, /rgba\(var\(--accent-rgb/);
+  assert.match(glisse, /background: linear-gradient\(135deg, var\(--red2/);
+  assert.match(messenger, /background:var\(--red\)/);
+  assert.match(messenger, /color-mix\(in srgb,var\(--red\)/);
+});
+
 test('AI appearance picker writes to the central account preference', () => {
   const source = read('app.js');
   assert.match(source, /function saveCentralAppearance\(/);
-  assert.match(source, /settings:patch/);
+  assert.match(source, /JSON\.stringify\(\{settings\}\)/);
   assert.match(source, /data-preset=/);
   assert.match(source, /redlighte:themechange/);
   assert.doesNotMatch(source, /localStorage\.setItem\('redlighte_accent'/);
