@@ -77,7 +77,7 @@ The Worker branch changes only `worker/article-engagement.js` and the Articles D
 ## 6. Verification performed
 
 - Articles engagement test suite passed in GitHub Actions on commit `05525c8cf92136cd1e9d7c784e4a13f1ad01f125`.
-- Worker syntax, Memory tests, cross-service UI regression tests, and Durable Object binding validation passed on that run.
+- On the final branch commit `9c07895d6ad5923010e25c849fbbf7b6db3c1517`, Worker Validation, Messenger Validation, and SEO Validation all completed successfully. Worker checks included syntax, Memory tests, Articles D1 tests, cross-service UI regressions, Articles D1 binding/schema validation, and Durable Object binding validation.
 - A real D1 API smoke test successfully inserted, read, and deleted a temporary like and comment.
 - Temporary smoke-test rows were deleted.
 - D1 row counts were checked after the seed.
