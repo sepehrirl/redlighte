@@ -22,7 +22,7 @@ function render() {
 
   if (list.length && !query) {
     const article = list[0];
-    featured.innerHTML = \`
+    featured.innerHTML = `
       <a class="featured-card fade" href="${escapeHtml(article.url)}">
         <div class="featured-visual"><span class="featured-kicker">🔥 داغ‌ترین مقاله</span></div>
         <div class="featured-copy">
@@ -31,20 +31,20 @@ function render() {
           <p>${escapeHtml(article.description)}</p>
           <div class="featured-meta"><span>${escapeHtml(article.readingTime)} دقیقه مطالعه</span><span class="featured-read">مطالعه مقاله ←</span></div>
         </div>
-      </a>\`;
+      </a>`;
   } else {
     featured.innerHTML = '';
   }
 
   emptyState.hidden = list.length > 0 || allArticles.length === 0;
   emptyState.textContent = 'مقاله‌ای مطابق جستجوی شما پیدا نشد.';
-  articlesGrid.innerHTML = list.map((article, index) => \`
+  articlesGrid.innerHTML = list.map((article, index) => `
     <a class="card fade" style="animation-delay:${Math.min(index * 45, 300)}ms" href="${escapeHtml(article.url)}">
       <div class="card-top"><span class="category">${escapeHtml(categoryName(article.category))}</span></div>
       <h3>${escapeHtml(article.title)}</h3>
       <p>${escapeHtml(article.description)}</p>
       <div class="meta"><span>${escapeHtml(article.readingTime)} دقیقه مطالعه</span><span>${escapeHtml(formatFaDate(article.publishedAt))}</span></div>
-    </a>\`).join('');
+    </a>`).join('');
 }
 
 function showFeedStatus(message) {
