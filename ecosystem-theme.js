@@ -21,6 +21,14 @@ const DEFAULTS={theme:'dark',accent:'#ff3045',accentPreset:'redlighte-red'};
 const root=document.documentElement;
 const cacheKey='redlighte_unified_theme_v1';
 const hexToRgb=hex=>{const m=String(hex||'').match(/^#([0-9a-f]{6})$/i);if(!m)return'255,48,69';const n=parseInt(m[1],16);return[(n>>16)&255,(n>>8)&255,n&255].join(',')};
+const hueShift=hex=>{
+  const n=parseInt(String(hex).replace('#',''),16),r=((n>>16)&255)/255,g=((n>>8)&255)/255,b=(n&255)/255;
+  const max=Math.max(r,g,b),min=Math.min(r,g,b),delta=max-min;
+  let hue=0;
+  if(delta){if(max===r)hue=60*(((g-b)/delta)%6);else if(max===g)hue=60*((b-r)/delta+2);else hue=60*((r-g)/delta+4)}
+  if(hue<0)hue+=360;
+  return(((hue-354+540)%360)-180)+'deg';
+};
 const resolvedTheme=value=>value==='system'?(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'):(value==='light'?'light':'dark');
 function resolveAccent(settings){
   const preset=String(settings?.accentPreset||'');
@@ -44,10 +52,16 @@ function apply(settings){
   root.style.setProperty('--accent-strong',accentStrong);
   root.style.setProperty('--accent-soft','rgba('+rgb+',.13)');
   root.style.setProperty('--accent-rgb',rgb);
-  root.style.setProperty('--accent-shadow','rgba('+rgb+',.28)');
+  root.style.setProperty('--accent-shadow','rgba('+rgb+',.28)');\n  root.style.setProperty('--accent-hue-shift',hueShift(accent));
   const meta=document.querySelector('meta[name="theme-color"]');
   if(meta)meta.setAttribute('content',theme==='light'?'#f7f7f9':'#09090c');
-  window.dispatchEvent(new CustomEvent('redlighte:themechange',{detail:{theme,accent,preset:value.accentPreset||null}}));
+  ensureLogoTheme();\n  window.dispatchEvent(new CustomEvent('redlighte:themechange',{detail:{theme,accent,preset:value.accentPreset||null}}));
+}
+function ensureLogoTheme(){
+  if(document.getElementById('redlighte-unified-logo-theme'))return;
+  const style=document.createElement('style');style.id='redlighte-unified-logo-theme';
+  style.textContent='img[src*="/assets/icon-"],img[src*="/articles/articles-icon.svg"],img[src*="/game/redlighte-game-icon.svg"],img[src*="/account/redlighte-account.svg"]{filter:hue-rotate(var(--accent-hue-shift)) saturate(1.12)}html[data-redlighte-accent="adaptive-monochrome"] img[src*="/assets/icon-"],html[data-redlighte-accent="adaptive-monochrome"] img[src*="/articles/articles-icon.svg"],html[data-redlighte-accent="adaptive-monochrome"] img[src*="/game/redlighte-game-icon.svg"],html[data-redlighte-accent="adaptive-monochrome"] img[src*="/account/redlighte-account.svg"]{filter:brightness(0) '+(root.dataset.redlighteTheme==='dark'?'invert(1)':'none')+'}';
+  document.head.appendChild(style);
 }
 function cache(settings){try{localStorage.setItem(cacheKey,JSON.stringify(settings))}catch{}}
 function readCache(){try{const cached=JSON.parse(localStorage.getItem(cacheKey)||'null');if(cached)return cached;return{theme:localStorage.getItem('redlighte_theme')||DEFAULTS.theme,accent:localStorage.getItem('redlighte_accent')||DEFAULTS.accent}}catch{return null}}
