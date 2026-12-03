@@ -60,3 +60,19 @@ test('Three new evergreen articles have matching static pages and feed records',
     assert.match(html, new RegExp('/articles/' + slug + '/'));
   }
 });
+
+test('Unified feed metadata registers all legacy archive pages without duplicate slugs', () => {
+  const sources = [
+    'articles/data/articles.json',
+    'articles/data/articles-more.json',
+    'articles/data/articles-redlighte.json',
+    'articles/data/articles-game.json',
+    ...Array.from({ length: 6 }, (_, index) => 'articles/data/articles-archive-' + (index + 1) + '.json')
+  ];
+  const entries = sources.flatMap(file => JSON.parse(read(file)).articles);
+  const slugs = entries.map(article => article.slug);
+  assert.equal(entries.length, 94);
+  assert.equal(new Set(slugs).size, 94);
+  assert.ok(entries.every(article => article.title && article.description && article.url));
+  assert.ok(entries.filter(article => article.archive).length === 54);
+});
