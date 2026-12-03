@@ -7,12 +7,12 @@
   const drawer=document.getElementById('sidePanel');
   if(!settingsButton||!modal||!modalTitle||!modalBody)return;
 
-  const colors=[['Ruby','#e11d48'],['Crimson','#dc2626'],['Scarlet','#ef233c'],['Classic Red','#ff3045'],['Vermilion','#ff3b30'],['Cherry','#ff1744'],['Rose','#f43f5e'],['Deep Red','#b91c1c']];
+  const colors=[['Ruby','#e11d48'],['Crimson','#dc2626'],['Scarlet','#ef233c'],['Classic Red','#ff3045'],['Vermilion','#ff3b30'],['Cherry','#ff1744'],['Rose','#f43f5e'],['Deep Red','#b91c1c'],['Pink','#ec4899'],['Neon Green','#39ff88'],['Lime Green','#b7f000'],['Green','#16a085'],['Turquoise','#06b6d4'],['Purple','#8b5cf6'],['Lilac','#c4a7ff'],['Orange','#f97316'],['Yellow','#facc15'],['Sky Blue','#38bdf8'],['Petrol Blue','#087e8b'],['Blue','#3b82f6'],['Amber','#f59e0b'],['Brown','#95613f'],['Mocha','#b38b69'],['Adaptive Monochrome','#ffffff']];
   const languageNames={en:'English',fa:'فارسی',ko:'한국어',zh:'中文',tr:'Türkçe',fr:'Français',es:'Español',hi:'हिन्दी'};
   const languageFlags={en:'🇬🇧',fa:'🇮🇷',ko:'🇰🇷',zh:'🇨🇳',tr:'🇹🇷',fr:'🇫🇷',es:'🇪🇸',hi:'🇮🇳'};
 
   const getTheme=()=>document.documentElement.classList.contains('light')?'light':'dark';
-  const getAccent=()=>localStorage.getItem('redlighte_accent')||'#ff3045';
+  const getAccent=()=>getComputedStyle(document.documentElement).getPropertyValue('--red').trim()||'#ff3045';
   const getAccentName=hex=>colors.find(([,c])=>c.toLowerCase()===String(hex).toLowerCase())?.[0]||String(hex).toUpperCase();
   const getLanguage=()=>String(document.documentElement.lang||'en').toLowerCase().split('-')[0];
   const getHistoryCount=()=>{try{const h=JSON.parse(localStorage.getItem('redlighte_history')||'[]');return Array.isArray(h)?h.length:0}catch{return 0}};
