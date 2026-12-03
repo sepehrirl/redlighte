@@ -214,7 +214,7 @@ test('every Account Center accent preset is supported by the shared runtime and 
     if (preset === 'adaptive-monochrome') {
       assert.match(theme, /preset==='adaptive-monochrome'/);
     } else {
-      assert.match(theme, new RegExp("(?:'" + preset + "'|\\\\b" + preset + ")\\\\s*:"));
+      assert.ok(theme.includes("'" + preset + "':") || theme.includes(preset + ":"), 'theme runtime is missing ' + preset);
     }
     assert.ok(app.includes("'" + preset + "'"), 'AI picker is missing ' + preset);
   }
@@ -232,7 +232,7 @@ test('ecosystem product accent styles use shared tokens without self-referential
     'account/index.html'
   ]) {
     const source = read(file);
-    assert.doesNotMatch(source, /--red\\s*:\\s*var\\(--red\\)|--red2\\s*:\\s*var\\(--red2\\)/, file + ' has a self-referential accent token');
-    assert.match(source, /var\\(--red\\)|var\\(--accent-rgb\\)/, file + ' does not consume shared accent tokens');
+    assert.doesNotMatch(source, /--red\s*:\s*var\(--red\)|--red2\s*:\s*var\(--red2\)/, file + ' has a self-referential accent token');
+    assert.match(source, /var\(--red\)|var\(--accent-rgb\)/, file + ' does not consume shared accent tokens');
   }
 });
