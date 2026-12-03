@@ -76,3 +76,14 @@ test('Unified feed metadata registers all legacy archive pages without duplicate
   assert.ok(entries.every(article => article.title && article.description && article.url));
   assert.ok(entries.filter(article => article.archive).length === 54);
 });
+
+test('Every archived article URL is present in the XML sitemap', () => {
+  const sitemap = read('sitemap.xml');
+  const urls = new Set([...sitemap.matchAll(/<loc>([^<]+)<\\/loc>/g)].map(match => match[1]));
+  for (let index = 1; index <= 6; index += 1) {
+    const archive = JSON.parse(read('articles/data/articles-archive-' + index + '.json'));
+    for (const article of archive.articles) {
+      assert.ok(urls.has('https://redlighte.ir' + article.url), 'Missing sitemap URL: ' + article.url);
+    }
+  }
+});
