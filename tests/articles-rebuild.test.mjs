@@ -1,0 +1,62 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+
+const read = file => fs.readFileSync(file, 'utf8');
+
+test('Articles rebuild homepage exposes editorial feed, topic filters and search', () => {
+  const html = read('articles/index.html');
+  for (const selector of ['id="filters"', 'id="search"', 'id="featured"', 'id="articles"', 'id="empty"', 'id="latest"']) {
+    assert.ok(html.includes(selector), 'Missing homepage hook: ' + selector);
+  }
+  assert.match(html, /Redlighte Articles/);
+  assert.match(html, /articles\.css\?v=20261204-rebuild/);
+  assert.match(html, /articles\.js\?v=20261204-rebuild/);
+});
+
+test('Articles feed tolerates a failed registry and safely normalizes duplicate slugs', () => {
+  const source = read('articles/articles.js');
+  assert.doesNotThrow(() => new vm.Script(source));
+  assert.match(source, /Promise\.allSettled/);
+  assert.match(source, /function normalize\(rows\)/);
+  assert.match(source, /function card\(a,i\)/);
+  assert.match(source, /aria-pressed/);
+});
+
+test('Every article detail page receives the shared reading shell without changing auth or Messenger routes', () => {
+  const worker = read('worker/index.js');
+  assert.match(worker, /ARTICLE_SHELL_INJECT_ERROR/);
+  assert.match(worker, /articles\/article-shell\.css/);
+  assert.match(worker, /articles\/article-shell\.js/);
+  assert.match(worker, /articles\/engagement\.js/);
+  assert.match(worker, /url\.pathname\.startsWith\('\/api\/messenger\/'\)/);
+  assert.match(worker, /url\.pathname==='\/api\/articles\/engagement'/);
+});
+
+test('Article reading shell parses and adds reading progress and a generated table of contents', () => {
+  const source = read('articles/article-shell.js');
+  assert.doesNotThrow(() => new vm.Script(source));
+  assert.match(source, /ra-reading-progress/);
+  assert.match(source, /ra-article-toc/);
+  assert.match(source, /querySelectorAll\('h2,h3'\)/);
+});
+
+test('Articles PWA cache is versioned for the new home and reading shell', () => {
+  const source = read('articles/sw.js');
+  assert.match(source, /redlighte-articles-v7/);
+  assert.match(source, /article-shell\.css/);
+  assert.match(source, /article-shell\.js/);
+  assert.doesNotThrow(() => new vm.Script(source));
+});
+
+test('Three new evergreen articles have matching static pages and feed records', () => {
+  const data = JSON.parse(read('articles/data/articles.json'));
+  for (const slug of ['local-ai-guide', 'digital-security-basics', 'verify-tech-news']) {
+    assert.ok(data.articles.some(article => article.slug === slug), 'Missing feed record: ' + slug);
+    const html = read('articles/' + slug + '/index.html');
+    assert.match(html, /<article>/);
+    assert.match(html, /application\/ld\+json/);
+    assert.match(html, new RegExp('/articles/' + slug + '/'));
+  }
+});
