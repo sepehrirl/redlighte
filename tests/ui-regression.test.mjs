@@ -66,9 +66,9 @@ test('PWA caches point at the repaired AI and shared UI assets', () => {
   const sw = read('sw.js');
   const font = read('ecosystem-font.css');
   assert.match(html, /glisse-theme\.css\?v=20261203-4/);
-  assert.match(html, /app\\.js\\?v=20261203-font-fix-1/);
+  assert.match(html, /app\.js\?v=20261203-font-fix-1/);
   assert.match(sw, /redlighte-shell-v8/);
-  assert.match(sw, /app\\.js\\?v=20261203-font-fix-1/);
+  assert.match(sw, /app\.js\?v=20261203-font-fix-1/);
   assert.match(sw, /glisse-theme\.css\?v=20261203-4/);
   assert.match(font, /glisse-theme\.css\?v=20261203-4/);
 });
