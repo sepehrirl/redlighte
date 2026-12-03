@@ -87,9 +87,9 @@ test('Account accent selection stays inside the glass dialog', () => {
   assert.equal(inline.length, 1);
   assert.match(html, /id="accountAccentDialog"/);
   assert.doesNotMatch(html, /<select id="accentSelect"/);
-  assert.match(html, /data-account-accent="#ff3045"/);
+  assert.match(html, /data-account-accent="redlighte-red"/);\n  assert.equal((html.match(/class="account-accent-option"/g) || []).length, 17);
   assert.match(inline[0][1], /accountAccentDialog\?\.showModal\(\)/);
-  assert.match(inline[0][1], /accent:\$\('#accentSelect'\)\.dataset\.value/);
+  assert.match(inline[0][1], /accentPreset:preset/);\n  assert.match(inline[0][1], /accent:accentHexFor\(preset,theme\)/);
   assert.doesNotThrow(() => new vm.Script(inline[0][1]));
 });
 
@@ -104,4 +104,18 @@ test('Persian AI and user messages opt into the ecosystem font', () => {
   assert.match(font, /font-family: var\(--redlighte-font-fa\) !important/);
   assert.match(font, /Estedad/);
   assert.match(font, /fallback fonts supply missing glyphs/);
+});
+
+test('Unified ecosystem theme uses the central account preference and shared CSS tokens', () => {
+  const theme = read('ecosystem-theme.js');
+  const worker = read('worker/index.js');
+  assert.match(theme, /fetch\('\/api\/account\/data'/);
+  assert.match(theme, /credentials:'include'/);
+  assert.match(theme, /accentPreset/);
+  assert.match(theme, /--red/);
+  assert.match(theme, /adaptive-monochrome/);
+  assert.doesNotThrow(() => new vm.Script(theme));
+  assert.match(worker, /withEcosystemTheme\(await core\.fetch/);
+  assert.match(worker, /ecosystem-theme\.js\?v=1/);
+  assert.match(worker, /new URL\('\/account\/index\.html'/);
 });
