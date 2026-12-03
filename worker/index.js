@@ -20,7 +20,7 @@ async function withEcosystemTheme(response){
   const contentType=String(response?.headers?.get('content-type')||'').toLowerCase();
   if(!response||!response.ok||!contentType.includes('text/html'))return response;
   try{
-    const html=await response.text();
+    const html=await response.clone().text();
     if(!/<\/head>/i.test(html)||html.includes('/ecosystem-theme.js'))return response;
     const headers=new Headers(response.headers);
     headers.delete('content-length');
