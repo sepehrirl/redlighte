@@ -99,6 +99,6 @@ test('service worker precaches all shared game runtime assets',()=>{
     assert.ok(sw.includes(asset),'missing precached asset '+asset);
   }
   assert.match(sw,/redlighte-game-v12/);
-  assert.match(sw,/game.css\\?v=20261203-unified-theme-1/);
-  assert.match(sw,/ecosystem-theme.js\\?v=1/);
+  assert.ok(sw.includes('game.css?v=20261203-unified-theme-1'));
+  assert.ok(sw.includes('/ecosystem-theme.js?v=1'));
 });
