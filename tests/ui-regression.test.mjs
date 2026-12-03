@@ -130,7 +130,7 @@ test('Unified ecosystem theme uses the central account preference and shared CSS
   assert.match(theme, /adaptive-monochrome/);
   assert.doesNotThrow(() => new vm.Script(theme));
   assert.match(worker, /withEcosystemTheme\(await core\.fetch/);
-  assert.match(worker, /ecosystem-theme\.js\?v=2/);
+  assert.match(worker, /ecosystem-theme\.js\?v=3/);
   assert.match(worker, /new URL\('\/account\/index\.html'/);
 });
 
