@@ -21,12 +21,12 @@ async function withEcosystemTheme(response){
   if(!response||!response.ok||!contentType.includes('text/html'))return response;
   try{
     const html=await response.text();
-    if(!/<\\/head>/i.test(html)||html.includes('/ecosystem-theme.js'))return response;
+    if(!/<\/head>/i.test(html)||html.includes('/ecosystem-theme.js'))return response;
     const headers=new Headers(response.headers);
     headers.delete('content-length');
     headers.delete('etag');
     const script='<script src="/ecosystem-theme.js?v=1" defer></script>';
-    return new Response(html.replace(/<\\/head>/i,script+'</head>'),{status:response.status,statusText:response.statusText,headers});
+    return new Response(html.replace(/<\/head>/i,script+'</head>'),{status:response.status,statusText:response.statusText,headers});
   }catch(error){
     console.error('ECOSYSTEM_THEME_INJECTION_ERROR',error);
     return response;
