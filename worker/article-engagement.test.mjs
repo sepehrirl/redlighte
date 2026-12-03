@@ -78,14 +78,14 @@ async function signedCookie(user, secret = 'test-secret') {
   );
   const signature = new Uint8Array(await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(payload)));
   const hex = [...signature].map(value => value.toString(16).padStart(2, '0')).join('');
-  return \`\${payload}.\${hex}\`;
+  return `${payload}.${hex}`;
 }
 
 function request(path, { method = 'GET', body, cookie } = {}) {
   const headers = new Headers({ Origin: 'https://redlighte.ir' });
   if (body) headers.set('Content-Type', 'application/json');
-  if (cookie) headers.set('Cookie', \`redlighte_session=\${cookie}\`);
-  return new Request(\`https://redlighte.ir\${path}\`, {
+  if (cookie) headers.set('Cookie', `redlighte_session=${cookie}`);
+  return new Request(`https://redlighte.ir${path}`, {
     method,
     headers,
     ...(body ? { body: JSON.stringify(body) } : {}),
@@ -101,12 +101,12 @@ test('D1 GET preserves the legacy response shape and returns the latest 100 comm
   db.likes.push({ article_slug: 'test-article', user_id: 'user-1' });
   for (let i = 0; i < 105; i++) {
     db.comments.push({
-      id: \`comment-\${i}\`,
+      id: `comment-${i}`,
       article_slug: 'test-article',
       user_id: 'user-2',
       username: 'bob',
       display_name: 'Bob',
-      text: \`Comment \${i}\`,
+      text: `Comment ${i}`,
       created_at: new Date(Date.UTC(2026, 0, 1, 0, i)).toISOString(),
     });
   }
