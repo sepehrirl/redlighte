@@ -50,6 +50,7 @@ on:
       - "messenger/**"
       - "tests/**"
       - "wrangler.jsonc"
+      - "migrations/articles/**"
       - ".github/workflows/worker-validation.yml"
 
 permissions:
@@ -106,6 +107,26 @@ jobs:
         run: node --experimental-default-type=module --test worker/article-engagement.test.mjs
       - name: Run cross-service UI regression tests
         run: node --test tests/*.test.mjs
+      - name: Validate Articles D1 binding and schema
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const config = JSON.parse(fs.readFileSync('wrangler.jsonc', 'utf8'));
+          const databases = config.d1_databases || [];
+          const articles = databases.find(item => item.binding === 'ARTICLES_DB');
+          const messenger = databases.find(item => item.binding === 'MESSENGER_DB');
+          if (articles?.database_name !== 'redlighte-articles') throw new Error('Missing Articles D1 database binding');
+          if (articles?.database_id !== '914b273d-6e99-4b41-988a-40c0f3e56f87') throw new Error('Articles D1 database ID mismatch');
+          if (articles?.migrations_dir !== 'migrations/articles') throw new Error('Articles D1 migration directory mismatch');
+          if (messenger?.database_id !== 'e16d4078-867b-4b3e-8a9d-73af9cdbc8d0') throw new Error('Messenger D1 binding must remain unchanged');
+          const sql = fs.readFileSync('migrations/articles/0001_initial.sql', 'utf8');
+          for (const table of ['articles', 'article_tags', 'article_likes', 'article_comments', 'article_bookmarks', 'article_reading_history', 'article_user_preferences']) {
+            if (!sql.includes('CREATE TABLE IF NOT EXISTS ' + table)) throw new Error('Missing Articles table: ' + table);
+          }
+          if (!sql.includes('length(trim(text)) BETWEEN 1 AND 1000')) throw new Error('Missing comment length constraint');
+          if (!sql.includes('PRIMARY KEY(article_slug, user_id)')) throw new Error('Missing unique user/article like key');
+          console.log('Articles D1 binding, migration schema, and unchanged Messenger binding are valid.');
+          NODE
       - name: Validate conversation Durable Object binding
         run: |
           node <<'NODE'
