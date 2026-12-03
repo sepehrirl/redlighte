@@ -101,6 +101,8 @@ jobs:
           node --check /tmp/account-inline.js
       - name: Test Memory 2.0 retrieval and migration compatibility
         run: node --experimental-default-type=module --test worker/memory.test.mjs
+      - name: Test Articles engagement D1 compatibility
+        run: node --experimental-default-type=module --test worker/article-engagement.test.mjs
       - name: Run cross-service UI regression tests
         run: node --test tests/*.test.mjs
       - name: Validate conversation Durable Object binding
