@@ -74,6 +74,7 @@ test('PWA caches point at the repaired AI and shared UI assets', () => {
   assert.ok(sw.includes('redlighte-shell-v10'));
   assert.ok(sw.includes('/app.js?v=20261203-appearance-1'));
   assert.ok(sw.includes('/ecosystem-theme.js?v=2'));
+  assert.ok(sw.includes('/ecosystem-font.css?v=20261203-5'));
   assert.ok(sw.includes('glisse-theme.css?v=20261203-appearance-1'));
   assert.ok(font.includes('glisse-theme.css?v=20261203-appearance-1'));
 });
@@ -89,6 +90,7 @@ test('Messenger assets and Article PWA caches are refreshed', () => {
   assert.ok(articlesSw.includes('/ecosystem-theme.js?v=2'));
   assert.match(messengerSw, /redlighte-messenger-shell-v8/);
   assert.ok(messengerSw.includes('/ecosystem-theme.js?v=2'));
+  assert.ok(messengerSw.includes('/ecosystem-font.css?v=20261203-5'));
 });
 
 test('Account accent selection stays inside the glass dialog', () => {
