@@ -236,3 +236,13 @@ test('ecosystem product accent styles use shared tokens without self-referential
     assert.match(source, /var\(--red\)|var\(--accent-rgb\)/, file + ' does not consume shared accent tokens');
   }
 });
+
+test('Worker HTML rewriting removes stale transport and digest headers', () => {
+  const source = read('worker/index.js');
+  const start = source.indexOf('async function withEcosystemTheme');
+  const end = source.indexOf('async function handlePulse', start);
+  const wrapper = source.slice(start, end);
+  for (const header of ['content-length', 'content-encoding', 'content-md5', 'etag']) {
+    assert.match(wrapper, new RegExp("headers\\\\.delete\\\\('" + header + "'\\\\)"), 'missing invalidated ' + header + ' header');
+  }
+});
