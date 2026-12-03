@@ -87,9 +87,11 @@ test('Account accent selection stays inside the glass dialog', () => {
   assert.equal(inline.length, 1);
   assert.match(html, /id="accountAccentDialog"/);
   assert.doesNotMatch(html, /<select id="accentSelect"/);
-  assert.match(html, /data-account-accent="redlighte-red"/);\n  assert.equal((html.match(/class="account-accent-option"/g) || []).length, 17);
+  assert.match(html, /data-account-accent="redlighte-red"/ );
+  assert.equal((html.match(/class="account-accent-option"/g) || []).length, 17);
   assert.match(inline[0][1], /accountAccentDialog\?\.showModal\(\)/);
-  assert.match(inline[0][1], /accentPreset:preset/);\n  assert.match(inline[0][1], /accent:accentHexFor\(preset,theme\)/);
+  assert.match(inline[0][1], /accentPreset:preset/ );
+  assert.match(inline[0][1], /accent:accentHexFor\(preset,theme\)/);
   assert.doesNotThrow(() => new vm.Script(inline[0][1]));
 });
 
