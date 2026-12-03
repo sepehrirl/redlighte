@@ -65,12 +65,12 @@ test('PWA caches point at the repaired AI and shared UI assets', () => {
   const html = read('index.html');
   const sw = read('sw.js');
   const font = read('ecosystem-font.css');
-  assert.match(html, /glisse-theme\\.css\\?v=20261203-4/);
+  assert.ok(html.includes('glisse-theme.css?v=20261203-4'));
   assert.ok(html.includes('/app.js?v=20261203-font-fix-1'));
-  assert.match(sw, /redlighte-shell-v8/);
+  assert.ok(sw.includes('redlighte-shell-v8'));
   assert.ok(sw.includes('/app.js?v=20261203-font-fix-1'));
-  assert.match(sw, /glisse-theme\\.css\\?v=20261203-4/);
-  assert.match(font, /glisse-theme\\.css\\?v=20261203-4/);
+  assert.ok(sw.includes('glisse-theme.css?v=20261203-4'));
+  assert.ok(font.includes('glisse-theme.css?v=20261203-4'));
 });
 
 test('Messenger assets and Article PWA caches are refreshed', () => {
