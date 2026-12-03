@@ -14,16 +14,14 @@
 
 ## Specific findings
 
-### 1. No Man's Sky metadata truncation
+### 1. No Man's Sky metadata and source attribution
 
 Page: `no-mans-sky-cosmos-space-stations`
 
-- The meta description currently reads: `بررسی آپدیت Cosmos بازی No Man`.
-- The visible article body is about 300 words and contains several substantive sections.
-- The description is visibly truncated and should be rewritten to accurately summarize the full article.
-
-Suggested description (editorial proposal, not applied):
-> بررسی آپدیت Cosmos بازی No Man’s Sky؛ از ساخت ایستگاه فضایی شخصی تا کاوش در خرابه‌های فضایی و همکاری بازیکنان.
+- A second inspection of the raw HTML confirmed that the meta description is complete: `بررسی آپدیت Cosmos بازی No Man's Sky؛ ساخت ایستگاه فضایی، جست‌وجوی خرابه‌ها و محتوای تازه دهمین سالگرد.`
+- The earlier extraction that showed only “No Man” was a parsing artifact; the metadata is not truncated and does not need a rewrite.
+- The visible article body is about 300 words and includes several substantive sections.
+- The page names `GamesRadar` as its source in plain text, but does not provide a clickable source link. The remaining editorial action is to link the source and verify the cited report.
 
 ### 2. NVIDIA / Hugging Face acquisition claim — independently verified, wording needs precision
 
