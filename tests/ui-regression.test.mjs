@@ -25,13 +25,15 @@ test('Messenger script parses and has resilient avatar loading', () => {
   assert.doesNotThrow(() => new vm.Script(source));
 });
 
-test('Messenger accent selection stays inside its glass dialog', () => {
+test('Messenger uses the central ecosystem appearance instead of a local accent override', () => {
   const html = read('messenger/index.html');
   const source = read('messenger/app.js');
-  assert.doesNotMatch(html, /type=["']color["']/i);
-  assert.match(html, /id="messenger-accent-dialog"/);
-  assert.match(source, /messenger-accent-dialog.*showModal/s);
-  assert.match(source, /dataset\.value/);
+  assert.match(html, /ظاهر یکپارچه اکوسیستم/);
+  assert.match(html, /href="\/account\/">مدیریت رنگ و پوسته/);
+  assert.doesNotMatch(html, /messenger-accent-dialog|id="messenger-theme"/);
+  assert.match(source, /getComputedStyle\(document\.documentElement\).*getPropertyValue\('--red'\)/);
+  assert.match(source, /redlighte:themechange/);
+  assert.doesNotMatch(source, /style\.setProperty\('--red'/);
 });
 
 test('all 26 Messenger avatar SVG assets are present and non-empty', () => {
