@@ -1,20 +1,312 @@
 {
-  "contentLanguage":"fa-IR",
-  "direction":"rtl",
-  "version":8,
-  "articles":[
-    {"id":"how-ai-works","slug":"how-ai-works","title":"هوش مصنوعی چگونه کار می‌کند؟","description":"توضیح ساده درباره داده، آموزش مدل و تولید پاسخ در سیستم‌های هوش مصنوعی.","category":"ai","cluster":"ai-basics","intent":"informational","tags":["هوش مصنوعی","AI","آموزش"],"keywords":["هوش مصنوعی چگونه کار می‌کند"],"author":"Redlighte","publishedAt":"2026-08-29","updatedAt":"2026-08-29","readingTime":5,"url":"/articles/how-ai-works/","status":"published"},
-    {"id":"ai-vs-ml-vs-deep-learning","slug":"ai-vs-ml-vs-deep-learning","title":"تفاوت هوش مصنوعی، یادگیری ماشین و یادگیری عمیق چیست؟","description":"سه اصطلاح مهم دنیای AI را با مثال‌های ساده از هم تفکیک کنیم.","category":"ai","cluster":"ai-basics","intent":"informational","tags":["هوش مصنوعی","یادگیری ماشین","یادگیری عمیق"],"keywords":["تفاوت هوش مصنوعی و یادگیری ماشین"],"author":"Redlighte","publishedAt":"2026-08-29","updatedAt":"2026-08-29","readingTime":5,"url":"/articles/ai-vs-ml-vs-deep-learning/","status":"published"},
-    {"id":"future-of-ai","slug":"future-of-ai","title":"آینده هوش مصنوعی چگونه خواهد بود؟","description":"روندهای مهم آینده AI و مهارت‌هایی که برای استفاده بهتر از آن اهمیت دارند.","category":"ai","cluster":"ai-basics","intent":"informational","tags":["هوش مصنوعی","آینده AI","تکنولوژی"],"keywords":["آینده هوش مصنوعی"],"author":"Redlighte","publishedAt":"2026-08-29","updatedAt":"2026-08-29","readingTime":5,"url":"/articles/future-of-ai/","status":"published"},
-    {"id":"mistral-3b-euro-funding-2026","slug":"mistral-3b-euro-funding-2026","title":"Mistral با جذب ۳ میلیارد یورو به ارزش‌گذاری ۲۴ میلیارددلاری رسید","description":"سرمایه‌گذاری تاریخی سامسونگ و سرمایه‌گذاران اروپایی، Mistral را به مهم‌ترین رقیب اروپایی شرکت‌های بزرگ AI تبدیل کرده است.","category":"ai","cluster":"ai-news","intent":"informational","tags":["Mistral","سرمایه‌گذاری AI","اروپا"],"keywords":["سرمایه گذاری Mistral 2026"],"author":"Redlighte","publishedAt":"2026-09-08","updatedAt":"2026-09-08","readingTime":9,"url":"/articles/mistral-3b-euro-funding-2026/","status":"published"},
-    {"id":"australia-algorithm-opt-out-2026","slug":"australia-algorithm-opt-out-2026","title":"استرالیا می‌خواهد به کاربران اجازه دهد الگوریتم فید شبکه‌های اجتماعی را خاموش کنند","description":"لایحه جدید استرالیا کنترل بیشتری بر فیدهای الگوریتمی و حفاظت از کاربران کم‌سن‌وسال پیشنهاد می‌کند.","category":"technology","cluster":"ai-policy","intent":"informational","tags":["استرالیا","الگوریتم","امنیت آنلاین"],"keywords":["قانون خاموش کردن الگوریتم فید استرالیا"],"author":"Redlighte","publishedAt":"2026-09-08","updatedAt":"2026-09-08","readingTime":8,"url":"/articles/australia-algorithm-opt-out-2026/","status":"published"},
-    {"id":"un-ai-existential-risk-2026","slug":"un-ai-existential-risk-2026","title":"هشدار سازمان ملل درباره ریسک‌های وجودی هوش مصنوعی","description":"کمیسر حقوق بشر سازمان ملل خواستار خطوط قرمز روشن و ضمانت‌های سخت‌گیرانه‌تر برای توسعه AI شد.","category":"ai","cluster":"ai-safety","intent":"informational","tags":["سازمان ملل","ایمنی AI","حکمرانی"],"keywords":["هشدار سازمان ملل درباره هوش مصنوعی"],"author":"Redlighte","publishedAt":"2026-09-08","updatedAt":"2026-09-08","readingTime":9,"url":"/articles/un-ai-existential-risk-2026/","status":"published"},
-    {"id":"nvidia-huggingface-acquisition-2026","slug":"nvidia-huggingface-acquisition-2026","title":"خرید Hugging Face توسط NVIDIA؛ سرمایه‌گذاری بزرگ روی مدل‌های باز","description":"NVIDIA با پیشنهاد ۱۳ میلیارددلاری می‌خواهد جایگاه خود را در قلب اکوسیستم مدل‌های باز و ابزارهای توسعه تثبیت کند.","category":"technology","cluster":"tech-news","intent":"informational","tags":["NVIDIA","Hugging Face","مدل باز"],"keywords":["خرید Hugging Face توسط NVIDIA"],"author":"Redlighte","publishedAt":"2026-09-08","updatedAt":"2026-09-08","readingTime":10,"url":"/articles/nvidia-huggingface-acquisition-2026/","status":"published"},
-    {"id":"ai-generated-drug-aging-2026","slug":"ai-generated-drug-aging-2026","title":"داروی طراحی‌شده با AI نشانه‌هایی از کندشدن پیری نشان داد","description":"نتایج اولیه یک مطالعه کوچک، احتمال استفاده از داروهای طراحی‌شده با AI در پژوهش‌های طول عمر را مطرح کرده است.","category":"ai","cluster":"ai-health","intent":"informational","tags":["پزشکی","دارو","هوش مصنوعی"],"keywords":["داروی طراحی شده با هوش مصنوعی و پیری"],"author":"Redlighte","publishedAt":"2026-09-08","updatedAt":"2026-09-08","readingTime":8,"url":"/articles/ai-generated-drug-aging-2026/","status":"published"},
-    {"id":"openai-financial-services-2026-09-12","slug":"openai-financial-services-2026-09-12","title":"ChatGPT برای خدمات مالی؛ ورود جدی OpenAI به بانکداری و تحلیل سرمایه‌گذاری","description":"بررسی محصول تخصصی OpenAI برای بانک‌ها و شرکت‌های سرمایه‌گذاری با تمرکز بر داده، امنیت و حسابرسی.","category":"technology","cluster":"ai-business","intent":"informational","tags":["OpenAI","خدمات مالی","GPT-6 Astra","بانکداری"],"keywords":["ChatGPT خدمات مالی","OpenAI مالی"],"author":"Redlighte","publishedAt":"2026-09-12","updatedAt":"2026-09-12","readingTime":9,"url":"/articles/openai-financial-services-2026-09-12/","status":"published"},
-    {"id":"google-mechanize-ai-talent-deal-2026-09-12","slug":"google-mechanize-ai-talent-deal-2026-09-12","title":"قرارداد بیش از ۱.۵ میلیارد دلاری گوگل برای جذب استعدادهای Mechanize","description":"چرا غول‌های فناوری برای جذب تیم‌های متخصص AI و پژوهشگران کدنویسی رقابت می‌کنند؟","category":"ai","cluster":"ai-industry","intent":"informational","tags":["Google","DeepMind","Mechanize","استعداد AI"],"keywords":["خرید استعداد Mechanize توسط گوگل"],"author":"Redlighte","publishedAt":"2026-09-12","updatedAt":"2026-09-12","readingTime":8,"url":"/articles/google-mechanize-ai-talent-deal-2026-09-12/","status":"published"},
-    {"id":"openai-samsung-next-gen-chips-2026-09-12","slug":"openai-samsung-next-gen-chips-2026-09-12","title":"همکاری OpenAI و سامسونگ برای تراشه‌های نسل بعدی عمیق‌تر شد","description":"بررسی نقش همکاری OpenAI و Samsung در تراشه، حافظه و زیرساخت هوش مصنوعی.","category":"technology","cluster":"tech-news","intent":"informational","tags":["OpenAI","Samsung","تراشه AI","حافظه"],"keywords":["همکاری OpenAI سامسونگ تراشه"],"author":"Redlighte","publishedAt":"2026-09-12","updatedAt":"2026-09-12","readingTime":8,"url":"/articles/openai-samsung-next-gen-chips-2026-09-12/","status":"published"},
-    {"id":"microsoft-september-2026-security-patch-2026-09-12","slug":"microsoft-september-2026-security-patch-2026-09-12","title":"وصله امنیتی سپتامبر مایکروسافت؛ چرا نصب این به‌روزرسانی مهم است؟","description":"بررسی به‌روزرسانی امنیتی بزرگ مایکروسافت و اهمیت نصب سریع Patch Tuesday.","category":"technology","cluster":"cybersecurity","intent":"informational","tags":["Microsoft","Windows","امنیت سایبری","Patch Tuesday"],"keywords":["وصله امنیتی سپتامبر ۲۰۲۶ مایکروسافت"],"author":"Redlighte","publishedAt":"2026-09-12","updatedAt":"2026-09-12","readingTime":7,"url":"/articles/microsoft-september-2026-security-patch-2026-09-12/","status":"published"},
-    {"id":"amazon-chatgpt-ads-pilot-2026-09-12","slug":"amazon-chatgpt-ads-pilot-2026-09-12","title":"آغاز آزمایشی تبلیغات آمازون در ChatGPT؛ تبلیغات وارد گفت‌وگو می‌شود","description":"بررسی تبلیغات مکالمه‌ای آمازون در ChatGPT و چالش‌های شفافیت و حریم خصوصی.","category":"technology","cluster":"ai-business","intent":"informational","tags":["Amazon","ChatGPT","تبلیغات مکالمه‌ای","OpenAI"],"keywords":["تبلیغات آمازون در ChatGPT"],"author":"Redlighte","publishedAt":"2026-09-12","updatedAt":"2026-09-12","readingTime":8,"url":"/articles/amazon-chatgpt-ads-pilot-2026-09-12/","status":"published"}
+  "contentLanguage": "fa-IR",
+  "direction": "rtl",
+  "version": 8,
+  "articles": [
+    {
+      "id": "how-ai-works",
+      "slug": "how-ai-works",
+      "title": "هوش مصنوعی چگونه کار می‌کند؟",
+      "description": "توضیح ساده درباره داده، آموزش مدل و تولید پاسخ در سیستم‌های هوش مصنوعی.",
+      "category": "ai",
+      "cluster": "ai-basics",
+      "intent": "informational",
+      "tags": [
+        "هوش مصنوعی",
+        "AI",
+        "آموزش"
+      ],
+      "keywords": [
+        "هوش مصنوعی چگونه کار می‌کند"
+      ],
+      "author": "Redlighte",
+      "publishedAt": "2026-08-29",
+      "updatedAt": "2026-08-29",
+      "readingTime": 5,
+      "url": "/articles/how-ai-works/",
+      "status": "published"
+    },
+    {
+      "id": "ai-vs-ml-vs-deep-learning",
+      "slug": "ai-vs-ml-vs-deep-learning",
+      "title": "تفاوت هوش مصنوعی، یادگیری ماشین و یادگیری عمیق چیست؟",
+      "description": "سه اصطلاح مهم دنیای AI را با مثال‌های ساده از هم تفکیک کنیم.",
+      "category": "ai",
+      "cluster": "ai-basics",
+      "intent": "informational",
+      "tags": [
+        "هوش مصنوعی",
+        "یادگیری ماشین",
+        "یادگیری عمیق"
+      ],
+      "keywords": [
+        "تفاوت هوش مصنوعی و یادگیری ماشین"
+      ],
+      "author": "Redlighte",
+      "publishedAt": "2026-08-29",
+      "updatedAt": "2026-08-29",
+      "readingTime": 5,
+      "url": "/articles/ai-vs-ml-vs-deep-learning/",
+      "status": "published"
+    },
+    {
+      "id": "future-of-ai",
+      "slug": "future-of-ai",
+      "title": "آینده هوش مصنوعی چگونه خواهد بود؟",
+      "description": "روندهای مهم آینده AI و مهارت‌هایی که برای استفاده بهتر از آن اهمیت دارند.",
+      "category": "ai",
+      "cluster": "ai-basics",
+      "intent": "informational",
+      "tags": [
+        "هوش مصنوعی",
+        "آینده AI",
+        "تکنولوژی"
+      ],
+      "keywords": [
+        "آینده هوش مصنوعی"
+      ],
+      "author": "Redlighte",
+      "publishedAt": "2026-08-29",
+      "updatedAt": "2026-08-29",
+      "readingTime": 5,
+      "url": "/articles/future-of-ai/",
+      "status": "published"
+    },
+    {
+      "id": "mistral-3b-euro-funding-2026",
+      "slug": "mistral-3b-euro-funding-2026",
+      "title": "Mistral با جذب ۳ میلیارد یورو به ارزش‌گذاری ۲۴ میلیارددلاری رسید",
+      "description": "سرمایه‌گذاری تاریخی سامسونگ و سرمایه‌گذاران اروپایی، Mistral را به مهم‌ترین رقیب اروپایی شرکت‌های بزرگ AI تبدیل کرده است.",
+      "category": "ai",
+      "cluster": "ai-news",
+      "intent": "informational",
+      "tags": [
+        "Mistral",
+        "سرمایه‌گذاری AI",
+        "اروپا"
+      ],
+      "keywords": [
+        "سرمایه گذاری Mistral 2026"
+      ],
+      "author": "Redlighte",
+      "publishedAt": "2026-09-08",
+      "updatedAt": "2026-09-08",
+      "readingTime": 9,
+      "url": "/articles/mistral-3b-euro-funding-2026/",
+      "status": "published"
+    },
+    {
+      "id": "australia-algorithm-opt-out-2026",
+      "slug": "australia-algorithm-opt-out-2026",
+      "title": "استرالیا می‌خواهد به کاربران اجازه دهد الگوریتم فید شبکه‌های اجتماعی را خاموش کنند",
+      "description": "لایحه جدید استرالیا کنترل بیشتری بر فیدهای الگوریتمی و حفاظت از کاربران کم‌سن‌وسال پیشنهاد می‌کند.",
+      "category": "technology",
+      "cluster": "ai-policy",
+      "intent": "informational",
+      "tags": [
+        "استرالیا",
+        "الگوریتم",
+        "امنیت آنلاین"
+      ],
+      "keywords": [
+        "قانون خاموش کردن الگوریتم فید استرالیا"
+      ],
+      "author": "Redlighte",
+      "publishedAt": "2026-09-08",
+      "updatedAt": "2026-09-08",
+      "readingTime": 8,
+      "url": "/articles/australia-algorithm-opt-out-2026/",
+      "status": "published"
+    },
+    {
+      "id": "un-ai-existential-risk-2026",
+      "slug": "un-ai-existential-risk-2026",
+      "title": "هشدار سازمان ملل درباره ریسک‌های وجودی هوش مصنوعی",
+      "description": "کمیسر حقوق بشر سازمان ملل خواستار خطوط قرمز روشن و ضمانت‌های سخت‌گیرانه‌تر برای توسعه AI شد.",
+      "category": "ai",
+      "cluster": "ai-safety",
+      "intent": "informational",
+      "tags": [
+        "سازمان ملل",
+        "ایمنی AI",
+        "حکمرانی"
+      ],
+      "keywords": [
+        "هشدار سازمان ملل درباره هوش مصنوعی"
+      ],
+      "author": "Redlighte",
+      "publishedAt": "2026-09-08",
+      "updatedAt": "2026-09-08",
+      "readingTime": 9,
+      "url": "/articles/un-ai-existential-risk-2026/",
+      "status": "published"
+    },
+    {
+      "id": "nvidia-huggingface-acquisition-2026",
+      "slug": "nvidia-huggingface-acquisition-2026",
+      "title": "NVIDIA و Hugging Face؛ سرمایه‌گذاری بزرگ روی مدل‌های باز",
+      "description": "NVIDIA توافق قطعی برای خرید Hugging Face را امضا کرده است؛ ارزش معامله حدود ۱۲.۹ میلیارد دلار است و تکمیل آن به تأییدهای قانونی وابسته است.",
+      "category": "technology",
+      "cluster": "tech-news",
+      "intent": "informational",
+      "tags": [
+        "NVIDIA",
+        "Hugging Face",
+        "مدل باز"
+      ],
+      "keywords": [
+        "خرید Hugging Face توسط NVIDIA"
+      ],
+      "author": "Redlighte",
+      "publishedAt": "2026-09-08",
+      "updatedAt": "2026-12-04",
+      "readingTime": 10,
+      "url": "/articles/nvidia-huggingface-acquisition-2026/",
+      "status": "published"
+    },
+    {
+      "id": "ai-generated-drug-aging-2026",
+      "slug": "ai-generated-drug-aging-2026",
+      "title": "داروی طراحی‌شده با AI نشانه‌هایی از کندشدن پیری نشان داد",
+      "description": "نتایج اولیه یک مطالعه کوچک، احتمال استفاده از داروهای طراحی‌شده با AI در پژوهش‌های طول عمر را مطرح کرده است.",
+      "category": "ai",
+      "cluster": "ai-health",
+      "intent": "informational",
+      "tags": [
+        "پزشکی",
+        "دارو",
+        "هوش مصنوعی"
+      ],
+      "keywords": [
+        "داروی طراحی شده با هوش مصنوعی و پیری"
+      ],
+      "author": "Redlighte",
+      "publishedAt": "2026-09-08",
+      "updatedAt": "2026-09-08",
+      "readingTime": 8,
+      "url": "/articles/ai-generated-drug-aging-2026/",
+      "status": "published"
+    },
+    {
+      "id": "openai-financial-services-2026-09-12",
+      "slug": "openai-financial-services-2026-09-12",
+      "title": "ChatGPT برای خدمات مالی؛ ورود جدی OpenAI به بانکداری و تحلیل سرمایه‌گذاری",
+      "description": "بررسی محصول تخصصی OpenAI برای بانک‌ها و شرکت‌های سرمایه‌گذاری با تمرکز بر داده، امنیت و حسابرسی.",
+      "category": "technology",
+      "cluster": "ai-business",
+      "intent": "informational",
+      "tags": [
+        "OpenAI",
+        "خدمات مالی",
+        "GPT-6 Astra",
+        "بانکداری"
+      ],
+      "keywords": [
+        "ChatGPT خدمات مالی",
+        "OpenAI مالی"
+      ],
+      "author": "Redlighte",
+      "publishedAt": "2026-09-12",
+      "updatedAt": "2026-09-12",
+      "readingTime": 9,
+      "url": "/articles/openai-financial-services-2026-09-12/",
+      "status": "published"
+    },
+    {
+      "id": "google-mechanize-ai-talent-deal-2026-09-12",
+      "slug": "google-mechanize-ai-talent-deal-2026-09-12",
+      "title": "قرارداد بیش از ۱.۵ میلیارد دلاری گوگل برای جذب استعدادهای Mechanize",
+      "description": "چرا غول‌های فناوری برای جذب تیم‌های متخصص AI و پژوهشگران کدنویسی رقابت می‌کنند؟",
+      "category": "ai",
+      "cluster": "ai-industry",
+      "intent": "informational",
+      "tags": [
+        "Google",
+        "DeepMind",
+        "Mechanize",
+        "استعداد AI"
+      ],
+      "keywords": [
+        "خرید استعداد Mechanize توسط گوگل"
+      ],
+      "author": "Redlighte",
+      "publishedAt": "2026-09-12",
+      "updatedAt": "2026-09-12",
+      "readingTime": 8,
+      "url": "/articles/google-mechanize-ai-talent-deal-2026-09-12/",
+      "status": "published"
+    },
+    {
+      "id": "openai-samsung-next-gen-chips-2026-09-12",
+      "slug": "openai-samsung-next-gen-chips-2026-09-12",
+      "title": "همکاری OpenAI و سامسونگ برای تراشه‌های نسل بعدی عمیق‌تر شد",
+      "description": "بررسی نقش همکاری OpenAI و Samsung در تراشه، حافظه و زیرساخت هوش مصنوعی.",
+      "category": "technology",
+      "cluster": "tech-news",
+      "intent": "informational",
+      "tags": [
+        "OpenAI",
+        "Samsung",
+        "تراشه AI",
+        "حافظه"
+      ],
+      "keywords": [
+        "همکاری OpenAI سامسونگ تراشه"
+      ],
+      "author": "Redlighte",
+      "publishedAt": "2026-09-12",
+      "updatedAt": "2026-09-12",
+      "readingTime": 8,
+      "url": "/articles/openai-samsung-next-gen-chips-2026-09-12/",
+      "status": "published"
+    },
+    {
+      "id": "microsoft-september-2026-security-patch-2026-09-12",
+      "slug": "microsoft-september-2026-security-patch-2026-09-12",
+      "title": "وصله امنیتی سپتامبر مایکروسافت؛ چرا نصب این به‌روزرسانی مهم است؟",
+      "description": "بررسی به‌روزرسانی امنیتی بزرگ مایکروسافت و اهمیت نصب سریع Patch Tuesday.",
+      "category": "technology",
+      "cluster": "cybersecurity",
+      "intent": "informational",
+      "tags": [
+        "Microsoft",
+        "Windows",
+        "امنیت سایبری",
+        "Patch Tuesday"
+      ],
+      "keywords": [
+        "وصله امنیتی سپتامبر ۲۰۲۶ مایکروسافت"
+      ],
+      "author": "Redlighte",
+      "publishedAt": "2026-09-12",
+      "updatedAt": "2026-09-12",
+      "readingTime": 7,
+      "url": "/articles/microsoft-september-2026-security-patch-2026-09-12/",
+      "status": "published"
+    },
+    {
+      "id": "amazon-chatgpt-ads-pilot-2026-09-12",
+      "slug": "amazon-chatgpt-ads-pilot-2026-09-12",
+      "title": "آغاز آزمایشی تبلیغات آمازون در ChatGPT؛ تبلیغات وارد گفت‌وگو می‌شود",
+      "description": "بررسی تبلیغات مکالمه‌ای آمازون در ChatGPT و چالش‌های شفافیت و حریم خصوصی.",
+      "category": "technology",
+      "cluster": "ai-business",
+      "intent": "informational",
+      "tags": [
+        "Amazon",
+        "ChatGPT",
+        "تبلیغات مکالمه‌ای",
+        "OpenAI"
+      ],
+      "keywords": [
+        "تبلیغات آمازون در ChatGPT"
+      ],
+      "author": "Redlighte",
+      "publishedAt": "2026-09-12",
+      "updatedAt": "2026-09-12",
+      "readingTime": 8,
+      "url": "/articles/amazon-chatgpt-ads-pilot-2026-09-12/",
+      "status": "published"
+    }
   ]
 }
