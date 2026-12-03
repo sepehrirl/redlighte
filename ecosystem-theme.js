@@ -66,7 +66,7 @@ async function sync(){
   }catch{}
 }
 sync();
-window.addEventListener('redlighte:themechange',event=>{const detail=event.detail||{};apply({theme:detail.theme||'dark',accent:detail.accent||DEFAULTS.accent,accentPreset:detail.preset||'redlighte-red'})});
+window.addEventListener('redlighte:themechange',event=>{const detail=event.detail||{};const settings={theme:detail.theme||'dark',accent:detail.accent||DEFAULTS.accent,accentPreset:detail.preset||'redlighte-red'};cache(settings);apply(settings)});
 if(window.matchMedia){
   const media=matchMedia('(prefers-color-scheme: light)');
   media.addEventListener?.('change',()=>{const settings=readCache()||DEFAULTS;if(settings.theme==='system'||settings.accentPreset==='adaptive-monochrome')apply(settings)});
