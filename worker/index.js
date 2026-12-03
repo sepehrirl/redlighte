@@ -24,6 +24,8 @@ async function withEcosystemTheme(response){
     if(!/<\/head>/i.test(html)||html.includes('/ecosystem-theme.js'))return response;
     const headers=new Headers(response.headers);
     headers.delete('content-length');
+    headers.delete('content-encoding');
+    headers.delete('content-md5');
     headers.delete('etag');
     const script='<script src="/ecosystem-theme.js?v=1" defer></script>';
     return new Response(html.replace(/<\/head>/i,script+'</head>'),{status:response.status,statusText:response.statusText,headers});
