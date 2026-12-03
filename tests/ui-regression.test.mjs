@@ -121,3 +121,13 @@ test('Unified ecosystem theme uses the central account preference and shared CSS
   assert.match(worker, /ecosystem-theme\.js\?v=1/);
   assert.match(worker, /new URL\('\/account\/index\.html'/);
 });
+
+test('main products consume the shared accent tokens for branded highlights', () => {
+  const theme = read('ecosystem-theme.js');
+  assert.match(read('styles.css'), /rgba\\(var\\(--accent-rgb\\)/);
+  assert.match(read('articles/articles.css'), /rgba\\(var\\(--accent-rgb\\)/);
+  assert.match(read('room/styles.css'), /rgba\\(var\\(--accent-rgb\\)/);
+  assert.match(read('game/game.css'), /background:var\\(--red\\)/);
+  assert.match(theme, /hue-rotate\\(var\\(--accent-hue-shift\\)\\)/);
+  assert.match(theme, /adaptive-monochrome/);
+});
