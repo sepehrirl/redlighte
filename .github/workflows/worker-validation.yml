@@ -4,6 +4,8 @@ on:
   pull_request:
     paths:
       - "worker/**"
+      - "agents/**"
+      - "now/**"
       - "styles.css"
       - "articles/articles.css"
       - "ecosystem-theme.js"
@@ -27,6 +29,8 @@ on:
     branches: [main]
     paths:
       - "worker/**"
+      - "agents/**"
+      - "now/**"
       - "styles.css"
       - "articles/articles.css"
       - "ecosystem-theme.js"
