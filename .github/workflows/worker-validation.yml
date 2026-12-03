@@ -82,6 +82,9 @@ jobs:
           for file in worker/*.js; do
             node --input-type=module --check < "$file"
           done
+          node --check articles/library.js
+          node --check articles/engagement.js
+          node --check articles/sw.js
       - name: Check shared account and service authentication JavaScript
         run: |
           set -e
@@ -105,6 +108,8 @@ jobs:
         run: node --experimental-default-type=module --test worker/memory.test.mjs
       - name: Test Articles engagement D1 compatibility
         run: node --experimental-default-type=module --test worker/article-engagement.test.mjs
+      - name: Test Articles personal library APIs
+        run: node --experimental-default-type=module --test worker/article-library.test.mjs
       - name: Run cross-service UI regression tests
         run: node --test tests/*.test.mjs
       - name: Validate Articles D1 binding and schema
