@@ -1,6 +1,13 @@
 (()=>{'use strict';
 const PRESETS={
   'redlighte-red':'#ff3045',
+  ruby:'#e11d48',
+  crimson:'#dc2626',
+  scarlet:'#ef233c',
+  vermilion:'#ff3b30',
+  cherry:'#ff1744',
+  rose:'#f43f5e',
+  'deep-red':'#b91c1c',
   pink:'#ec4899',
   'neon-green':'#39ff88',
   'lime-green':'#b7f000',
