@@ -77,6 +77,12 @@
       "database_name": "redlighte-messenger",
       "database_id": "e16d4078-867b-4b3e-8a9d-73af9cdbc8d0",
       "migrations_dir": "migrations/messenger"
+    },
+    {
+      "binding": "ARTICLES_DB",
+      "database_name": "redlighte-articles",
+      "database_id": "914b273d-6e99-4b41-988a-40c0f3e56f87",
+      "migrations_dir": "migrations/articles"
     }
   ]
 }
