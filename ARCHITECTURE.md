@@ -91,3 +91,11 @@ Before deployment, verify:
 - Update this document when a confirmed architectural boundary changes.
 - Do not document secrets, private identifiers, or sensitive user data.
 - Validate behavior in a non-production environment when available.
+
+## 10. Centralized ecosystem appearance
+
+Account appearance preferences are stored in the authenticated user's existing account record under `settings`. The canonical accent selection is `settings.accentPreset`; `settings.accent` remains a resolved hexadecimal fallback for older clients. The existing `settings.theme` value is shared as well.
+
+The Worker injects the shared `/ecosystem-theme.js` runtime into successful HTML responses, including the main AI experience and product routes served through the same Worker. The runtime reads preferences through the existing authenticated same-origin `GET /api/account/data` endpoint, applies the shared CSS tokens (`--red`, `--red2`, `--redSoft`, and `--accent*`), and caches only a display copy locally. The private account record remains the source of truth; no private repository credential is exposed to the browser.
+
+The Account Center is the preference editor. Product-specific visual components should consume the shared tokens rather than define independent user accent settings. Existing product identity assets and hard-coded decorative colors may require a separate tokenization pass; do not claim those individual assets are dynamically recolored until they have been migrated and verified.
