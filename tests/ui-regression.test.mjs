@@ -92,3 +92,13 @@ test('Account accent selection stays inside the glass dialog', () => {
   assert.match(inline[0][1], /accent:\$\('#accentSelect'\)\.dataset\.value/);
   assert.doesNotThrow(() => new vm.Script(inline[0][1]));
 });
+
+test('Persian AI and user messages opt into the ecosystem font', () => {
+  const source = read('app.js');
+  const font = read('ecosystem-font.css');
+  assert.match(source, /function setMessageLanguage\(/);
+  assert.match(source, /setMessageLanguage\(b,\s*text\)/);
+  assert.match(source, /el\.lang\s*=\s*isPersian\s*\?\s*'fa'\s*:\s*'en'/);
+  assert.match(source, /el\.dir\s*=\s*'auto'/);
+  assert.match(font, /:lang\(fa\)/);
+});
