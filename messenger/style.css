@@ -8,7 +8,7 @@
 .message-tools{display:flex;flex-wrap:wrap;gap:4px;margin-top:7px;opacity:.72}.message-tools .mini-action{font-size:9px;padding:3px 7px;background:#1a1a20}.message.mine .message-tools .mini-action{background:color-mix(in srgb,var(--red) 40%,#101014);border-color:color-mix(in srgb,var(--red) 45%,#101014)}
 
 /* REDLIGHTE MESSENGER — visual system rebuild */
-:root{--bg:#090a0d;--panel:#101116;--panel2:#181a21;--line:rgba(255,255,255,.07);--text:#f4f4f6;--muted:#858995;--red:var(--red);--red2:color-mix(in srgb,var(--red) 70%,black);--ease:cubic-bezier(.2,.8,.2,1)}
+:root{--bg:#090a0d;--panel:#101116;--panel2:#181a21;--line:rgba(255,255,255,.07);--text:#f4f4f6;--muted:#858995;--red:#ff3045;--red2:color-mix(in srgb,var(--red) 70%,black);--ease:cubic-bezier(.2,.8,.2,1)}
 *{box-sizing:border-box}
 html,body{height:100%;background:var(--bg)}
 body{overflow:hidden;background:radial-gradient(ellipse at 68% -22%,rgba(var(--accent-rgb),.14),transparent 48%),#090a0d;color:var(--text);font-family:var(--redlighte-font-fa,system-ui),system-ui,sans-serif;-webkit-font-smoothing:antialiased}
