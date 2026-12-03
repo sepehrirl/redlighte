@@ -136,3 +136,12 @@ test('main products consume the shared accent tokens for branded highlights', ()
   assert.ok(theme.includes('hue-rotate(var(--accent-hue-shift)'));
   assert.ok(theme.includes('adaptive-monochrome'));
 });
+
+test('AI appearance picker writes to the central account preference', () => {
+  const source = read('app.js');
+  assert.match(source, /function saveCentralAppearance\(/);
+  assert.match(source, /settings:patch/);
+  assert.match(source, /data-preset=/);
+  assert.match(source, /redlighte:themechange/);
+  assert.doesNotMatch(source, /localStorage\.setItem\('redlighte_accent'/);
+});
