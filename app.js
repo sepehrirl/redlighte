@@ -1,12 +1,26 @@
 const API_CONFIG=Object.freeze({baseURL:'',chatEndpoint:'/api/chat',timeoutMs:90000});const state={messages:[],isGenerating:false,abort:null,history:JSON.parse(localStorage.getItem('redlighte_history')||'[]'),activeId:null};const $=s=>document.querySelector(s),home=$('#welcomeView'),chat=$('#chatView'),messages=$('#messages'),footer=$('#appFooter'),bottom=$('#bottomComposer'),homeForm=$('#homeComposer'),chatForm=$('#chatComposer'),homeInput=$('#homeInput'),chatInput=$('#chatInput'),drawer=$('#sidePanel'),toast=$('#toast'),modal=$('#modal'),historyList=$('#historyList'),appearanceButton=$('#appearanceSettingsButton');const colors=[['Ruby','#e11d48','ruby'],['Crimson','#dc2626','crimson'],['Scarlet','#ef233c','scarlet'],['Classic Red','#ff3045','redlighte-red'],['Vermilion','#ff3b30','vermilion'],['Cherry','#ff1744','cherry'],['Rose','#f43f5e','rose'],['Deep Red','#b91c1c','deep-red'],['Pink','#ec4899','pink'],['Neon Green','#39ff88','neon-green'],['Lime Green','#b7f000','lime-green'],['Green','#16a085','green'],['Turquoise','#06b6d4','turquoise'],['Purple','#8b5cf6','purple'],['Lilac','#c4a7ff','lilac'],['Orange','#f97316','orange'],['Yellow','#facc15','yellow'],['Sky Blue','#38bdf8','sky-blue'],['Petrol Blue','#087e8b','petrol-blue'],['Blue','#3b82f6','blue'],['Amber','#f59e0b','amber'],['Brown','#95613f','brown'],['Mocha','#b38b69','mocha'],['Adaptive Monochrome','#ffffff','adaptive-monochrome']];
 function resize(el){el.style.height='auto';el.style.height=Math.min(el.scrollHeight,180)+'px'}function update(form){const input=form.querySelector('textarea'),button=form.querySelector('.send-button');button.disabled=!input.value.trim()&&!state.isGenerating;button.textContent=state.isGenerating?'■':'↑';button.setAttribute('aria-label',state.isGenerating?'Stop generation':'Send message');button.classList.toggle('is-stop',state.isGenerating)}function clearInput(el){el.value='';el.style.height='auto'}function toastMsg(t){toast.textContent=t;toast.classList.add('show');clearTimeout(toastMsg.t);toastMsg.t=setTimeout(()=>toast.classList.remove('show'),1800)}function persist(){localStorage.setItem('redlighte_history',JSON.stringify(state.history.slice(-20)))}
+let appearanceSaveQueue=Promise.resolve();
 function saveCentralAppearance(patch){
  const root=document.documentElement;
  const theme=patch.theme||root.dataset.redlighteTheme||(root.classList.contains('light')?'light':'dark');
  const accent=patch.accent||getComputedStyle(root).getPropertyValue('--red').trim()||'#ff3045';
  const preset=patch.accentPreset||root.dataset.redlighteAccent||'redlighte-red';
+ const settings={theme,accent,accentPreset:preset,...patch};
  window.dispatchEvent(new CustomEvent('redlighte:themechange',{detail:{theme,accent,preset}}));
- fetch('/api/account/data',{method:'PUT',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({settings:patch})}).then(response=>{if(!response.ok)throw Error('HTTP '+response.status)}).catch(()=>toastMsg('برای همگام‌سازی ظاهر، ابتدا وارد حساب ردلایت شو.'));
+ appearanceSaveQueue=appearanceSaveQueue.catch(()=>{}).then(async()=>{
+  for(let attempt=0;attempt<2;attempt++){
+   const response=await fetch('/api/account/data',{method:'PUT',credentials:'include',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({settings})});
+   if(response.ok)return;
+   if(response.status===401)throw Error('AUTH_REQUIRED');
+   if(response.status===409&&attempt===0){await new Promise(resolve=>setTimeout(resolve,180));continue}
+   let detail='';try{const data=await response.json();detail=typeof data.error==='string'?data.error:''}catch{}
+   throw Error('HTTP '+response.status+(detail?' · '+detail:''));
+  }
+ }).catch(error=>{
+  const message=error?.message==='AUTH_REQUIRED'?'نشست حساب ردلایت معتبر نیست؛ دوباره وارد حساب شو و تلاش کن.':'ذخیره تنظیمات ظاهر انجام نشد: '+(error?.message||'خطای شبکه');
+  toastMsg(message);
+ });
 }
 function applyTheme(theme){const light=theme==='light';document.documentElement.classList.toggle('light',light);saveCentralAppearance({theme:light?'light':'dark'})}
 function applyAccent(c,preset){
