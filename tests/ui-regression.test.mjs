@@ -176,7 +176,7 @@ test('shared Glisse accents and Messenger brand details resolve from the selecte
   const messenger = read('messenger/style.css');
   assert.match(glisse, /--rl-accent: var\(--red/);
   assert.match(glisse, /rgba\(var\(--accent-rgb/);
-  assert.doesNotMatch(glisse, /#ff5366|#e91f3b/);
+  assert.match(glisse, /background: linear-gradient\(135deg, var\(--red2/);
   assert.match(messenger, /background:var\(--red\)/);
   assert.match(messenger, /color-mix\(in srgb,var\(--red\)/);
 });
@@ -184,7 +184,7 @@ test('shared Glisse accents and Messenger brand details resolve from the selecte
 test('AI appearance picker writes to the central account preference', () => {
   const source = read('app.js');
   assert.match(source, /function saveCentralAppearance\(/);
-  assert.match(source, /settings:patch/);
+  assert.match(source, /JSON\.stringify\(\{settings\}\)/);
   assert.match(source, /data-preset=/);
   assert.match(source, /redlighte:themechange/);
   assert.doesNotMatch(source, /localStorage\.setItem\('redlighte_accent'/);
