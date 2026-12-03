@@ -100,5 +100,5 @@ test('Persian AI and user messages opt into the ecosystem font', () => {
   assert.match(source, /setMessageLanguage\(b,\s*text\)/);
   assert.match(source, /el\.lang\s*=\s*isPersian\s*\?\s*'fa'\s*:\s*'en'/);
   assert.match(source, /el\.dir\s*=\s*'auto'/);
-  assert.match(font, /:lang\(fa\)/);
+  assert.match(font, /body \*:/);\n  assert.match(font, /font-family: var\(--redlighte-font-fa\) !important/);\n  assert.match(font, /Estedad/);\n  assert.match(font, /fallback fonts supply missing glyphs/);
 });
