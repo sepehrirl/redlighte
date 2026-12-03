@@ -198,3 +198,8 @@ test('shared theme change events do not recursively dispatch themselves', async 
   assert.ok(dispatched <= 3, 'a preference update must not cause recursive dispatch');
   assert.equal(root.style.setProperty ? root.dataset.redlighteTheme : undefined, 'light');
 });
+
+test('Worker theme injection reads a clone before returning untouched HTML', () => {
+  const source = read('worker/index.js');
+  assert.match(source, /async function withEcosystemTheme\(response\)[\s\S]*?response\.clone\(\)\.text\(\)/);
+});
