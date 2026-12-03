@@ -51,6 +51,7 @@ function apply(settings){
   const rgb=hexToRgb(accent);
   const accentStrong='color-mix(in srgb, '+accent+' 78%, white)';
   root.dataset.redlighteTheme=theme;
+  root.classList.toggle('light',theme==='light');
   root.dataset.redlighteAccent=String(value.accentPreset||'custom');
   root.dataset.messengerTheme=theme;
   root.style.setProperty('--red',accent);
