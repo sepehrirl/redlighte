@@ -60,7 +60,7 @@ body.auth-light #authRoot .ra-divider:before,body.auth-light #authRoot .ra-divid
 .account-accent-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
 .account-accent-option{display:flex;align-items:center;gap:10px;min-width:0;padding:11px;border:1px solid #ffffff16;border-radius:13px;background:#ffffff08;color:var(--text);font:inherit;font-size:11px;text-align:start;cursor:pointer;transition:transform .2s,border-color .2s,background .2s}
 .account-accent-option:hover{transform:translateY(-2px);border-color:#ffffff45;background:#ffffff12}
-.account-accent-option.active{border-color:var(--red);box-shadow:0 0 0 3px #ff304522}
+.account-accent-option.active{border-color:var(--red);box-shadow:0 0 0 3px #ff304522}.account-accent-option[data-account-accent="adaptive-monochrome"] span{background:var(--red)!important}
 .account-accent-note{margin:14px 0 0}
 @keyframes accountAccentIn{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.account-accent-card{animation:none}}
