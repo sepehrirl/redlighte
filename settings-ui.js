@@ -13,7 +13,7 @@
 
   const getTheme=()=>document.documentElement.classList.contains('light')?'light':'dark';
   const getAccent=()=>getComputedStyle(document.documentElement).getPropertyValue('--red').trim()||'#ff3045';
-  const getAccentName=hex=>colors.find(([,c])=>c.toLowerCase()===String(hex).toLowerCase())?.[0]||String(hex).toUpperCase();
+  const getAccentName=hex=>document.documentElement.dataset.redlighteAccent==='adaptive-monochrome'?'Adaptive Monochrome':colors.find(([,c])=>c.toLowerCase()===String(hex).toLowerCase())?.[0]||String(hex).toUpperCase();
   const getLanguage=()=>String(document.documentElement.lang||'en').toLowerCase().split('-')[0];
   const getHistoryCount=()=>{try{const h=JSON.parse(localStorage.getItem('redlighte_history')||'[]');return Array.isArray(h)?h.length:0}catch{return 0}};
   const getMotion=()=>window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches?'Reduced motion':'Full motion';
