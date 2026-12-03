@@ -101,4 +101,5 @@ test('service worker precaches all shared game runtime assets',()=>{
   assert.match(sw,/redlighte-game-v13/);
   assert.ok(sw.includes('game.css?v=20261203-unified-theme-1'));
   assert.ok(sw.includes('/ecosystem-theme.js?v=2'));
+  assert.ok(sw.includes('/ecosystem-font.css?v=20261203-3'));
 });
