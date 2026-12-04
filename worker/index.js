@@ -22,7 +22,7 @@ async function enhanceArticlePage(response){
   if(!response||!response.ok||!contentType.includes('text/html'))return response;
   try{
     const html=await response.clone().text();
-    const isArticleDocument=/<article/i.test(html)||/<main[^>]*class=["'][^"']*article-page/i.test(html)||['"@type":"Article"','"@type": "Article"','"@type":"NewsArticle"','"@type": "NewsArticle"','"@type":"BlogPosting"','"@type": "BlogPosting"'].some(schema=>html.includes(schema));
+    const isArticleDocument=/<article/i.test(html)||html.includes('article-page')||['"@type":"Article"','"@type": "Article"','"@type":"NewsArticle"','"@type": "NewsArticle"','"@type":"BlogPosting"','"@type": "BlogPosting"'].some(schema=>html.includes(schema));
     if(!isArticleDocument||!/<\/body>/i.test(html))return response;
     const headers=new Headers(response.headers);
     headers.delete('content-length');
