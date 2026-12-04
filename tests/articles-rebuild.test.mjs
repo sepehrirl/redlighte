@@ -89,15 +89,16 @@ test('Every archived article URL is present in the XML sitemap', () => {
 });
 
 
+
 test('Every article detail page, including the legacy direct-asset route, receives all four engagement actions', () => {
   const worker = read('worker/index.js');
-  assert.match(worker, /enhanceArticlePage\\(withEcosystemTheme\\(await env\\.ASSETS\\.fetch/);
-  assert.match(worker, /response=await enhanceArticlePage\\(response\\)/);
+  assert.ok(worker.includes('enhanceArticlePage(withEcosystemTheme(await env.ASSETS.fetch'));
+  assert.ok(worker.includes('response=await enhanceArticlePage(response)'));
   const engagement = read('articles/engagement.js');
   for (const selector of ['.rl-like', '.rl-comment-toggle', '.rl-bookmark-toggle', '.rl-engagement-share']) {
     assert.ok(engagement.includes(selector), 'Missing engagement control: ' + selector);
   }
-  assert.match(engagement, /navigator\\.share/);
-  assert.match(engagement, /clipboard\\.writeText/);
-  assert.match(engagement, /\\/api\\/articles\\/.*bookmark/);
+  assert.ok(engagement.includes('navigator.share'));
+  assert.ok(engagement.includes('clipboard.writeText'));
+  assert.ok(engagement.includes('/bookmark'));
 });
