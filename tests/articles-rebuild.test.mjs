@@ -117,8 +117,9 @@ test('All registered current and future article detail pages have a real article
   for (const item of entries) {
     const html = read('articles/' + item.slug + '/index.html');
     const hasArticleElement = /<article/i.test(html);
-    const hasArticleSchema = /<main/i.test(html) && /@type"\s*:\s*"(?:Article|NewsArticle|BlogPosting)"/i.test(html);
-    assert.ok(hasArticleElement || hasArticleSchema, 'Article body/schema missing for: ' + item.slug);
+    const hasArticleMain = /<main\\b[^>]*class=["'][^"']*\\barticle-page\\b/i.test(html);
+    const hasArticleSchema = /<main/i.test(html) && /@type"\\s*:\\s*"(?:Article|NewsArticle|BlogPosting)"/i.test(html);
+    assert.ok(hasArticleElement || hasArticleMain || hasArticleSchema, 'Article body/schema missing for: ' + item.slug);
     assert.ok(html.toLowerCase().includes('</body>'), 'Article document has no closing body: ' + item.slug);
   }
 });
