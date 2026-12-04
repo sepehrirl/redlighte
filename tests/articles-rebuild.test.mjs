@@ -11,7 +11,7 @@ test('Articles rebuild homepage exposes editorial feed, topic filters and search
     assert.ok(html.includes(selector), 'Missing homepage hook: ' + selector);
   }
   assert.match(html, /Redlighte Articles/);
-  assert.match(html, /articles\.css\?v=20261204-rebuild/);
+  assert.match(html, /articles\.css\?v=20261204-accent-1/);
   assert.match(html, /articles\.js\?v=20261204-rebuild/);
 });
 
@@ -44,7 +44,7 @@ test('Article reading shell parses and adds reading progress and a generated tab
 
 test('Articles PWA cache is versioned for the new home and reading shell', () => {
   const source = read('articles/sw.js');
-  assert.match(source, /redlighte-articles-v7/);
+  assert.match(source, /redlighte-articles-v8/);
   assert.match(source, /article-shell\.css/);
   assert.match(source, /article-shell\.js/);
   assert.doesNotThrow(() => new vm.Script(source));
@@ -86,4 +86,27 @@ test('Every archived article URL is present in the XML sitemap', () => {
       assert.ok(urls.has('https://redlighte.ir' + article.url), 'Missing sitemap URL: ' + article.url);
     }
   }
+});
+
+
+test('Articles branding accents resolve from the account-selected ecosystem theme', () => {
+  const home = read('articles/articles.css');
+  const shell = read('articles/article-shell.css');
+  const detail = read('articles/article.css');
+  const engagement = read('articles/engagement.js');
+  const worker = read('worker/index.js');
+  const sw = read('articles/sw.js');
+  assert.ok(home.includes('var(--red'));
+  assert.ok(home.includes('var(--accent-rgb'));
+  assert.ok(shell.includes('var(--red'));
+  assert.ok(shell.includes('var(--accent-rgb'));
+  assert.ok(detail.includes('var(--red'));
+  assert.ok(detail.includes('var(--accent-rgb'));
+  assert.ok(engagement.includes('rgba(var(--accent-rgb'));
+  assert.ok(engagement.includes('var(--red2'));
+  assert.ok(worker.includes('article.css?v=20261204-accent-1'));
+  assert.ok(worker.includes('article-shell.css?v=20261204-accent-1'));
+  assert.ok(worker.includes('engagement.js?v=20261204-accent-1'));
+  assert.ok(sw.includes('redlighte-articles-v8'));
+  assert.ok(sw.includes('articles.css?v=20261204-accent-1'));
 });
