@@ -102,3 +102,28 @@ test('Every article detail page, including the legacy direct-asset route, receiv
   assert.ok(engagement.includes('clipboard.writeText'));
   assert.ok(engagement.includes('/bookmark'));
 });
+
+test('All registered current and future article detail pages have a real article document and Worker-first delivery', () => {
+  const config = JSON.parse(read('wrangler.jsonc'));
+  assert.ok(config.assets.run_worker_first.includes('/articles/*'), 'Article paths must pass through the Worker before static asset delivery');
+  const sources = [
+    'articles/data/articles.json',
+    'articles/data/articles-more.json',
+    'articles/data/articles-redlighte.json',
+    'articles/data/articles-game.json',
+    ...Array.from({ length: 6 }, (_, index) => 'articles/data/articles-archive-' + (index + 1) + '.json')
+  ];
+  const entries = sources.flatMap(file => JSON.parse(read(file)).articles);
+  for (const item of entries) {
+    const html = read('articles/' + item.slug + '/index.html');
+    assert.match(html, /<article(?:\\s|>)/i, 'Article body missing for: ' + item.slug);
+    assert.match(html, /<\\/body>/i, 'Article document has no closing body: ' + item.slug);
+  }
+});
+
+test('Engagement controls render after article content instead of floating over the viewport', () => {
+  const source = read('articles/engagement.js');
+  assert.match(source, /article\\.insertAdjacentElement\\('afterend',mount\\)/);
+  assert.match(source, /\\.rl-engagement\\{position:relative/);
+  assert.doesNotMatch(source, /\\.rl-engagement\\{position:fixed/);
+});
