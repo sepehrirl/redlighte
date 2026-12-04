@@ -116,14 +116,14 @@ test('All registered current and future article detail pages have a real article
   const entries = sources.flatMap(file => JSON.parse(read(file)).articles);
   for (const item of entries) {
     const html = read('articles/' + item.slug + '/index.html');
-    assert.match(html, /<article(?:\\s|>)/i, 'Article body missing for: ' + item.slug);
-    assert.match(html, /<\\/body>/i, 'Article document has no closing body: ' + item.slug);
+    assert.ok(/<article/i.test(html), 'Article body missing for: ' + item.slug);
+    assert.ok(html.toLowerCase().includes('</body>'), 'Article document has no closing body: ' + item.slug);
   }
 });
 
 test('Engagement controls render after article content instead of floating over the viewport', () => {
   const source = read('articles/engagement.js');
-  assert.match(source, /article\\.insertAdjacentElement\\('afterend',mount\\)/);
-  assert.match(source, /\\.rl-engagement\\{position:relative/);
-  assert.doesNotMatch(source, /\\.rl-engagement\\{position:fixed/);
+  assert.ok(source.includes("article.insertAdjacentElement('afterend',mount)"));
+  assert.ok(source.includes('.rl-engagement{position:relative'));
+  assert.ok(!source.includes('.rl-engagement{position:fixed'));
 });
