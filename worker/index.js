@@ -29,7 +29,7 @@ async function enhanceArticlePage(response){
     headers.delete('content-encoding');
     headers.delete('content-md5');
     headers.delete('etag');
-    let enhanced=html.replace(/\/articles\/engagement\.js(?:\?[^"'\\s>]*)?/gi,'/articles/engagement.js?v=20261204-all-pages');
+    let enhanced=html.replace(/\/articles\/engagement\.js(?:\?[^"'>]*)?/gi,'/articles/engagement.js?v=20261204-all-pages');
     if(!enhanced.toLowerCase().includes('/articles/engagement.js'))enhanced=enhanced.replace(/<\/body>/i,'<script src="/articles/engagement.js?v=20261204-all-pages" defer></script></body>');
     if(!enhanced.toLowerCase().includes('/articles/article-shell.css'))enhanced=enhanced.replace(/<\/head>/i,'<link rel="stylesheet" href="/articles/article-shell.css?v=20261204-all-pages"></head>');
     if(!enhanced.toLowerCase().includes('/articles/article-shell.js'))enhanced=enhanced.replace(/<\/body>/i,'<script src="/articles/article-shell.js?v=20261204-all-pages" defer></script></body>');
