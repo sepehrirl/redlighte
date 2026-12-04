@@ -22,13 +22,14 @@ async function enhanceArticlePage(response){
   if(!response||!response.ok||!contentType.includes('text/html'))return response;
   try{
     const html=await response.clone().text();
-    if(!/<article(?:\s|>)/i.test(html)||!/<\/body>/i.test(html))return response;
+    const isArticleDocument=/<article(?:\s|>)/i.test(html)||(/<main(?:\s|>)/i.test(html)&&/@type"\s*:\s*"(?:Article|NewsArticle|BlogPosting)"/i.test(html));
+    if(!isArticleDocument||!/<\/body>/i.test(html))return response;
     const headers=new Headers(response.headers);
     headers.delete('content-length');
     headers.delete('content-encoding');
     headers.delete('content-md5');
     headers.delete('etag');
-    let enhanced=html;
+    let enhanced=html.replace(/\/articles\/engagement\.js(?:\?[^"'\\s>]*)?/gi,'/articles/engagement.js?v=20261204-all-pages');
     if(!enhanced.toLowerCase().includes('/articles/engagement.js'))enhanced=enhanced.replace(/<\/body>/i,'<script src="/articles/engagement.js?v=20261204-all-pages" defer></script></body>');
     if(!enhanced.toLowerCase().includes('/articles/article-shell.css'))enhanced=enhanced.replace(/<\/head>/i,'<link rel="stylesheet" href="/articles/article-shell.css?v=20261204-all-pages"></head>');
     if(!enhanced.toLowerCase().includes('/articles/article-shell.js'))enhanced=enhanced.replace(/<\/body>/i,'<script src="/articles/article-shell.js?v=20261204-all-pages" defer></script></body>');
