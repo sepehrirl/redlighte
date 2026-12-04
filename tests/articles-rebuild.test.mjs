@@ -12,7 +12,8 @@ test('Articles rebuild homepage exposes editorial feed, topic filters and search
   }
   assert.match(html, /Redlighte Articles/);
   assert.match(html, /articles\.css\?v=20261204-actions/);
-  assert.match(html, /articles\.js\?v=20261204-actions/);\n  assert.match(html, /href="\/articles\/library\/"[^>]*aria-label="رفتن به کتابخانه شخصی"/);
+  assert.match(html, /articles\.js\?v=20261204-actions/);
+  assert.match(html, /href="\/articles\/library\/"[^>]*aria-label="رفتن به کتابخانه شخصی"/);
 });
 
 test('Articles feed tolerates a failed registry and safely normalizes duplicate slugs', () => {
