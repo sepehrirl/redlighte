@@ -89,7 +89,7 @@ test('Messenger assets and Article PWA caches are refreshed', () => {
   assert.ok(articlesSw.includes('/articles/library/'));
   assert.ok(articlesSw.includes('/articles/library.js?v=1'));
   assert.ok(articlesSw.includes('/articles/library.css?v=1'));
-  assert.ok(articlesSw.includes('/articles/articles.css?v=20261204-rebuild'));
+  assert.ok(articlesSw.includes('/articles/articles.css?v=20261204-actions'));
   assert.ok(articlesSw.includes('/ecosystem-theme.js?v=3'));
   assert.match(messengerSw, /redlighte-messenger-shell-v9/);
   assert.ok(messengerSw.includes('/ecosystem-theme.js?v=3'));
