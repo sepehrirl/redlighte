@@ -22,15 +22,16 @@ async function enhanceArticlePage(response){
   if(!response||!response.ok||!contentType.includes('text/html'))return response;
   try{
     const html=await response.clone().text();
-    if(!html.includes('<article')||!html.includes('</body>'))return response;
+    if(!/<article(?:\\s|>)/i.test(html)||!/<\\/body>/i.test(html))return response;
     const headers=new Headers(response.headers);
     headers.delete('content-length');
     headers.delete('content-encoding');
+    headers.delete('content-md5');
     headers.delete('etag');
     let enhanced=html;
-    if(!enhanced.includes('/articles/engagement.js'))enhanced=enhanced.replace('</body>','<script src="/articles/engagement.js?v=20261204-rebuild" defer></script></body>');
-    if(!enhanced.includes('/articles/article-shell.css'))enhanced=enhanced.replace('</head>','<link rel="stylesheet" href="/articles/article-shell.css?v=20261204-rebuild"></head>');
-    if(!enhanced.includes('/articles/article-shell.js'))enhanced=enhanced.replace('</body>','<script src="/articles/article-shell.js?v=20261204-rebuild" defer></script></body>');
+    if(!enhanced.toLowerCase().includes('/articles/engagement.js'))enhanced=enhanced.replace(/<\\/body>/i,'<script src="/articles/engagement.js?v=20261204-all-pages" defer></script></body>');
+    if(!enhanced.toLowerCase().includes('/articles/article-shell.css'))enhanced=enhanced.replace(/<\\/head>/i,'<link rel="stylesheet" href="/articles/article-shell.css?v=20261204-all-pages"></head>');
+    if(!enhanced.toLowerCase().includes('/articles/article-shell.js'))enhanced=enhanced.replace(/<\\/body>/i,'<script src="/articles/article-shell.js?v=20261204-all-pages" defer></script></body>');
     return new Response(enhanced,{status:response.status,statusText:response.statusText,headers});
   }catch(error){
     console.error('ARTICLE_SHELL_INJECT_ERROR',error);
