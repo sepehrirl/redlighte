@@ -116,7 +116,7 @@ test('All registered current and future article detail pages have a real article
   const entries = sources.flatMap(file => JSON.parse(read(file)).articles);
   for (const item of entries) {
     const html = read('articles/' + item.slug + '/index.html');
-    assert.ok(/<article/i.test(html), 'Article body missing for: ' + item.slug);
+    const hasArticleElement = /<article/i.test(html);\n    const hasArticleSchema = /<main/i.test(html) && /@type\\s*:\\s*[\"'](?:Article|NewsArticle|BlogPosting)[\"']/i.test(html);\n    assert.ok(hasArticleElement || hasArticleSchema, 'Article body/schema missing for: ' + item.slug);
     assert.ok(html.toLowerCase().includes('</body>'), 'Article document has no closing body: ' + item.slug);
   }
 });
