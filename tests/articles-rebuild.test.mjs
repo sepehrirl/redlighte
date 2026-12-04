@@ -124,9 +124,25 @@ test('All registered current and future article detail pages have a real article
   }
 });
 
-test('Engagement controls render after article content instead of floating over the viewport', () => {
+test('Engagement controls stay fixed to the viewport bottom and reserve space for article content', () => {
   const source = read('articles/engagement.js');
   assert.ok(source.includes("article.insertAdjacentElement('afterend',mount)"));
-  assert.ok(source.includes('.rl-engagement{position:relative'));
-  assert.ok(!source.includes('.rl-engagement{position:fixed'));
+  assert.ok(source.includes('.rl-engagement{position:fixed'));
+  assert.ok(source.includes('bottom:calc(12px + env(safe-area-inset-bottom,0px))'));
+  assert.ok(source.includes('body.rl-has-fixed-engagement{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))'));
+  assert.ok(source.includes("document.body.classList.add('rl-has-fixed-engagement')"));
+  assert.doesNotMatch(source, /\.rl-engagement\{position:relative/);
+});
+
+test('Articles homepage quick actions filter topics, jump to feed/search and open personal library', () => {
+  const html = read('articles/index.html');
+  const script = read('articles/articles.js');
+  const css = read('articles/articles.css');
+  assert.match(html, /class="ra-actionbar"/);
+  assert.match(html, /href="\/articles\/library\/"[^>]*aria-label="رفتن به کتابخانه شخصی"/);
+  assert.match(script, /data-quick-category/);
+  assert.match(script, /data-quick-action/);
+  assert.match(script, /scrollIntoView/);
+  assert.match(script, /\$\('#search'\)\?\.focus\(\)/);
+  assert.match(css, /\.ra-actionbar\{position:sticky/);
 });
