@@ -7,12 +7,13 @@ const read = file => fs.readFileSync(file, 'utf8');
 
 test('Articles rebuild homepage exposes editorial feed, topic filters and search', () => {
   const html = read('articles/index.html');
-  for (const selector of ['id="filters"', 'id="search"', 'id="featured"', 'id="articles"', 'id="empty"', 'id="latest"']) {
+  for (const selector of ['id="filters"', 'id="search"', 'id="featured"', 'id="articles"', 'id="empty"', 'id="latest"', 'class="ra-actionbar"', 'data-quick-action="latest"', 'data-quick-action="search"', 'data-quick-category="ai"']) {
     assert.ok(html.includes(selector), 'Missing homepage hook: ' + selector);
   }
   assert.match(html, /Redlighte Articles/);
-  assert.match(html, /articles\.css\?v=20261204-rebuild/);
-  assert.match(html, /articles\.js\?v=20261204-rebuild/);
+  assert.match(html, /articles\.css\?v=20261204-actions/);
+  assert.match(html, /articles\.js\?v=20261204-actions/);
+  assert.match(html, /href="\/articles\/library\/"[^>]*aria-label="رفتن به کتابخانه شخصی"/);
 });
 
 test('Articles feed tolerates a failed registry and safely normalizes duplicate slugs', () => {
@@ -44,7 +45,7 @@ test('Article reading shell parses and adds reading progress and a generated tab
 
 test('Articles PWA cache is versioned for the new home and reading shell', () => {
   const source = read('articles/sw.js');
-  assert.match(source, /redlighte-articles-v7/);
+  assert.match(source, /redlighte-articles-v8/);
   assert.match(source, /article-shell\.css/);
   assert.match(source, /article-shell\.js/);
   assert.doesNotThrow(() => new vm.Script(source));
@@ -124,9 +125,25 @@ test('All registered current and future article detail pages have a real article
   }
 });
 
-test('Engagement controls render after article content instead of floating over the viewport', () => {
+test('Engagement controls stay fixed to the viewport bottom and reserve space for article content', () => {
   const source = read('articles/engagement.js');
   assert.ok(source.includes("article.insertAdjacentElement('afterend',mount)"));
-  assert.ok(source.includes('.rl-engagement{position:relative'));
-  assert.ok(!source.includes('.rl-engagement{position:fixed'));
+  assert.ok(source.includes('.rl-engagement{position:fixed'));
+  assert.ok(source.includes('bottom:calc(12px + env(safe-area-inset-bottom,0px))'));
+  assert.ok(source.includes('body.rl-has-fixed-engagement{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))'));
+  assert.ok(source.includes("document.body.classList.add('rl-has-fixed-engagement')"));
+  assert.doesNotMatch(source, /\.rl-engagement\{position:relative/);
+});
+
+test('Articles homepage quick actions filter topics, jump to feed/search and open personal library', () => {
+  const html = read('articles/index.html');
+  const script = read('articles/articles.js');
+  const css = read('articles/articles.css');
+  assert.match(html, /class="ra-actionbar"/);
+  assert.match(html, /href="\/articles\/library\/"[^>]*aria-label="رفتن به کتابخانه شخصی"/);
+  assert.match(script, /data-quick-category/);
+  assert.match(script, /data-quick-action/);
+  assert.match(script, /scrollIntoView/);
+  assert.match(script, /\$\('#search'\)\?\.focus\(\)/);
+  assert.match(css, /\.ra-actionbar\{position:sticky/);
 });
