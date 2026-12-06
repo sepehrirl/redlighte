@@ -1,43 +1,43 @@
 # Redlighte Downloader
 
-Redlighte Downloader is part of the existing `sepehrirl/redlighte` repository and is intended to be served at:
-
-- Public route: `https://redlighte.ir/down`
-- Product files: `down/`
-- API prefix: `/api/downloader/`
-- Runtime: the existing Redlighte Cloudflare Worker and its `ASSETS` binding.
-- Authentication: the existing signed Redlighte account session; no separate account system.
+Redlighte Downloader belongs to the existing `sepehrirl/redlighte` repository and is designed for `https://redlighte.ir/down`. It reuses the current Redlighte account session.
 
 ## Implemented on the feature branch
 
-- Authenticated URL inspection with bounded HTML and Open Graph media discovery.
-- Direct image/video candidates from accessible HTML pages and direct media URLs.
-- A global FIFO queue backed by one Durable Object; one transfer lease may be active at a time.
-- Direct streaming to the browser, bounded transfer size, per-account and per-IP daily quotas, checkpoints, idle/absolute timeouts, and queued-job cancellation.
-- Per-account history, duplicate enqueue idempotency, queue expiry, and per-account/per-IP/global rate limits.
-- Cloudflare Worker Rate Limiting bindings and a WAF rule scoped to `/api/downloader/*`.
-- PWA assets and a Persian-first responsive interface.
+- Authenticated URL inspection and direct media discovery from accessible HTML and metadata.
+- Global FIFO Durable Object queue; only one transfer lease may be active.
+- Direct streaming, bounded size, per-account/IP quotas, checkpoints, idle/absolute timeouts, cancellation and private history.
+- Per-account/IP/global application counters and Cloudflare edge rate limiting.
+- Outbound media requests are routed through a dedicated, non-public Worker using the `global_fetch_strictly_public` compatibility flag. The main Worker no longer directly fetches user-supplied media URLs.
+- Both the main Worker and egress Worker reject private/reserved DNS answers, IP-literal hosts, credentials, unusual ports and redirects.
+- PWA assets and Persian-first responsive UI.
 
-## Supported scope and limitations
+## Important security boundary
 
-This first version extracts directly accessible media discoverable from HTML/metadata. It is not a headless browser. JavaScript-heavy pages may not expose media candidates. HLS/DASH quality selection, transcoding, and resumable Range downloads are not guaranteed. Redirects are rejected. DRM, CAPTCHA, paywalls, login requirements, and other access controls are not bypassed.
+The dedicated egress Worker isolates the global-fetch compatibility behavior from the main Redlighte Worker. Cloudflare documents `global_fetch_strictly_public` as routing global fetch requests as if they were made on the public Internet; it is not documented as an IP-pinning API. DNS is still preflighted separately from the actual outbound fetch. Therefore, this architecture materially reduces same-zone/private-origin SSRF exposure, but **DNS rebinding is not considered fully proven closed until Cloudflare runtime acceptance confirms the behavior**. Do not claim strict IP pinning.
 
-## Security and resource limits
+No DRM, CAPTCHA, paywall, login or other access-control bypass is implemented. JavaScript-heavy sites, adaptive HLS/DASH quality selection, transcoding and resumable Range downloads are not guaranteed.
 
-- HTTP/HTTPS only, standard ports, no URL credentials or IP-literal hosts.
-- DNS A/AAAA preflight rejects private and reserved answers.
-- 4 KiB JSON body cap, 1 MiB page cap, 12-second page-inspection timeout, and up to 30 media candidates per page.
-- 2 pending jobs/account, 5 pending jobs/source IP, 100 pending globally.
-- 512 MiB/transfer, 1 GiB/day/account, 5 GiB/day/source IP.
-- 15-minute absolute transfer timeout and 30-second idle timeout.
-- No Redlighte cookies or authorization headers are sent to third-party origins.
+## Free-plan quota limitation
 
-**Important release blocker:** DNS preflight does not pin the resolved address to the outbound socket. DNS rebinding/SSRF is not fully closed. A controlled egress or DNS-pinning layer and Cloudflare runtime acceptance are required before public launch. The Downloader is not production-ready or deployed.
+Cloudflare Workers Free has an account-wide limit of 100,000 Worker requests/day, 10 ms CPU/request and 50 external subrequests/request. All Workers in this account share the daily request allowance. Cloudflare rate-limit counters are per data center and do not provide a global counter across the entire network. Therefore, **a distributed flood cannot be mathematically prevented from consuming the shared Free-plan request quota by this application alone**.
 
-## Current release state
+The only Cloudflare-native way to remove the 100,000/day ceiling is Workers Paid. That changes billing and must be approved by the account owner; no plan or billing change is performed by this project. Edge per-IP rules and application quotas reduce abuse but are not a global distributed-attack guarantee.
+
+## Deployment order
+
+1. Merge the reviewed PR.
+2. Deploy the isolated egress Worker first: `npx wrangler deploy --config down/egress.wrangler.jsonc`.
+3. Deploy the main Worker with its new service binding and Durable Object migration: `npx wrangler deploy`.
+4. Run signed-in browser, private-address/DNS-rebinding, disconnect, multi-user queue and mobile acceptance tests.
+5. Only then enable public Downloader use.
+
+The egress Worker has `workers_dev=false`, no custom route and no preview URL. It is intended to be reachable only through the main Worker's service binding.
+
+## Release state
 
 - Branch: `feat/redlighte-downloader-down-route`
-- Pull request: [#51](https://github.com/sepehrirl/redlighte/pull/51), still Draft.
-- The production Worker does not yet have the `DOWNLOAD_QUEUE` Durable Object binding or Downloader Worker Rate Limiting bindings.
-- No production Worker deployment or route activation has been performed.
-- Changes are restricted to Downloader files and the minimum existing Worker/config/test integration. No separate repository, subdomain, DNS change, secret change, or unrelated product rewrite is part of this work.
+- PR: #51, Draft and not merged.
+- Production Worker has not been updated with the egress service binding or Downloader Durable Object.
+- No production deploy, DNS change, secret change, plan/billing change or unrelated service modification has been performed.
+- Public launch remains blocked on verified SSRF runtime behavior, CI, branch reconciliation and a decision about Free-plan shared-quota risk.
