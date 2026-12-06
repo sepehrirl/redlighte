@@ -51,13 +51,22 @@
             <input id="source-url" name="url" type="url" inputmode="url" autocomplete="url" placeholder="https://example.com/page" required>
             <button id="inspect-button" type="submit" class="primary-button" disabled>بررسی لینک</button>
           </div>
-          <p class="field-hint">رابط و اتصال حساب آماده شده؛ موتور استخراج و صف جهانی در مرحله بعد متصل می‌شوند.</p>
+          <p class="field-hint">لینک بررسی می‌شود؛ رسانه‌های قابل‌دسترسی وارد صف مشترک دانلود می‌شوند.</p>
         </form>
         <div class="feature-grid">
-          <article class="feature-card"><span>▣</span><b>تصویر و ویدیو</b><small>تمرکز روی رسانه‌های تصویری</small></article>
-          <article class="feature-card"><span>≋</span><b>صف جهانی</b><small>یک انتقال فعال در هر لحظه</small></article>
+          <article class="feature-card"><span>▣</span><b>تصویر و ویدیو</b><small>رسانه‌های قابل‌دسترسی صفحه</small></article>
+          <article class="feature-card"><span>≋</span><b>صف جهانی</b><small>فقط یک انتقال فعال</small></article>
           <article class="feature-card"><span>◷</span><b>تاریخچه شخصی</b><small>مخصوص حساب خودت</small></article>
         </div>
+        <section id="results-panel" class="results-panel" aria-live="polite" hidden>
+          <div class="results-head"><h3>رسانه‌های پیدا شده</h3><span id="job-state" class="auth-state"></span></div>
+          <p id="queue-status" class="field-hint"></p>
+          <div id="media-list" class="media-list"></div>
+        </section>
+        <section id="history-panel" class="history-panel" hidden>
+          <div class="results-head"><h3>تاریخچه دانلودها</h3><button id="refresh-history" type="button" class="text-button">بروزرسانی</button></div>
+          <div id="history-list" class="history-list"></div>
+        </section>
       </div>
       <div id="error-panel" class="notice error" role="status" hidden></div>
       <div id="status-panel" class="notice" role="status" hidden></div>
