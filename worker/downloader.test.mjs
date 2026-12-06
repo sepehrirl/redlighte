@@ -177,3 +177,37 @@ test('enforces a one-gigabyte daily transfer quota per account', async () => {
   assert.equal((await callQueue(queue, '/release', { id: first.id, username: 'quota', status: 'completed', bytes: 1 })).status, 200);
   assert.equal((await callQueue(queue, '/claim', { id: second.id, username: 'quota' })).status, 429);
 });
+
+
+test('applies an IP-level burst limit across different accounts', async () => {
+  const queue = new DownloaderQueueDurableObject({ storage: new MemoryStorage() });
+  const results = [];
+  for (let i = 0; i < 20; i++) {
+    results.push(await callQueue(queue, '/rate-limit', { username: 'account-' + i, action: 'inspect', clientKey: 'same-client' }));
+  }
+  assert.equal(results.filter(result => result.status === 200).length, 15);
+  assert.equal(results.filter(result => result.status === 429).length, 5);
+});
+
+test('keeps global rate-limit buckets when old per-user buckets are pruned', async () => {
+  const storage = new MemoryStorage();
+  const now = Date.now();
+  const buckets = Array.from({ length: 5001 }, (_, index) => ({
+    key: 'old-user-' + index + ':inspect', windowStart: now, count: 1
+  }));
+  buckets.push({ key: 'global:inspect', windowStart: now, count: 60 });
+  await storage.put('rateLimits', buckets);
+  const queue = new DownloaderQueueDurableObject({ storage });
+  const result = await callQueue(queue, '/rate-limit', { username: 'new-user', action: 'inspect' });
+  assert.equal(result.status, 429);
+  assert.ok((await storage.get('rateLimits')).some(item => item.key === 'global:inspect' && item.count === 60));
+});
+
+test('claims enforce the per-download 512 MiB ceiling', async () => {
+  const queue = new DownloaderQueueDurableObject({ storage: new MemoryStorage() });
+  const job = { id: crypto.randomUUID(), username: 'bounded', url: 'https://cdn.example.com/a.mp4', kind: 'video', filename: 'a.mp4', createdAt: Date.now() };
+  assert.equal((await callQueue(queue, '/enqueue', job)).status, 201);
+  const claim = await callQueue(queue, '/claim', { id: job.id, username: 'bounded' });
+  assert.equal(claim.status, 200);
+  assert.equal(claim.data.maxBytes, 512 * 1024 * 1024);
+});
