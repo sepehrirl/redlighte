@@ -258,6 +258,7 @@ async function inspectHlsCandidate(candidate, env) {
     }
     candidate.downloadable = true;
     candidate.format = 'hls-mpegts';
+    candidate.qualityLabel = 'HLS · MPEG-TS';
     candidate.filename = createDownloadFilename(candidate.url).replace(/\.m3u8$/i, '.ts');
     candidate.hls = { type: 'media', duration: manifest.duration, segments: manifest.segments.length, container: 'mpegts' };
     candidate.reason = null;
