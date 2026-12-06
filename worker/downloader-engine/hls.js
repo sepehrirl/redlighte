@@ -50,9 +50,7 @@ export function parseHlsManifest(input, manifestUrl, isSafeUrl) {
   let endList = false;
   let encrypted = false;
   let independentSegments = false;
-  let hasInitializationMap = false;
-  let hasByteRange = false;
-  let hasLowLatencyParts = false;
+  let hasDiscontinuities = false;
 
   for (const line of lines.slice(1)) {
     if (!line) continue;
@@ -69,18 +67,15 @@ export function parseHlsManifest(input, manifestUrl, isSafeUrl) {
     if (line.startsWith('#EXT-X-MAP:')) {
       const attrs = parseAttributeList(line.slice(line.indexOf(':') + 1));
       if (attrs.uri) resolveHttpUrl(attrs.uri, base.href, isSafeUrl);
-      hasInitializationMap = true;
       addFeature(unsupportedFeatures, 'initialization-map');
       continue;
     }
     if (line.startsWith('#EXT-X-BYTERANGE:')) {
-      hasByteRange = true;
       addFeature(unsupportedFeatures, 'byte-range');
       continue;
     }
     if (line.startsWith('#EXT-X-PART:') || line.startsWith('#EXT-X-PRELOAD-HINT:') ||
         line.startsWith('#EXT-X-SERVER-CONTROL:')) {
-      hasLowLatencyParts = true;
       addFeature(unsupportedFeatures, 'low-latency-parts');
       if (line.startsWith('#EXT-X-PART:') || line.startsWith('#EXT-X-PRELOAD-HINT:')) {
         const attrs = parseAttributeList(line.slice(line.indexOf(':') + 1));
@@ -98,6 +93,17 @@ export function parseHlsManifest(input, manifestUrl, isSafeUrl) {
       const raw = line.slice(line.indexOf(':') + 1).split(',')[0];
       const parsed = Number(raw);
       pendingDuration = Number.isFinite(parsed) && parsed >= 0 ? parsed : 0;
+      continue;
+    }
+    if (line.startsWith('#EXT-X-MEDIA:')) {
+      const attrs = parseAttributeList(line.slice(line.indexOf(':') + 1));
+      if (attrs.uri) resolveHttpUrl(attrs.uri, base.href, isSafeUrl);
+      addFeature(unsupportedFeatures, 'alternate-renditions');
+      continue;
+    }
+    if (line === '#EXT-X-DISCONTINUITY') {
+      hasDiscontinuities = true;
+      addFeature(unsupportedFeatures, 'discontinuities');
       continue;
     }
     if (line === '#EXT-X-ENDLIST') { endList = true; continue; }
@@ -129,6 +135,7 @@ export function parseHlsManifest(input, manifestUrl, isSafeUrl) {
   }
 
   if (pendingVariant) throw new TypeError('HLS variant is missing its playlist URI.');
+  if (encrypted) addFeature(unsupportedFeatures, 'encryption');
   if (variants.length) {
     return {
       type: 'master',
@@ -140,10 +147,7 @@ export function parseHlsManifest(input, manifestUrl, isSafeUrl) {
     };
   }
   if (!segments.length) throw new TypeError('HLS manifest contains no media segments or variants.');
-  if (encrypted) addFeature(unsupportedFeatures, 'encryption');
-  if (hasInitializationMap || hasByteRange || hasLowLatencyParts) {
-    // These layouts need a container-aware segment assembler; raw concatenation is unsafe.
-  }
+  if (!endList) addFeature(unsupportedFeatures, 'live-playlist');
   return {
     type: 'media',
     segments,
