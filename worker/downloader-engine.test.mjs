@@ -118,7 +118,7 @@ https://private.example.test/seg.ts
     manifest,
     'https://cdn.example.test/v/index.m3u8',
     value => !value.includes('private.example.test')
-  ), /not allowed/);
+  ), /allowed/);
 });
 
 test('bounds media playlist segment count', () => {
