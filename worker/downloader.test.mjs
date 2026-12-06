@@ -86,3 +86,41 @@ test('global queue enforces FIFO, one active stream, and per-account history pri
   assert.equal((await callQueue(queue, '/release', { id: first.id, username: 'alpha', status: 'completed' })).status, 200);
   assert.equal((await callQueue(queue, '/claim', { id: second.id, username: 'beta' })).status, 200);
 });
+
+
+test('limits inspection attempts per account and globally', async () => {
+  const queue = new DownloaderQueueDurableObject({ storage: new MemoryStorage() });
+  for (let i = 0; i < 5; i++) {
+    assert.equal((await callQueue(queue, '/rate-limit', { username: 'spammer', action: 'inspect' })).status, 200);
+  }
+  assert.equal((await callQueue(queue, '/rate-limit', { username: 'spammer', action: 'inspect' })).status, 429);
+  assert.equal((await callQueue(queue, '/rate-limit', { username: 'another-user', action: 'inspect' })).status, 200);
+});
+
+test('one account cannot occupy more than five pending queue slots', async () => {
+  const queue = new DownloaderQueueDurableObject({ storage: new MemoryStorage() });
+  for (let i = 0; i < 5; i++) {
+    const job = { id: crypto.randomUUID(), username: 'one-user', url: 'https://cdn.example.com/a.mp4', kind: 'video', filename: 'a.mp4', createdAt: Date.now() };
+    assert.equal((await callQueue(queue, '/enqueue', job)).status, 201);
+  }
+  const sixth = { id: crypto.randomUUID(), username: 'one-user', url: 'https://cdn.example.com/b.mp4', kind: 'video', filename: 'b.mp4', createdAt: Date.now() };
+  assert.equal((await callQueue(queue, '/enqueue', sixth)).status, 429);
+});
+
+test('queue history is pruned to fifty terminal jobs per account', async () => {
+  const storage = new MemoryStorage();
+  const oldJobs = Array.from({ length: 75 }, (_, index) => ({
+    id: crypto.randomUUID(), username: 'history-user', url: 'https://cdn.example.com/a.mp4',
+    kind: 'video', filename: 'a.mp4', status: 'completed', createdAt: Date.now() - index * 1000
+  }));
+  await storage.put('jobs', oldJobs);
+  const queue = new DownloaderQueueDurableObject({ storage });
+  const next = { id: crypto.randomUUID(), username: 'history-user', url: 'https://cdn.example.com/b.mp4', kind: 'video', filename: 'b.mp4', createdAt: Date.now() };
+  assert.equal((await callQueue(queue, '/enqueue', next)).status, 201);
+  const stored = await storage.get('jobs');
+  assert.equal(stored.filter(job => job.username === 'history-user' && job.status !== 'queued' && job.status !== 'downloading').length, 50);
+});
+
+test('rejects downloader URLs longer than the configured bound', () => {
+  assert.equal(isSafeDownloaderUrl('https://example.com/' + 'a'.repeat(2100)), false);
+});
