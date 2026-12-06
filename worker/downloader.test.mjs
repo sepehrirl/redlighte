@@ -310,3 +310,34 @@ test('persists transfer checkpoints so a Worker restart cannot reset daily usage
   assert.equal(secondClaim.status, 200);
   assert.equal(secondClaim.data.maxBytes, dailyAllowance - checkpointBytes - 1024);
 });
+
+
+test('unauthenticated downloader floods are throttled by the IP edge limiter before session work', async () => {
+  let ipRequests = 0;
+  let sessionChecks = 0;
+  const env = {
+    DOWNLOADER_IP_EDGE_LIMITER: {
+      limit: async () => ({ success: ++ipRequests <= 3 })
+    }
+  };
+  const statuses = [];
+  for (let i = 0; i < 4; i++) {
+    const request = new Request('https://redlighte.ir/api/downloader/inspect', {
+      method: 'POST',
+      headers: {
+        Origin: 'https://redlighte.ir',
+        'Sec-Fetch-Site': 'same-origin',
+        'CF-Connecting-IP': '198.51.100.11',
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ url: 'https://example.com' })
+    });
+    const response = await handleDownloader(request, env, new URL(request.url), async () => {
+      sessionChecks++;
+      return null;
+    });
+    statuses.push(response.status);
+  }
+  assert.deepEqual(statuses, [401, 401, 401, 429]);
+  assert.equal(sessionChecks, 3);
+});
