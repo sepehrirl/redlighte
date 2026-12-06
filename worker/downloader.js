@@ -15,6 +15,60 @@ export function isSafeDownloaderUrl(value) {
   return true;
 }
 
+function isPublicIPv4(value) {
+  const parts = value.split('.').map(Number);
+  if (parts.length !== 4 || parts.some(part => !Number.isInteger(part) || part < 0 || part > 255)) return false;
+  const [a, b] = parts;
+  if (a === 0 || a === 10 || a === 127 || a >= 224) return false;
+  if (a === 169 && b === 254) return false;
+  if (a === 172 && b >= 16 && b <= 31) return false;
+  if (a === 192 && (b === 168 || (b === 0 && parts[2] === 0) || (b === 0 && parts[2] === 2) || (b === 0 && parts[2] === 2) || (b === 51 && parts[2] === 100))) return false;
+  if (a === 100 && b >= 64 && b <= 127) return false;
+  if (a === 198 && (b === 18 || b === 19 || (b === 51 && parts[2] === 100))) return false;
+  if (a === 203 && b === 0 && parts[2] === 113) return false;
+  return true;
+}
+function isPublicIPv6(value) {
+  const input = value.toLowerCase().split('%')[0];
+  if (input.includes('.')) {
+    const last = input.slice(input.lastIndexOf(':') + 1);
+    if (!isPublicIPv4(last)) return false;
+  }
+  const halves = input.split('::');
+  if (halves.length > 2) return false;
+  const left = halves[0] ? halves[0].split(':') : [];
+  const right = halves[1] ? halves[1].split(':') : [];
+  const groups = [...left, ...Array(Math.max(0, 8 - left.length - right.length)).fill('0'), ...right];
+  if (groups.length !== 8 || groups.some(group => !/^[0-9a-f]{1,4}$/.test(group))) return false;
+  const first = parseInt(groups[0], 16);
+  if (groups.every(group => group === '0')) return false;
+  if (groups.slice(0, 7).every(group => group === '0') && groups[7] === '1') return false;
+  if ((first & 0xfe00) === 0xfc00 || (first & 0xffc0) === 0xfe80 || (first & 0xff00) === 0xff00) return false;
+  if (first === 0x2001 && parseInt(groups[1], 16) === 0x0db8) return false;
+  if (groups.slice(0, 5).every(group => group === '0') && groups[5] === 'ffff') {
+    const v4 = [parseInt(groups[6], 16) >> 8, parseInt(groups[6], 16) & 255, parseInt(groups[7], 16) >> 8, parseInt(groups[7], 16) & 255].join('.');
+    return isPublicIPv4(v4);
+  }
+  return true;
+}
+async function assertPublicDestination(value) {
+  const url = new URL(value);
+  if (!isSafeDownloaderUrl(url.href)) throw new Error('آدرس مقصد برای امنیت قابل‌دسترسی نیست.');
+  const host = url.hostname;
+  const query = async type => {
+    const endpoint = 'https://cloudflare-dns.com/dns-query?name=' + encodeURIComponent(host) + '&type=' + type;
+    const response = await fetch(endpoint, { headers: { Accept: 'application/dns-json' }, signal: AbortSignal.timeout(4000) });
+    if (!response.ok) throw new Error('بررسی DNS مقصد انجام نشد.');
+    const data = await response.json();
+    if (data.Status !== 0) throw new Error('نام دامنه قابل resolve نیست.');
+    return (data.Answer || []).filter(answer => answer.type === (type === 'A' ? 1 : 28)).map(answer => answer.data);
+  };
+  const [ipv4, ipv6] = await Promise.all([query('A'), query('AAAA')]);
+  if (!ipv4.length && !ipv6.length) throw new Error('برای این دامنه IP عمومی پیدا نشد.');
+  if (ipv4.some(address => !isPublicIPv4(address)) || ipv6.some(address => !isPublicIPv6(address))) {
+    throw new Error('این دامنه به یک مقصد خصوصی یا رزروشده اشاره می‌کند و مسدود شد.');
+  }
+}
 export function createDownloadFilename(value) {
   try {
     const url = new URL(value);
@@ -76,6 +130,7 @@ function reply(data, status, request) {
   return new Response(JSON.stringify(data), { status, headers: { ...cors(request), 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
 }
 async function inspectPage(pageUrl) {
+  await assertPublicDestination(pageUrl);
   const response = await fetch(pageUrl, {
     method: 'GET',
     redirect: 'manual',
@@ -157,6 +212,7 @@ export async function handleDownloader(request, env, url, getSession) {
         if (!response.ok) return reply(claim, response.status, request);
         let upstream;
         try {
+          await assertPublicDestination(claim.url);
           upstream = await fetch(claim.url, { method: 'GET', redirect: 'manual', headers: { Accept: '*/*' }, signal: AbortSignal.timeout(STREAM_TIMEOUT_MS) });
           if (upstream.status >= 300 && upstream.status < 400) throw new Error('تغییرمسیر رسانه به دلایل امنیتی پشتیبانی نمی‌شود.');
           if (!upstream.ok || !upstream.body) throw new Error('دریافت رسانه ناموفق بود.');
