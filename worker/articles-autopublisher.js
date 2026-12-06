@@ -169,10 +169,8 @@ function parseFeed(xml, feed) {
 
 function readTag(block, tag) {
   const match = block.match(new RegExp('<' + tag + '\\b[^>]*>([\\s\\S]*?)<\\/' + tag + '>', 'i'));
-  return match?.[1]?.replace(/^<!\\[CDATA\\[/, '').replace(/\\]\\]>$/, '').trim() || '';
+  return match?.[1]?.replace(/^<!\[CDATA\[/, '').replace(/\]\]>$/, '').trim() || '';
 }
-}
-
 function cleanText(value) {
   return decodeEntities(String(value || '').replace(/<script\b[\s\S]*?<\/script>/gi, ' ').replace(/<style\b[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ')).trim();
 }
