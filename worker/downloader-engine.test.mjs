@@ -141,3 +141,71 @@ seg-1.ts
     value => !value.includes('private.example.test')
   ), /allowed/);
 });
+
+
+test('marks only bounded unencrypted VOD MPEG-TS playlists as transferable', () => {
+  const manifest = `#EXTM3U
+#EXTINF:4,
+one.ts
+#EXTINF:4,
+two.ts
+#EXT-X-ENDLIST
+`;
+  const result = parseHlsManifest(manifest, 'https://cdn.example.test/v/index.m3u8');
+  assert.equal(result.transferSupported, true);
+  assert.equal(result.container, 'mpegts');
+});
+
+test('does not mark live, encrypted, fMP4, or non-TS playlists as transferable', () => {
+  const live = parseHlsManifest('#EXTM3U\n#EXTINF:4,\none.ts', 'https://cdn.example.test/live.m3u8');
+  const encrypted = parseHlsManifest('#EXTM3U\n#EXT-X-KEY:METHOD=AES-128,URI="key"\n#EXTINF:4,\none.ts\n#EXT-X-ENDLIST', 'https://cdn.example.test/e.m3u8');
+  const fmp4 = parseHlsManifest('#EXTM3U\n#EXT-X-MAP:URI="init.mp4"\n#EXTINF:4,\none.m4s\n#EXT-X-ENDLIST', 'https://cdn.example.test/f.m3u8');
+  const mp4 = parseHlsManifest('#EXTM3U\n#EXTINF:4,\none.mp4\n#EXT-X-ENDLIST', 'https://cdn.example.test/m.m3u8');
+  assert.equal(live.transferSupported, false);
+  assert.equal(encrypted.transferSupported, false);
+  assert.equal(fmp4.transferSupported, false);
+  assert.equal(mp4.transferSupported, false);
+});
+
+test('streams HLS MPEG-TS segments sequentially without buffering the complete output', async () => {
+  const { createHlsSegmentStream } = await import('./downloader-engine/index.js');
+  const manifest = parseHlsManifest('#EXTM3U\n#EXTINF:2,\none.ts\n#EXTINF:2,\ntwo.ts\n#EXT-X-ENDLIST', 'https://cdn.example.test/v/index.m3u8');
+  const requested = [];
+  const stream = createHlsSegmentStream(manifest, async url => {
+    requested.push(url);
+    return new Response(url.endsWith('one.ts') ? new Uint8Array([1, 2]) : new Uint8Array([3, 4]), {
+      status: 200, headers: { 'Content-Type': 'video/mp2t' }
+    });
+  }, { maxBytes: 16 });
+  const reader = stream.getReader();
+  const output = [];
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    output.push(...value);
+  }
+  assert.deepEqual(output, [1, 2, 3, 4]);
+  assert.deepEqual(requested, manifest.segments.map(item => item.url));
+});
+
+test('stops HLS transfer when a segment is not a successful media response', async () => {
+  const { createHlsSegmentStream } = await import('./downloader-engine/index.js');
+  const manifest = parseHlsManifest('#EXTM3U\n#EXTINF:2,\none.ts\n#EXT-X-ENDLIST', 'https://cdn.example.test/v/index.m3u8');
+  const stream = createHlsSegmentStream(manifest, async () => new Response('redirect', { status: 302 }), { maxBytes: 16 });
+  await assert.rejects(async () => {
+    const reader = stream.getReader();
+    await reader.read();
+  }, /segment request failed/);
+});
+
+test('enforces the aggregate HLS transfer byte ceiling', async () => {
+  const { createHlsSegmentStream } = await import('./downloader-engine/index.js');
+  const manifest = parseHlsManifest('#EXTM3U\n#EXTINF:2,\none.ts\n#EXT-X-ENDLIST', 'https://cdn.example.test/v/index.m3u8');
+  const stream = createHlsSegmentStream(manifest, async () => new Response(new Uint8Array(9), {
+    status: 200, headers: { 'Content-Type': 'video/mp2t' }
+  }), { maxBytes: 8 });
+  await assert.rejects(async () => {
+    const reader = stream.getReader();
+    while (!(await reader.read()).done) {}
+  }, /transfer size limit/);
+});
