@@ -84,6 +84,8 @@ jobs:
           for file in worker/*.js; do
             node --input-type=module --check < "$file"
           done
+          node --check down/app.js
+          node --check down/sw.js
           node --check articles/library.js
           node --check articles/engagement.js
           node --check articles/sw.js
