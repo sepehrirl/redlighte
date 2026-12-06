@@ -1,4 +1,4 @@
-import { extractHtml5MediaCandidates } from './downloader-engine/html5.js';
+import { extractRegisteredMedia } from './downloader-engine/builtins.js';
 const MAX_PAGE_BYTES = 1_000_000;
 const MAX_MEDIA_ITEMS = 30;
 const MAX_QUEUE_ITEMS = 100;
@@ -132,7 +132,7 @@ export function extractMediaCandidates(html, pageUrl) {
     let match;
     while ((match = pattern.exec(html)) && found.size < MAX_MEDIA_ITEMS) add(match[1], kind, source);
   }
-  for (const item of extractHtml5MediaCandidates(html, pageUrl, isSafeDownloaderUrl)) {
+  for (const item of extractRegisteredMedia(html, pageUrl, isSafeDownloaderUrl)) {
     if (found.size >= MAX_MEDIA_ITEMS) break;
     if (!found.has(item.url)) found.set(item.url, item);
   }
