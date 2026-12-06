@@ -105,14 +105,14 @@ test('limits inspection attempts per account and globally', async () => {
   assert.equal((await callQueue(queue, '/rate-limit', { username: 'another-user', action: 'inspect' })).status, 200);
 });
 
-test('one account cannot occupy more than five pending queue slots', async () => {
+test('one account cannot occupy more than two pending queue slots', async () => {
   const queue = new DownloaderQueueDurableObject({ storage: new MemoryStorage() });
-  for (let i = 0; i < 5; i++) {
-    const job = { id: crypto.randomUUID(), username: 'one-user', url: 'https://cdn.example.com/a.mp4', kind: 'video', filename: 'a.mp4', createdAt: Date.now() };
+  for (let i = 0; i < 2; i++) {
+    const job = { id: crypto.randomUUID(), username: 'one-user', clientKey: 'ip-one', url: 'https://cdn.example.com/a.mp4', kind: 'video', filename: 'a.mp4', createdAt: Date.now() };
     assert.equal((await callQueue(queue, '/enqueue', job)).status, 201);
   }
-  const sixth = { id: crypto.randomUUID(), username: 'one-user', url: 'https://cdn.example.com/b.mp4', kind: 'video', filename: 'b.mp4', createdAt: Date.now() };
-  assert.equal((await callQueue(queue, '/enqueue', sixth)).status, 429);
+  const third = { id: crypto.randomUUID(), username: 'one-user', clientKey: 'ip-one', url: 'https://cdn.example.com/b.mp4', kind: 'video', filename: 'b.mp4', createdAt: Date.now() };
+  assert.equal((await callQueue(queue, '/enqueue', third)).status, 429);
 });
 
 test('queue history is pruned to fifty terminal jobs per account', async () => {
@@ -254,7 +254,7 @@ test('abandons queued jobs after forty-eight hours and frees queue capacity', as
 });
 
 
-test('the public Worker API throttles one account sending one hundred enqueue requests', async () => {
+test('the public Worker API throttles one account sending one hundred enqueue requests concurrently', async () => {
   const queue = new DownloaderQueueDurableObject({ storage: new MemoryStorage() });
   const stub = { fetch: (input, init) => queue.fetch(new Request(input, init)) };
   const userCounts = new Map();
@@ -269,8 +269,7 @@ test('the public Worker API throttles one account sending one hundred enqueue re
     DOWNLOADER_USER_EDGE_LIMITER: makeLimiter(userCounts),
     DOWNLOADER_IP_EDGE_LIMITER: makeLimiter(ipCounts)
   };
-  const statuses = [];
-  for (let i = 0; i < 100; i++) {
+  const responses = await Promise.all(Array.from({ length: 100 }, async (_, i) => {
     const request = new Request('https://redlighte.ir/api/downloader/jobs', {
       method: 'POST',
       headers: {
@@ -282,10 +281,10 @@ test('the public Worker API throttles one account sending one hundred enqueue re
       body: JSON.stringify({ mediaUrl: 'https://cdn.example.com/video.mp4', kind: 'video' })
     });
     const response = await handleDownloader(request, env, new URL(request.url), async () => ({ username: 'load-test-user' }));
-    statuses.push(response.status);
-  }
-  assert.equal(statuses.filter(status => status === 201).length, 5);
-  assert.equal(statuses.filter(status => status === 429).length, 95);
+    return response.status;
+  }));
+  assert.equal(responses.filter(status => status === 201).length, 2);
+  assert.equal(responses.filter(status => status === 429).length, 98);
 });
 
 
@@ -381,7 +380,7 @@ test('stale stream recovery accounts for uncheckpointed bytes conservatively', a
   const recovered = await callQueue(queue, '/queue', { username: job.username });
   assert.equal(recovered.data.jobs[0].status, 'interrupted');
   assert.equal((await storage.get('active')), undefined);
-  assert.equal((await storage.get('dailyUsage:' + job.username)).bytes, 32 * 1024 * 1024);
+  assert.equal((await storage.get('dailyUsage:' + job.username)).bytes, 64 * 1024 * 1024);
 });
 
 test('stream checkpoint interval stays within the Free-plan subrequest budget', async () => {
