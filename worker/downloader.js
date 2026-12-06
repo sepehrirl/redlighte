@@ -1,4 +1,5 @@
 import { extractRegisteredMedia } from './downloader-engine/builtins.js';
+import { parseHlsManifest, createHlsSegmentStream } from './downloader-engine/hls.js';
 const MAX_PAGE_BYTES = 1_000_000;
 const MAX_MEDIA_ITEMS = 30;
 const MAX_QUEUE_ITEMS = 100;
@@ -12,6 +13,7 @@ const MAX_DAILY_USER_BYTES = 1024 * 1024 * 1024;
 const MAX_DAILY_IP_BYTES = 5 * 1024 * 1024 * 1024;
 const STREAM_TIMEOUT_MS = 15 * 60 * 1000;
 const STREAM_IDLE_TIMEOUT_MS = 30_000;
+const MAX_HLS_MANIFEST_BYTES = 2 * 1024 * 1024;
 const QUEUED_JOB_TTL_MS = 6 * 60 * 60 * 1000;
 export const STREAM_CHECKPOINT_BYTES = 32 * 1024 * 1024;
 
@@ -197,6 +199,75 @@ async function fetchDownloaderEgress(env, target, { method = 'GET', accept = '*/
   });
 }
 
+async function readBoundedText(response, maxBytes) {
+  const declared = Number(response.headers.get('content-length') || 0);
+  if (declared > maxBytes) {
+    await response.body?.cancel().catch(() => {});
+    throw new Error('حجم فهرست استریم بیش از حد مجاز است.');
+  }
+  const reader = response.body?.getReader();
+  if (!reader) throw new Error('فهرست استریم قابل خواندن نیست.');
+  const chunks = [];
+  let size = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      size += value.byteLength;
+      if (size > maxBytes) {
+        await reader.cancel();
+        throw new Error('حجم فهرست استریم بیش از حد مجاز است.');
+      }
+      chunks.push(value);
+    }
+  } finally { reader.releaseLock(); }
+  const bytes = new Uint8Array(size);
+  let offset = 0;
+  for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
+  return new TextDecoder().decode(bytes);
+}
+
+async function inspectHlsCandidate(candidate, env) {
+  try {
+    await assertPublicDestination(candidate.url);
+    const response = await fetchDownloaderEgress(env, candidate.url, {
+      method: 'GET',
+      accept: 'application/vnd.apple.mpegurl,application/x-mpegURL,*/*;q=0.5',
+      signal: AbortSignal.timeout(12000)
+    });
+    if (response.status >= 300 && response.status < 400) {
+      await response.body?.cancel().catch(() => {});
+      throw new Error('تغییرمسیر Manifest مجاز نیست.');
+    }
+    if (!response.ok) throw new Error('دریافت Manifest ناموفق بود.');
+    const text = await readBoundedText(response, MAX_HLS_MANIFEST_BYTES);
+    const manifest = parseHlsManifest(text, candidate.url, isSafeDownloaderUrl);
+    if (manifest.type !== 'media' || !manifest.transferSupported) {
+      candidate.downloadable = false;
+      candidate.reason = manifest.type === 'master'
+        ? 'این لینک فهرست چندکیفیتی است؛ انتخاب کیفیت و دریافت variant در مرحله بعد اضافه می‌شود.'
+        : 'این استریم زنده، رمزگذاری‌شده یا دارای ساختار پیچیده است و فعلاً انتقال امن آن پشتیبانی نمی‌شود.';
+      candidate.hls = {
+        type: manifest.type,
+        variants: manifest.variants?.map(item => ({ height: item.height, bandwidth: item.bandwidth })) || [],
+        duration: manifest.duration || null,
+        encrypted: manifest.encrypted
+      };
+      return candidate;
+    }
+    candidate.downloadable = true;
+    candidate.format = 'hls-mpegts';
+    candidate.filename = createDownloadFilename(candidate.url).replace(/\.m3u8$/i, '.ts');
+    candidate.hls = { type: 'media', duration: manifest.duration, segments: manifest.segments.length, container: 'mpegts' };
+    candidate.reason = null;
+    return candidate;
+  } catch (error) {
+    candidate.downloadable = false;
+    candidate.reason = error.message || 'تحلیل استریم انجام نشد.';
+    return candidate;
+  }
+}
+
 async function inspectPage(pageUrl, env) {
   await assertPublicDestination(pageUrl);
   const response = await fetchDownloaderEgress(env, pageUrl, {
@@ -233,6 +304,9 @@ async function inspectPage(pageUrl, env) {
   const html = new TextDecoder().decode(bytes);
   const candidates = extractMediaCandidates(html, pageUrl);
   if (!candidates.length) throw new Error('رسانه قابل‌دسترسی پیدا نشد. ممکن است صفحه به JavaScript یا دسترسی خاص نیاز داشته باشد.');
+  for (const candidate of candidates) {
+    if (candidate.format === 'hls') await inspectHlsCandidate(candidate, env);
+  }
   return candidates;
 }
 
