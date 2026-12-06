@@ -54,6 +54,7 @@ export function isPublicIPv6(value) {
   const groups = [...left, ...Array(Math.max(0, 8 - left.length - right.length)).fill('0'), ...right];
   if (groups.length !== 8 || groups.some(group => !/^[0-9a-f]{1,4}$/.test(group))) return false;
   const first = parseInt(groups[0], 16);
+  if ((first & 0xe000) !== 0x2000) return false; // Only globally allocated unicast space
   if (groups.every(group => group === '0')) return false;
   if (groups.slice(0, 7).every(group => group === '0') && groups[7] === '1') return false;
   if ((first & 0xfe00) === 0xfc00 || (first & 0xffc0) === 0xfe80 || (first & 0xff00) === 0xff00) return false;
@@ -307,6 +308,7 @@ export async function handleDownloader(request, env, url, getSession) {
           if (length && /^\d+$/.test(length)) outHeaders.set('Content-Length', length);
           return new Response(stream.readable, { status: 200, headers: outHeaders });
         } catch (error) {
+          await upstream?.body?.cancel().catch(() => {});
           await queueCall(env, '/release', { id, username: session.username, status: 'interrupted', bytes: 0 }).catch(() => {});
           return reply({ error: error.message || 'خطا در انتقال رسانه.' }, 502, request);
         }
@@ -471,11 +473,13 @@ export class DownloaderQueueDurableObject {
       if (url.pathname === '/release' && request.method === 'POST') {
         if (active?.id === job.id && active.username === job.username) {
           const bytes = Math.max(0, Math.min(Number(body.bytes) || 0, active.maxBytes));
-          const usage = (await txn.get('dailyUsage') || {});
           const day = new Date(now).toISOString().slice(0, 10);
-          const current = usage[job.username]?.day === day ? usage[job.username].bytes : 0;
+          const storedUsage = (await txn.get('dailyUsage') || {});
+          const usage = Object.fromEntries(Object.entries(storedUsage).filter(([, value]) => value?.day === day));
+          const current = usage[job.username]?.bytes || 0;
           usage[job.username] = { day, bytes: Math.min(MAX_DAILY_USER_BYTES, current + bytes) };
-          await txn.put('dailyUsage', usage);
+          const boundedUsage = Object.keys(usage).length > 5000 ? Object.fromEntries(Object.entries(usage).slice(-5000)) : usage;
+          await txn.put('dailyUsage', boundedUsage);
           job.status = body.status === 'interrupted' ? 'interrupted' : 'completed';
           await txn.put('jobs', jobs);
           await txn.delete('active');
