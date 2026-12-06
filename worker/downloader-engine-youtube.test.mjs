@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { extractYouTubeMediaCandidates } from './downloader-engine/youtube.js';
+import { extractRegisteredMedia } from './downloader-engine/builtins.js';
 
 const safe = value => {
   try {
