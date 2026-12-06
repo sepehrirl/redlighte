@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { extractHtml5MediaCandidates } from './downloader-engine/html5.js';
+import { extractRegisteredMedia, listBuiltinExtractors } from './downloader-engine/builtins.js';
 
 const safe = value => {
   try {
@@ -34,4 +35,16 @@ test('deduplicates repeated media sources', () => {
   const html = '<video src="/movie.mp4"></video><source src="/movie.mp4">';
   const items = extractHtml5MediaCandidates(html, 'https://site.example.test/watch', safe);
   assert.equal(items.length, 1);
+});
+
+test('routes HTML page inspection through the registered built-in extractor', () => {
+  const html = '<video src="/clip.mp4"></video>';
+  const items = extractRegisteredMedia(html, 'https://media.example.test/watch', safe);
+  assert.equal(items.length, 1);
+  assert.equal(items[0].source, 'html5');
+  assert.deepEqual(listBuiltinExtractors().map(item => item.id), ['html5-media']);
+});
+
+test('does not route non-HTTP pages through a built-in extractor', () => {
+  assert.deepEqual(extractRegisteredMedia('<video src="/clip.mp4"></video>', 'javascript:alert(1)', safe), []);
 });
