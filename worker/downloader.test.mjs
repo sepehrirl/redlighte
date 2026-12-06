@@ -253,7 +253,18 @@ test('abandons queued jobs after forty-eight hours and frees queue capacity', as
 test('the public Worker API throttles one account sending one hundred enqueue requests', async () => {
   const queue = new DownloaderQueueDurableObject({ storage: new MemoryStorage() });
   const stub = { fetch: (input, init) => queue.fetch(new Request(input, init)) };
-  const env = { DOWNLOAD_QUEUE: { idFromName: () => 'global', get: () => stub } };
+  const userCounts = new Map();
+  const ipCounts = new Map();
+  const makeLimiter = counts => ({ limit: async ({ key }) => {
+    const count = (counts.get(key) || 0) + 1;
+    counts.set(key, count);
+    return { success: count <= 30 };
+  } });
+  const env = {
+    DOWNLOAD_QUEUE: { idFromName: () => 'global', get: () => stub },
+    DOWNLOADER_USER_EDGE_LIMITER: makeLimiter(userCounts),
+    DOWNLOADER_IP_EDGE_LIMITER: makeLimiter(ipCounts)
+  };
   const statuses = [];
   for (let i = 0; i < 100; i++) {
     const request = new Request('https://redlighte.ir/api/downloader/jobs', {
