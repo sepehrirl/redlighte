@@ -59,8 +59,9 @@ export function parseHlsManifest(input, manifestUrl, isSafeUrl) {
     }
     if (line.startsWith('#EXT-X-SESSION-KEY:') || line.startsWith('#EXT-X-KEY:')) {
       const attrs = parseAttributeList(line.slice(line.indexOf(':') + 1));
+      if (attrs.uri) resolveHttpUrl(attrs.uri, base.href, isSafeUrl);
       if ((attrs.method || '').toUpperCase() !== 'NONE') encrypted = true;
-      // Key URIs are intentionally never returned as downloadable media resources.
+      // Key URIs are validated but intentionally never returned as downloadable media resources.
       continue;
     }
     if (line.startsWith('#EXT-X-MAP:')) {
