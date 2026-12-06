@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parseFeed, renderMarkdown, countWords, validateDraft } from './articles-autopublisher.js';
+import { parseFeed, renderMarkdown, countWords, validateDraft, isRestrictedTopic } from './articles-autopublisher.js';
 
 test('RSS and Atom parser accepts only valid HTTPS links from the configured publisher', () => {
   const xml = `<?xml version="1.0"?><rss><channel>
@@ -37,4 +37,21 @@ test('Publisher rejects short or uncited articles and accepts a sufficiently det
   assert.equal(validateDraft(draft, 2), '');
   assert.match(validateDraft({ ...draft, body_markdown: '## کوتاه' }, 2), /length/);
   assert.match(validateDraft({ ...draft, body_markdown: '## متن\n\n' + longText }, 2), /citations/);
+});
+
+test('Publisher excludes restricted topic areas from source selection and final drafts', () => {
+  assert.equal(isRestrictedTopic('A new AI assistant model was announced'), false);
+  assert.equal(isRestrictedTopic('A report about missile technology'), true);
+  assert.equal(isRestrictedTopic('خبر تازه درباره هوش مصنوعی'), false);
+  assert.equal(isRestrictedTopic('گزارش درباره سلاح'), true);
+  const longText = Array.from({ length: 1100 }, () => 'واژه').join(' ');
+  const draft = {
+    title: 'تحلیل جامع یک تحول مهم در دنیای فناوری',
+    description: 'این توضیح به اندازه کافی طولانی است تا موضوع مقاله را روشن کند و زمینه و اهمیت آن را برای مخاطبان فارسی زبان توضیح دهد.',
+    slug: 'major-technology-development',
+    category: 'technology',
+    tags: ['فناوری', 'تحلیل', 'هوش مصنوعی'],
+    body_markdown: '## مقدمه\\n\\n[S1] ' + longText + '\\n\\n### بررسی بیشتر\\n\\n[S2]'
+  };
+  assert.match(validateDraft({ ...draft, title: 'تحلیل درباره یک موضوع ممنوع' }, 2), /restricted/);
 });
