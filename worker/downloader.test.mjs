@@ -108,7 +108,7 @@ test('limits inspection attempts per account and globally', async () => {
 test('one account cannot occupy more than two pending queue slots', async () => {
   const queue = new DownloaderQueueDurableObject({ storage: new MemoryStorage() });
   for (let i = 0; i < 2; i++) {
-    const job = { id: crypto.randomUUID(), username: 'one-user', clientKey: 'ip-one', url: 'https://cdn.example.com/a.mp4', kind: 'video', filename: 'a.mp4', createdAt: Date.now() };
+    const job = { id: crypto.randomUUID(), username: 'one-user', clientKey: 'ip-one', url: 'https://cdn.example.com/a' + i + '.mp4', kind: 'video', filename: 'a' + i + '.mp4', createdAt: Date.now() };
     assert.equal((await callQueue(queue, '/enqueue', job)).status, 201);
   }
   const third = { id: crypto.randomUUID(), username: 'one-user', clientKey: 'ip-one', url: 'https://cdn.example.com/b.mp4', kind: 'video', filename: 'b.mp4', createdAt: Date.now() };
@@ -223,7 +223,7 @@ test('claims enforce the per-download 512 MiB ceiling', async () => {
 test('caps the global pending queue at one hundred jobs', async () => {
   const queue = new DownloaderQueueDurableObject({ storage: new MemoryStorage() });
   for (let i = 0; i < 100; i++) {
-    const job = { id: crypto.randomUUID(), username: 'user-' + i, url: 'https://cdn.example.com/a.mp4', kind: 'video', filename: 'a.mp4', createdAt: Date.now() + i };
+    const job = { id: crypto.randomUUID(), username: 'user-' + i, clientKey: 'ip-' + i, url: 'https://cdn.example.com/a.mp4', kind: 'video', filename: 'a.mp4', createdAt: Date.now() + i };
     assert.equal((await callQueue(queue, '/enqueue', job)).status, 201);
   }
   const overflow = { id: crypto.randomUUID(), username: 'last-user', url: 'https://cdn.example.com/b.mp4', kind: 'video', filename: 'b.mp4', createdAt: Date.now() + 200 };
@@ -278,7 +278,7 @@ test('the public Worker API throttles one account sending one hundred enqueue re
         'CF-Connecting-IP': '198.51.100.10',
         'Content-Type': 'application/json'
       },
-      body: JSON.stringify({ mediaUrl: 'https://cdn.example.com/video.mp4', kind: 'video' })
+      body: JSON.stringify({ mediaUrl: 'https://cdn.example.com/video-' + i + '.mp4', kind: 'video' })
     });
     const response = await handleDownloader(request, env, new URL(request.url), async () => ({ username: 'load-test-user' }));
     return response.status;
