@@ -55,7 +55,6 @@ export function extractMediaCandidates(html, pageUrl) {
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
 }
-function safeId(value) { return /^[0-9a-f-]{36}$/i.test(value || ''); }
 function queueStub(env) {
   if (!env.DOWNLOAD_QUEUE) throw new Error('Downloader queue is not configured.');
   return env.DOWNLOAD_QUEUE.get(env.DOWNLOAD_QUEUE.idFromName('global'));
@@ -138,7 +137,7 @@ export async function handleDownloader(request, env, url, getSession) {
       return reply(result, response.status, request);
     }
     if (url.pathname === '/api/downloader/queue' && request.method === 'GET') {
-      const response = await queueCall(env, '/queue');
+      const response = await queueCall(env, '/queue', { username: session.username });
       return reply(await response.json(), response.status, request);
     }
     const match = url.pathname.match(/^\/api\/downloader\/jobs\/([0-9a-f-]{36})(?:\/(download|cancel))?$/i);
@@ -203,15 +202,18 @@ export class DownloaderQueueDurableObject {
         await this.state.storage.delete('active');
       }
       if (url.pathname === '/enqueue' && request.method === 'POST') {
-        if (jobs.length >= MAX_QUEUE_ITEMS) return json({ error: 'صف دانلود فعلاً پر است. کمی بعد دوباره تلاش کن.' }, 429);
+        const retained = jobs.filter(item => item.status === 'queued' || item.status === 'downloading' || now - item.createdAt < 7 * 24 * 60 * 60 * 1000);
+        jobs.splice(0, jobs.length, ...retained);
+        if (jobs.filter(item => ['queued', 'downloading'].includes(item.status)).length >= MAX_QUEUE_ITEMS) return json({ error: 'صف دانلود فعلاً پر است. کمی بعد دوباره تلاش کن.' }, 429);
         const job = { ...body, status: 'queued', position: jobs.length + 1 };
         jobs.push(job);
         await this.state.storage.put('jobs', jobs);
         return json({ job: publicJob(job), position: job.position }, 201);
       }
-      if (url.pathname === '/queue' && request.method === 'GET') {
-        const visible = jobs.filter(job => ['queued', 'downloading'].includes(job.status));
-        return json({ active: active?.id || null, jobs: visible.map((job, index) => ({ ...publicJob(job), position: index + 1 })) });
+      if (url.pathname === '/queue' && request.method === 'POST') {
+        const own = jobs.filter(job => job.username === body.username && ['queued', 'downloading', 'completed', 'cancelled', 'interrupted'].includes(job.status));
+        const waiting = jobs.filter(job => job.status === 'queued');
+        return json({ active: Boolean(active), nextJobId: waiting[0]?.id || null, queuedCount: waiting.length, jobs: own.map(job => ({ ...publicJob(job), position: job.status === 'queued' ? waiting.findIndex(item => item.id === job.id) + 1 : null })) });
       }
       const job = jobs.find(item => item.id === body.id && item.username === body.username);
       if (!job) return json({ error: 'درخواست دانلود پیدا نشد.' }, 404);
