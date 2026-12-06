@@ -36,10 +36,6 @@
       {
         "name": "CONVERSATIONS",
         "class_name": "ConversationContextDurableObject"
-      },
-      {
-        "name": "DOWNLOADER_QUEUE",
-        "class_name": "DownloaderQueueDurableObject"
       }
     ]
   },
@@ -67,12 +63,6 @@
       "tag": "v4-conversation-context",
       "new_sqlite_classes": [
         "ConversationContextDurableObject"
-      ]
-    },
-    {
-      "tag": "v5-downloader-queue",
-      "new_sqlite_classes": [
-        "DownloaderQueueDurableObject"
       ]
     }
   ],
