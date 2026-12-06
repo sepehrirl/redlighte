@@ -136,7 +136,7 @@
   function startPolling() {
     if (pollHandle) return;
     refreshJobs().catch(error => showError(error.message));
-    pollHandle = setInterval(() => refreshJobs().catch(error => showError(error.message)), 5000);
+    pollHandle = setInterval(() => refreshJobs().catch(error => showError(error.message)), 10000);
   }
   async function boot() {
     loginLink.href = '/account/?next=' + encodeURIComponent('/down/');
