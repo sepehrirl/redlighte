@@ -10,7 +10,8 @@ test('rejects non-http protocols, credentials, local hosts and IP literals', () 
     'http://localhost/private',
     'http://127.0.0.1/a',
     'http://10.0.0.2/a',
-    'http://[::1]/a'
+    'http://[::1]/a',
+    'http://example.com:8080/a.mp4'
   ]) assert.equal(isSafeDownloaderUrl(value), false, value);
 });
 
@@ -49,6 +50,9 @@ test('rejects private, link-local and reserved DNS answers', () => {
     assert.equal(isPublicIPv6(address), false, address);
   }
   assert.equal(isPublicIPv6('2606:4700:4700::1111'), true);
+  for (const address of ['::127.0.0.1', '2001:0::1', '2002:7f00:1::1', '3fff:0::1', '64:ff9b::7f00:1']) {
+    assert.equal(isPublicIPv6(address), false, address);
+  }
 });
 
 class MemoryStorage {
