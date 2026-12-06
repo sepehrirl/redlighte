@@ -470,6 +470,6 @@ test('Worker enables incoming request abort signals and stream cleanup listens f
   const config = JSON.parse(await fs.readFile(new URL('../wrangler.jsonc', import.meta.url), 'utf8'));
   const source = await fs.readFile(new URL('./downloader.js', import.meta.url), 'utf8');
   assert.ok(config.compatibility_flags?.includes('enable_request_signal'));
-  assert.match(source, /request\\.signal\?\.addEventListener\('abort'/);
-  assert.match(source, /request\\.signal\?\.removeEventListener\('abort'/);
+  assert.match(source, /request\.signal\?\.addEventListener\('abort'/);
+  assert.match(source, /request\.signal\?\.removeEventListener\('abort'/);
 });
