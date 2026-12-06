@@ -381,6 +381,7 @@ test('stale stream recovery preserves persisted transfer usage checkpoints', asy
   assert.equal(recovered.data.jobs[0].status, 'interrupted');
   assert.equal((await storage.get('active')), undefined);
   assert.equal((await storage.get('dailyUsage:' + job.username)).bytes, 64 * 1024 * 1024);
+  assert.equal((await storage.get('dailyIpUsage:ip-hash')).bytes, 64 * 1024 * 1024);
 });
 
 test('stream checkpoint interval stays within the Free-plan subrequest budget', async () => {
@@ -407,4 +408,22 @@ test('one IP cannot hold multiple simultaneous inspection leases through multipl
   const queue = new DownloaderQueueDurableObject({ storage: new MemoryStorage() });
   assert.equal((await callQueue(queue, '/inspect-claim', { username: 'account-a', clientKey: 'same-ip', id: 'lease-a' })).status, 200);
   assert.equal((await callQueue(queue, '/inspect-claim', { username: 'account-b', clientKey: 'same-ip', id: 'lease-b' })).status, 429);
+});
+
+
+test('daily transfer quota is shared across accounts using the same source IP', async () => {
+  const storage = new MemoryStorage();
+  const day = new Date().toISOString().slice(0, 10);
+  const ipAllowance = 5 * 1024 * 1024 * 1024;
+  await storage.put('dailyIpUsage:shared-ip', { day, bytes: ipAllowance - 100 });
+  const queue = new DownloaderQueueDurableObject({ storage });
+  const first = { id: crypto.randomUUID(), username: 'account-one', clientKey: 'shared-ip', url: 'https://cdn.example.com/one.mp4', kind: 'video', filename: 'one.mp4', createdAt: Date.now() };
+  const second = { id: crypto.randomUUID(), username: 'account-two', clientKey: 'shared-ip', url: 'https://cdn.example.com/two.mp4', kind: 'video', filename: 'two.mp4', createdAt: Date.now() + 1 };
+  assert.equal((await callQueue(queue, '/enqueue', first)).status, 201);
+  assert.equal((await callQueue(queue, '/enqueue', second)).status, 201);
+  const claim = await callQueue(queue, '/claim', { id: first.id, username: first.username });
+  assert.equal(claim.status, 200);
+  assert.equal(claim.data.maxBytes, 100);
+  assert.equal((await callQueue(queue, '/release', { id: first.id, username: first.username, status: 'completed', bytes: 100 })).status, 200);
+  assert.equal((await callQueue(queue, '/claim', { id: second.id, username: second.username })).status, 429);
 });
