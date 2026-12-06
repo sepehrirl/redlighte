@@ -51,8 +51,16 @@
             <input id="source-url" name="url" type="url" inputmode="url" autocomplete="url" placeholder="https://example.com/page" required>
             <button id="inspect-button" type="submit" class="primary-button" disabled>بررسی لینک</button>
           </div>
-          <p class="field-hint">رابط و اتصال حساب آماده شده؛ موتور استخراج و صف جهانی در مرحله بعد متصل می‌شوند.</p>
+          <p class="field-hint">رسانه‌های قابل‌دسترسی پیدا می‌شوند؛ دانلودها به‌ترتیب وارد صف جهانی می‌شوند.</p>
         </form>
+        <section id="media-panel" class="media-panel" hidden aria-live="polite">
+          <div class="section-head"><div><p class="eyebrow">FOUND MEDIA</p><h2>رسانه‌های پیدا شده</h2></div><span id="media-count" class="auth-state"></span></div>
+          <div id="media-list" class="media-list"></div>
+        </section>
+        <section id="jobs-panel" class="jobs-panel" hidden aria-live="polite">
+          <div class="section-head"><div><p class="eyebrow">GLOBAL FIFO</p><h2>صف دانلود</h2></div><span id="queue-count" class="auth-state"></span></div>
+          <div id="jobs-list" class="jobs-list"></div>
+        </section>
         <div class="feature-grid">
           <article class="feature-card"><span>▣</span><b>تصویر و ویدیو</b><small>تمرکز روی رسانه‌های تصویری</small></article>
           <article class="feature-card"><span>≋</span><b>صف جهانی</b><small>یک انتقال فعال در هر لحظه</small></article>
