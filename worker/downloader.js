@@ -366,6 +366,11 @@ export class DownloaderQueueDurableObject {
     return this.state.storage.transaction(async txn => {
       const now = Date.now();
       const jobs = await txn.get('jobs') || [];
+      const expiredJobs = jobs.filter(job => job.status === 'queued' && now - job.createdAt > QUEUED_JOB_TTL_MS);
+      if (expiredJobs.length) {
+        for (const job of expiredJobs) job.status = 'expired';
+        await txn.put('jobs', jobs);
+      }
       let active = await txn.get('active') || null;
       if (active && now - active.startedAt > STREAM_TIMEOUT_MS + 60000) {
         const stale = jobs.find(job => job.id === active.id);
@@ -449,7 +454,7 @@ export class DownloaderQueueDurableObject {
       }
 
       if (url.pathname === '/queue' && request.method === 'POST') {
-        const own = jobs.filter(job => job.username === body.username && ['queued', 'downloading', 'completed', 'cancelled', 'interrupted'].includes(job.status));
+        const own = jobs.filter(job => job.username === body.username && ['queued', 'downloading', 'completed', 'cancelled', 'interrupted', 'expired'].includes(job.status));
         const waiting = jobs.filter(job => job.status === 'queued');
         return json({ active: Boolean(active), nextJobId: waiting[0]?.id || null, queuedCount: waiting.length, jobs: own.map(job => ({ ...publicJob(job), position: job.status === 'queued' ? waiting.findIndex(item => item.id === job.id) + 1 : null })) });
       }
