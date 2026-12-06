@@ -65,7 +65,7 @@ Audit scope: /down and /api/downloader/* only. This is not a review of unrelated
 
 ## CI evidence
 - GitHub Actions at branch head 6f691ee0e04f22039124df2c0f89a1d09f155d59: Worker Validation passed; Messenger Validation passed.
-- Downloader test suite: 30 tests are present in the current branch, including concurrent 100-request account/IP queue bursts, duplicate enqueue idempotency, cross-account per-IP inspection and transfer quotas. The newest branch head has not yet received a GitHub Actions run; the previous successful CI head predates these latest security changes.
+- Downloader test suite: 31 tests are present in the current branch, including concurrent 100-request account/IP queue bursts, duplicate enqueue idempotency, cross-account per-IP inspection and transfer quotas. The newest branch head has not yet received a GitHub Actions run; the previous successful CI head predates these latest security changes.
 - No production deployment has been performed. The PR remains Draft.
 
 ## Release decision
