@@ -74,7 +74,7 @@ Cloudflare Free سقف ۱۰۰٬۰۰۰ درخواست روزانه را در سط
 - این انتخاب کیفیت، تبدیل به MP4 یا پشتیبانی از صدای جداگانه را اضافه نمی‌کند.
 - PR #52 با commit ادغام `62098bffca9056b1d32a178b63c6daeab7ef5208` در `main` ادغام شد.
 - GitHub Actions Worker Validation روی commit ادغام با موفقیت گذشت (Run ID: `47716241989`).
-- Worker اصلی `redlighte` با نسخهٔ `1084` و Version ID `25ac14d2-2350-4e74-914b-a09647542a5c` منتشر شد.
-- Deployment ID: `a37a8abb-ab32-4dde-9e3b-37c38bddcab2`؛ Cloudflare گزارش می‌کند ۱۰۰٪ ترافیک به این نسخه هدایت می‌شود.
+- Worker اصلی `redlighte` با نسخهٔ `1086` و Version ID `2c5fb164-7a3f-492f-97bd-e588f339a041` منتشر شد.
+- Deployment ID: `7e17f8cf-70b0-46ed-8f43-125cceea3d00`؛ Cloudflare گزارش می‌کند ۱۰۰٪ ترافیک به این نسخه هدایت می‌شود. نسخهٔ 1086 پس از ادغام PR #52 از طریق انتشار خودکار main فعال شد؛ نسخهٔ 1084 انتشار دستی اولیهٔ همان کد بود.
 - نسخهٔ منتشرشده bindingهای فعلی `ARTICLES_DB`، `MESSENGER_DB`، `DOWNLOAD_QUEUE`، `DOWNLOADER_EGRESS`، rate limiterها و مسیرهای asset شامل `/down` را حفظ می‌کند.
 - بررسی HTTP زندهٔ صفحه از محیط اجرای فعلی ممکن نشد؛ بنابراین فعال‌بودن deployment از Cloudflare تأیید شده، اما تست مرورگر/کاربر واردشده هنوز باید انجام شود.
