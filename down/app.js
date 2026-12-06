@@ -47,7 +47,16 @@
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'primary-button';
-      button.textContent = 'افزودن به صف دانلود';
+      button.textContent = item.downloadable === false ? 'هنوز قابل دانلود نیست' : 'افزودن به صف دانلود';
+      button.disabled = item.downloadable === false;
+      if (item.reason) {
+        const note = document.createElement('small');
+        note.textContent = item.reason;
+        note.className = 'media-url';
+        card.append(title, url, note, button);
+      } else {
+        card.append(title, url, button);
+      }
       button.addEventListener('click', async () => {
         button.disabled = true;
         try {
@@ -65,7 +74,7 @@
           button.disabled = false;
         }
       });
-      card.append(title, url, button);
+      if (!card.contains(button)) card.append(title, url, button);
       list.append(card);
     }
   }
