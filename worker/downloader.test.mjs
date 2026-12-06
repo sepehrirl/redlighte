@@ -168,7 +168,7 @@ test('limits concurrent inspection leases globally and per account', async () =>
 
 test('enforces a one-gigabyte daily transfer quota per account', async () => {
   const storage = new MemoryStorage();
-  await storage.put('dailyUsage', { quota: { day: new Date().toISOString().slice(0, 10), bytes: 1024 * 1024 * 1024 - 1 } });
+  await storage.put('dailyUsage:quota', { day: new Date().toISOString().slice(0, 10), bytes: 1024 * 1024 * 1024 - 1 });
   const queue = new DownloaderQueueDurableObject({ storage });
   const first = { id: crypto.randomUUID(), username: 'quota', url: 'https://cdn.example.com/a.mp4', kind: 'video', filename: 'a.mp4', createdAt: Date.now() };
   const second = { id: crypto.randomUUID(), username: 'quota', url: 'https://cdn.example.com/b.mp4', kind: 'video', filename: 'b.mp4', createdAt: Date.now() + 1 };
