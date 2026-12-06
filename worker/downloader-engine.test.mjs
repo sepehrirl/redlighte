@@ -209,3 +209,18 @@ test('enforces the aggregate HLS transfer byte ceiling', async () => {
     while (!(await reader.read()).done) {}
   }, /transfer size limit/);
 });
+
+
+test('keeps HLS transfer disabled above the Workers-safe segment and duration budget', () => {
+  const segments = ['#EXTM3U'];
+  for (let index = 0; index < 33; index++) segments.push('#EXTINF:4,', `seg-${index}.ts`);
+  segments.push('#EXT-X-ENDLIST');
+  const tooMany = parseHlsManifest(segments.join('\n'), 'https://cdn.example.test/v/index.m3u8');
+  assert.equal(tooMany.transferSupported, false);
+
+  const tooLong = parseHlsManifest(
+    '#EXTM3U\n#EXTINF:301,\nlong.ts\n#EXT-X-ENDLIST',
+    'https://cdn.example.test/long.m3u8'
+  );
+  assert.equal(tooLong.transferSupported, false);
+});
