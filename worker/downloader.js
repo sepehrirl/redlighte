@@ -12,7 +12,7 @@ export function validatePublicMediaUrl(value, ownHost = '') {
   try { url = new URL(String(value)); } catch { throw new Error('INVALID_URL'); }
   if (!['http:', 'https:'].includes(url.protocol)) throw new Error('UNSUPPORTED_PROTOCOL');
   if (url.username || url.password) throw new Error('URL_CREDENTIALS_NOT_ALLOWED');
-  if (url.port && !['80', '443'].includes(url.port)) throw new Error('UNSUPPORTED_PORT');
+  if (url.port && !((url.protocol === 'http:' && url.port === '80') || (url.protocol === 'https:' && url.port === '443'))) throw new Error('UNSUPPORTED_PORT');
   const host = url.hostname.toLowerCase().replace(/\.$/, '');
   if (!host || host.length > 253) throw new Error('INVALID_HOST');
   if (isLocalHostname(host) || isPrivateIpLiteral(host)) throw new Error('PRIVATE_DESTINATION');
