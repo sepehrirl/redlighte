@@ -231,6 +231,16 @@ export async function handleDownloader(request, env, url, getSession) {
   };
 
   try {
+    if (!env.DOWNLOADER_USER_EDGE_LIMITER?.limit) return reply({ error: 'سامانه محدودسازی درخواست در دسترس نیست.' }, 503, request);
+    const edgeChecks = await Promise.all([
+      env.DOWNLOADER_USER_EDGE_LIMITER.limit({ key: session.username }),
+      clientKey && env.DOWNLOADER_IP_EDGE_LIMITER?.limit
+        ? env.DOWNLOADER_IP_EDGE_LIMITER.limit({ key: clientKey })
+        : Promise.resolve({ success: true })
+    ]);
+    if (edgeChecks.some(result => !result.success)) {
+      return reply({ error: 'درخواست‌های زیادی از این حساب یا شبکه دریافت شده؛ کمی بعد دوباره تلاش کن.' }, 429, request);
+    }
     if (url.pathname === '/api/downloader/inspect' && request.method === 'POST') {
       const limited = await rateLimit('inspect');
       if (limited) return limited;
