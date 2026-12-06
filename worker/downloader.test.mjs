@@ -136,18 +136,18 @@ test('rejects downloader URLs longer than the configured bound', () => {
 
 test('inspection admission limits concurrent upstream fetches globally and per account', async () => {
   const queue = new DownloaderQueueDurableObject({ storage: new MemoryStorage() });
-  const a1 = await callQueue(queue, '/inspect-claim', { username: 'alpha', id: 'alpha-lease' });
-  const a2 = await callQueue(queue, '/inspect-claim', { username: 'alpha', id: 'alpha-lease-2' });
+  const a1 = await callQueue(queue, '/inspect-claim', { username: 'alpha', clientKey: 'ip-alpha', id: 'alpha-lease' });
+  const a2 = await callQueue(queue, '/inspect-claim', { username: 'alpha', clientKey: 'ip-alpha', id: 'alpha-lease-2' });
   assert.equal(a1.status, 200);
   assert.equal(a2.status, 429);
-  const b1 = await callQueue(queue, '/inspect-claim', { username: 'beta', id: 'beta-lease' });
-  const b2 = await callQueue(queue, '/inspect-claim', { username: 'gamma', id: 'gamma-lease' });
-  const b3 = await callQueue(queue, '/inspect-claim', { username: 'delta', id: 'delta-lease' });
+  const b1 = await callQueue(queue, '/inspect-claim', { username: 'beta', clientKey: 'ip-beta', id: 'beta-lease' });
+  const b2 = await callQueue(queue, '/inspect-claim', { username: 'gamma', clientKey: 'ip-gamma', id: 'gamma-lease' });
+  const b3 = await callQueue(queue, '/inspect-claim', { username: 'delta', clientKey: 'ip-delta', id: 'delta-lease' });
   assert.equal(b1.status, 200);
   assert.equal(b2.status, 200);
   assert.equal(b3.status, 429);
   assert.equal((await callQueue(queue, '/inspect-release', { id: 'alpha-lease' })).status, 200);
-  assert.equal((await callQueue(queue, '/inspect-claim', { username: 'delta', id: 'delta-lease' })).status, 200);
+  assert.equal((await callQueue(queue, '/inspect-claim', { username: 'delta', clientKey: 'ip-delta', id: 'delta-lease' })).status, 200);
 });
 
 
@@ -161,13 +161,13 @@ test('blocks a hundred inspection attempts from one account within the rate wind
 
 test('limits concurrent inspection leases globally and per account', async () => {
   const queue = new DownloaderQueueDurableObject({ storage: new MemoryStorage() });
-  assert.equal((await callQueue(queue, '/inspect-claim', { username: 'a', id: 'lease-a' })).status, 200);
-  assert.equal((await callQueue(queue, '/inspect-claim', { username: 'a', id: 'lease-a2' })).status, 429);
-  assert.equal((await callQueue(queue, '/inspect-claim', { username: 'b', id: 'lease-b' })).status, 200);
-  assert.equal((await callQueue(queue, '/inspect-claim', { username: 'c', id: 'lease-c' })).status, 200);
-  assert.equal((await callQueue(queue, '/inspect-claim', { username: 'd', id: 'lease-d' })).status, 429);
+  assert.equal((await callQueue(queue, '/inspect-claim', { username: 'a', clientKey: 'ip-a', id: 'lease-a' })).status, 200);
+  assert.equal((await callQueue(queue, '/inspect-claim', { username: 'a', clientKey: 'ip-a', id: 'lease-a2' })).status, 429);
+  assert.equal((await callQueue(queue, '/inspect-claim', { username: 'b', clientKey: 'ip-b', id: 'lease-b' })).status, 200);
+  assert.equal((await callQueue(queue, '/inspect-claim', { username: 'c', clientKey: 'ip-c', id: 'lease-c' })).status, 200);
+  assert.equal((await callQueue(queue, '/inspect-claim', { username: 'd', clientKey: 'ip-d', id: 'lease-d' })).status, 429);
   assert.equal((await callQueue(queue, '/inspect-release', { id: 'lease-a' })).status, 200);
-  assert.equal((await callQueue(queue, '/inspect-claim', { username: 'd', id: 'lease-d' })).status, 200);
+  assert.equal((await callQueue(queue, '/inspect-claim', { username: 'd', clientKey: 'ip-d', id: 'lease-d' })).status, 200);
 });
 
 test('enforces a one-gigabyte daily transfer quota per account', async () => {
@@ -356,14 +356,14 @@ test('one account cannot reserve more than two pending downloads', async () => {
   assert.equal(results.filter(result => result.status === 429).length, 98);
 });
 
-test('one source IP cannot reserve more than ten pending slots across accounts', async () => {
+test('one source IP cannot reserve more than five pending slots across accounts', async () => {
   const queue = new DownloaderQueueDurableObject({ storage: new MemoryStorage() });
   const results = await Promise.all(Array.from({ length: 100 }, (_, index) => callQueue(queue, '/enqueue', {
     id: crypto.randomUUID(), username: 'account-' + index, clientKey: 'shared-ip-hash',
     url: 'https://cdn.example.com/' + index + '.mp4', kind: 'video', filename: index + '.mp4', createdAt: Date.now() + index
   })));
-  assert.equal(results.filter(result => result.status === 201).length, 10);
-  assert.equal(results.filter(result => result.status === 429).length, 90);
+  assert.equal(results.filter(result => result.status === 201).length, 5);
+  assert.equal(results.filter(result => result.status === 429).length, 95);
 });
 
 test('stale stream recovery preserves persisted transfer usage checkpoints', async () => {
@@ -386,4 +386,25 @@ test('stale stream recovery preserves persisted transfer usage checkpoints', asy
 test('stream checkpoint interval stays within the Free-plan subrequest budget', async () => {
   const source = await import('node:fs/promises').then(fs => fs.readFile(new URL('./downloader.js', import.meta.url), 'utf8'));
   assert.match(source, /STREAM_CHECKPOINT_BYTES\s*=\s*32\s*\*\s*1024\s*\*\s*1024/);
+});
+
+
+test('repeated enqueue of the same URL is idempotent while a job is pending', async () => {
+  const queue = new DownloaderQueueDurableObject({ storage: new MemoryStorage() });
+  const first = { id: crypto.randomUUID(), username: 'same-user', clientKey: 'same-ip', url: 'https://cdn.example.com/same.mp4', kind: 'video', filename: 'same.mp4', createdAt: Date.now() };
+  const duplicate = { ...first, id: crypto.randomUUID(), createdAt: Date.now() + 1 };
+  const created = await callQueue(queue, '/enqueue', first);
+  const retried = await callQueue(queue, '/enqueue', duplicate);
+  assert.equal(created.status, 201);
+  assert.equal(retried.status, 200);
+  assert.equal(retried.data.duplicate, true);
+  assert.equal(retried.data.job.id, created.data.job.id);
+  const queueView = await callQueue(queue, '/queue', { username: 'same-user' });
+  assert.equal(queueView.data.jobs.length, 1);
+});
+
+test('one IP cannot hold multiple simultaneous inspection leases through multiple accounts', async () => {
+  const queue = new DownloaderQueueDurableObject({ storage: new MemoryStorage() });
+  assert.equal((await callQueue(queue, '/inspect-claim', { username: 'account-a', clientKey: 'same-ip', id: 'lease-a' })).status, 200);
+  assert.equal((await callQueue(queue, '/inspect-claim', { username: 'account-b', clientKey: 'same-ip', id: 'lease-b' })).status, 429);
 });
