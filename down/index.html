@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#09090c">
+  <meta name="description" content="Redlighte Downloader — دریافت رسانه‌های مجاز از وب">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Redlighte Downloader</title>
+  <link rel="icon" href="/down/icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="/down/manifest.webmanifest">
+  <link rel="stylesheet" href="/ecosystem-font.css">
+  <link rel="stylesheet" href="/down/styles.css">
+  <script src="/ecosystem-theme.js?v=3" defer></script>
+  <script src="/down/app.js" defer></script>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="بازگشت به ردلایت"><span class="brand-mark">R</span><span>REDLIGHTE <b>DOWNLOADER</b></span></a>
+      <a class="back-link" href="/">بازگشت به Redlighte <span aria-hidden="true">↗</span></a>
+    </header>
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="pulse"></span> A NEW REDLIGHTE EXPERIENCE</p>
+        <h1>رسانه‌هات، <span>ساده‌تر</span> در دسترس.</h1>
+        <p class="lead">لینک صفحه رو وارد کن؛ رسانه‌های تصویری و ویدیوییِ قابل‌دسترسی رو پیدا کن و از صف دانلود مشترک ردلایت استفاده کن.</p>
+      </div>
+      <div class="hero-symbol" aria-hidden="true"><span>↓</span><i></i><i></i><i></i></div>
+    </section>
+    <section class="workspace" aria-labelledby="workspace-title">
+      <div class="section-head">
+        <div><p class="eyebrow">YOUR DOWNLOAD SPACE</p><h2 id="workspace-title">فضای دانلود</h2></div>
+        <span id="auth-state" class="auth-state">در حال بررسی حساب…</span>
+      </div>
+      <div id="auth-panel" class="auth-panel" hidden>
+        <div class="lock-icon" aria-hidden="true">⌑</div>
+        <h3>اول وارد حساب ردلایت شو</h3>
+        <p>Downloader فقط برای کاربران واردشده با حساب Redlighte در دسترسه.</p>
+        <a id="login-link" class="primary-button" href="/account/?next=%2Fdown%2F">ورود به حساب Redlighte <span>←</span></a>
+      </div>
+      <div id="member-panel" hidden>
+        <div class="welcome-row">
+          <div><h3>خوش اومدی <span id="user-name">!</span></h3><p>لینک صفحه‌ای رو وارد کن که اجازه دسترسی و دریافت رسانه‌هاش رو داری.</p></div>
+          <span class="member-chip"><span></span> حساب متصل</span>
+        </div>
+        <form id="url-form" class="url-form">
+          <label for="source-url">آدرس صفحه</label>
+          <div class="url-control">
+            <span class="url-icon" aria-hidden="true">↗</span>
+            <input id="source-url" name="url" type="url" inputmode="url" autocomplete="url" placeholder="https://example.com/page" required>
+            <button id="inspect-button" type="submit" class="primary-button" disabled>بررسی لینک</button>
+          </div>
+          <p class="field-hint">رابط و اتصال حساب آماده شده؛ موتور استخراج و صف جهانی در مرحله بعد متصل می‌شوند.</p>
+        </form>
+        <div class="feature-grid">
+          <article class="feature-card"><span>▣</span><b>تصویر و ویدیو</b><small>تمرکز روی رسانه‌های تصویری</small></article>
+          <article class="feature-card"><span>≋</span><b>صف جهانی</b><small>یک انتقال فعال در هر لحظه</small></article>
+          <article class="feature-card"><span>◷</span><b>تاریخچه شخصی</b><small>مخصوص حساب خودت</small></article>
+        </div>
+      </div>
+      <div id="error-panel" class="notice error" role="status" hidden></div>
+      <div id="status-panel" class="notice" role="status" hidden></div>
+    </section>
+    <footer><span>REDLIGHTE INC.</span><span>فقط محتوای عمومی یا محتوایی که مجوز دریافتش رو داری.</span></footer>
+  </main>
+</body>
+</html>
