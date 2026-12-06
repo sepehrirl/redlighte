@@ -124,13 +124,9 @@
   }
   async function refreshJobs() {
     if (!jobs.size) return;
-    const [queue] = await Promise.all([api('/api/downloader/queue')]);
-    for (const id of jobs.keys()) {
-      try {
-        const result = await api('/api/downloader/jobs/' + id);
-        jobs.set(id, result.job);
-      } catch {}
-    }
+    const queue = await api('/api/downloader/queue');
+    jobs.clear();
+    for (const job of (queue.jobs || [])) jobs.set(job.id, job);
     renderJobs(queue);
     if ([...jobs.values()].every(job => ['completed', 'cancelled', 'interrupted'].includes(job.status))) {
       clearInterval(pollHandle);
@@ -140,7 +136,7 @@
   function startPolling() {
     if (pollHandle) return;
     refreshJobs().catch(error => showError(error.message));
-    pollHandle = setInterval(() => refreshJobs().catch(error => showError(error.message)), 3000);
+    pollHandle = setInterval(() => refreshJobs().catch(error => showError(error.message)), 5000);
   }
   async function boot() {
     loginLink.href = '/account/?next=' + encodeURIComponent('/down/');
