@@ -19,7 +19,7 @@ const CATEGORIES = new Set(['ai', 'technology', 'tutorials', 'game']);
 const RESTRICTED_TOPIC = /\b(?:firearms?|guns?|rifles?|pistols?|weapons?|missiles?|bombs?|explosives?|grenades?|landmines?|munitions?|military|warfare|terrorism|terrorist|mass shootings?|drug trafficking|narcotics?|opioids?|fentanyl|cocaine|heroin|methamphetamine|marijuana|cannabis|vapes?|nicotine|gambling|betting|casino)\b|سلاح|اسلحه|تفنگ|موشک|بمب|مواد منفجره|نارنجک|مهمات|مین جنگی|تروریسم|تروریستی|مواد مخدر|کوکائین|فنتانیل|هروئین|شیشه مخدر|ماریجوانا|حشیش|ویپ|نیکوتین|قمار|شرط.?بندی|کازینو/i;
 
 export default { runScheduledArticlePublisher, handleAutomatedArticleRequest };
-export { parseFeed, renderMarkdown, countWords, validateDraft, isRestrictedTopic };
+export { parseFeed, renderMarkdown, countWords, validateDraft, isRestrictedTopic, registryHasSlug };
 
 async function runScheduledArticlePublisher(controller, env) {
   const db = env.ARTICLES_DB;
@@ -88,7 +88,7 @@ async function runScheduledArticlePublisher(controller, env) {
     const now = new Date().toISOString();
     const slug = draft.slug;
     const existing = await db.prepare('SELECT 1 AS exists_row FROM articles WHERE slug = ? LIMIT 1').bind(slug).first();
-    if (existing) return await finishRun(db, runId, 'skipped', null, usable.length, 'Generated slug already exists; no overwrite was attempted.');
+    if (existing || await staticArticleSlugExists(env, slug)) return await finishRun(db, runId, 'skipped', null, usable.length, 'Generated slug already exists; no overwrite was attempted.');
     const words = countWords(draft.body_markdown);
     const readingTime = Math.max(1, Math.min(180, Math.ceil(words / 220)));
     const sources = usable.map((x, i) => ({ marker: 'S' + (i + 1), name: x.sourceName, url: x.url, publishedAt: x.publishedAt }));
@@ -113,6 +113,26 @@ async function runScheduledArticlePublisher(controller, env) {
     await db.prepare('UPDATE article_publisher_lock SET lock_token = ?, locked_until = ? WHERE id = 1 AND lock_token = ?')
       .bind('released', '1970-01-01T00:00:00.000Z', lockToken).run();
   }
+}
+
+
+const STATIC_REGISTRIES = [
+  '/articles/data/articles.json','/articles/data/articles-more.json','/articles/data/articles-redlighte.json','/articles/data/articles-game.json',
+  '/articles/data/articles-archive-1.json','/articles/data/articles-archive-2.json','/articles/data/articles-archive-3.json',
+  '/articles/data/articles-archive-4.json','/articles/data/articles-archive-5.json','/articles/data/articles-archive-6.json'
+];
+async function staticArticleSlugExists(env, slug) {
+  const results = await Promise.all(STATIC_REGISTRIES.map(async path => {
+    const response = await env.ASSETS.fetch(new Request(SITE + path));
+    if (!response.ok) throw new Error('Could not verify static article registry: ' + path);
+    const data = await response.json();
+    if (!Array.isArray(data.articles)) throw new Error('Invalid static article registry: ' + path);
+    return data.articles;
+  }));
+  return registryHasSlug(results, slug);
+}
+function registryHasSlug(registries, slug) {
+  return registries.some(registry => Array.isArray(registry) && registry.some(item => item && String(item.slug || item.id || '').toLowerCase() === slug));
 }
 
 async function finishRun(db, id, status, slug, sourceCount, message) {
