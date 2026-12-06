@@ -1,3 +1,4 @@
+import { extractHtml5MediaCandidates } from './downloader-engine/html5.js';
 const MAX_PAGE_BYTES = 1_000_000;
 const MAX_MEDIA_ITEMS = 30;
 const MAX_QUEUE_ITEMS = 100;
@@ -120,13 +121,15 @@ export function extractMediaCandidates(html, pageUrl) {
     [/<meta\b[^>]*content=["']([^"']+)["'][^>]*(?:property|name)=["'](?:og:video(?::url)?|twitter:player:stream)["'][^>]*>/gi, 'video', 'metadata'],
     [/<meta\b[^>]*(?:property|name)=["'](?:og:image|twitter:image)["'][^>]*content=["']([^"']+)["'][^>]*>/gi, 'image', 'metadata'],
     [/<meta\b[^>]*content=["']([^"']+)["'][^>]*(?:property|name)=["'](?:og:image|twitter:image)["'][^>]*>/gi, 'image', 'metadata'],
-    [/<(?:video|source)\b[^>]*src=["']([^"']+)["'][^>]*>/gi, 'video', 'html'],
     [/<img\b[^>]*src=["']([^"']+)["'][^>]*>/gi, 'image', 'html'],
-    [/<(?:video|source)\b[^>]*src=["']([^"']+)["'][^>]*>/gi, 'video', 'html']
   ];
   for (const [pattern, kind, source] of patterns) {
     let match;
     while ((match = pattern.exec(html)) && found.size < MAX_MEDIA_ITEMS) add(match[1], kind, source);
+  }
+  for (const item of extractHtml5MediaCandidates(html, pageUrl, isSafeDownloaderUrl)) {
+    if (found.size >= MAX_MEDIA_ITEMS) break;
+    if (!found.has(item.url)) found.set(item.url, item);
   }
   return [...found.values()].slice(0, MAX_MEDIA_ITEMS);
 }
