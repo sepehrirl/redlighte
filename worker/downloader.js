@@ -5,19 +5,12 @@ const MAX_PENDING_PER_USER = 5;
 const MAX_HISTORY_PER_USER = 50;
 const MAX_HISTORY_GLOBAL = 1000;
 const MAX_INSPECT_CONCURRENT = 3;
-const MAX_INSPECT_BYTES = 512 * 1024 * 1024;
 const MAX_DAILY_USER_BYTES = 1024 * 1024 * 1024;
 const STREAM_TIMEOUT_MS = 15 * 60 * 1000;
-const MAX_DOWNLOAD_BYTES = 512 * 1024 * 1024;
-const MAX_USER_PENDING_JOBS = 5;
-const MAX_USER_HISTORY_JOBS = 50;
-const MAX_GLOBAL_HISTORY_JOBS = 5000;
-const HISTORY_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
 export function isSafeDownloaderUrl(value) {
   if (typeof value !== 'string' || value.length > 2048) return false;
   let url;
-  if (typeof value !== 'string' || value.length > 2048) return false;
   try { url = new URL(value); } catch { return false; }
   if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password) return false;
   const host = url.hostname.toLowerCase().replace(/^\[|\]$/g, '').replace(/\.$/, '');
@@ -292,7 +285,7 @@ export async function handleDownloader(request, env, url, getSession) {
         return reply(await response.json(), response.status, request);
       }
       if (action === 'download' && request.method === 'GET') {
-        const limited = await rateLimit('claim');
+        const limited = await rateLimit('download');
         if (limited) return limited;
         const response = await queueCall(env, '/claim', { id, username: session.username });
         const claim = await response.json();
@@ -352,34 +345,6 @@ export async function handleDownloader(request, env, url, getSession) {
     return reply({ error: error.message || 'خطای داخلی Downloader.' }, error.status || 500, request);
   }
 }
-
-function pruneDownloaderJobs(jobs, now) {
-  const pending = jobs.filter(job => ['queued', 'downloading'].includes(job.status));
-  const recentTerminal = jobs.filter(job => !['queued', 'downloading'].includes(job.status) && Number.isFinite(job.createdAt) && now - job.createdAt < HISTORY_TTL_MS);
-  const perUser = new Map();
-  for (const job of recentTerminal) {
-    const list = perUser.get(job.username) || [];
-    list.push(job);
-    perUser.set(job.username, list);
-  }
-  let terminal = [];
-  for (const list of perUser.values()) {
-    list.sort((a, b) => b.createdAt - a.createdAt);
-    terminal.push(...list.slice(0, MAX_USER_HISTORY_JOBS));
-  }
-  terminal.sort((a, b) => b.createdAt - a.createdAt);
-  terminal = terminal.slice(0, MAX_GLOBAL_HISTORY_JOBS);
-  return [...pending, ...terminal].sort((a, b) => a.createdAt - b.createdAt);
-}
-
-const DOWNLOAD_RATE_RULES = {
-  inspect: { userMinute: 5, userHour: 30, globalMinute: 60, globalHour: 500 },
-  enqueue: { userMinute: 10, userHour: 60, globalMinute: 200, globalHour: 2000 },
-  queue: { userMinute: 30, userHour: 500, globalMinute: 600, globalHour: 20000 },
-  claim: { userMinute: 6, userHour: 30, globalMinute: 60, globalHour: 1000 },
-  cancel: { userMinute: 20, userHour: 100, globalMinute: 200, globalHour: 3000 },
-  job: { userMinute: 30, userHour: 500, globalMinute: 600, globalHour: 20000 }
-};
 
 export class DownloaderQueueDurableObject {
   constructor(state) { this.state = state; }
@@ -497,7 +462,7 @@ export class DownloaderQueueDurableObject {
         const remaining = Math.max(0, MAX_DAILY_USER_BYTES - current);
         if (!remaining) return json({ error: 'سهمیه روزانه انتقال این حساب به پایان رسیده است.' }, 429);
         job.status = 'downloading';
-        active = { id: job.id, username: job.username, startedAt: now, maxBytes: Math.min(MAX_INSPECT_BYTES, remaining) };
+        active = { id: job.id, username: job.username, startedAt: now, maxBytes: Math.min(MAX_DOWNLOAD_BYTES, remaining) };
         await txn.put('jobs', jobs);
         await txn.put('active', active);
         return json({ url: job.url, kind: job.kind, filename: job.filename, maxBytes: active.maxBytes });
