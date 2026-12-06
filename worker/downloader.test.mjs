@@ -211,3 +211,14 @@ test('claims enforce the per-download 512 MiB ceiling', async () => {
   assert.equal(claim.status, 200);
   assert.equal(claim.data.maxBytes, 512 * 1024 * 1024);
 });
+
+
+test('caps the global pending queue at one hundred jobs', async () => {
+  const queue = new DownloaderQueueDurableObject({ storage: new MemoryStorage() });
+  for (let i = 0; i < 100; i++) {
+    const job = { id: crypto.randomUUID(), username: 'user-' + i, url: 'https://cdn.example.com/a.mp4', kind: 'video', filename: 'a.mp4', createdAt: Date.now() + i };
+    assert.equal((await callQueue(queue, '/enqueue', job)).status, 201);
+  }
+  const overflow = { id: crypto.randomUUID(), username: 'last-user', url: 'https://cdn.example.com/b.mp4', kind: 'video', filename: 'b.mp4', createdAt: Date.now() + 200 };
+  assert.equal((await callQueue(queue, '/enqueue', overflow)).status, 429);
+});
