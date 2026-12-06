@@ -112,6 +112,20 @@ jobs:
         run: node --experimental-default-type=module --test worker/article-library.test.mjs
       - name: Run cross-service UI regression tests
         run: node --test tests/*.test.mjs
+      - name: Test autonomous Articles publisher safeguards
+        run: node --experimental-default-type=module --test worker/articles-autopublisher.test.mjs
+      - name: Validate autonomous Articles publishing migration and schedule
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const config = JSON.parse(fs.readFileSync('wrangler.jsonc', 'utf8'));
+          if (!config.triggers?.crons?.includes('0 */6 * * *')) throw new Error('Articles publisher must run every six hours');
+          const sql = fs.readFileSync('migrations/articles/0002_automated_publishing.sql', 'utf8');
+          for (const table of ['article_content', 'article_sources', 'article_publish_runs', 'article_publisher_lock']) {
+            if (!sql.includes('CREATE TABLE IF NOT EXISTS ' + table)) throw new Error('Missing automated publishing table: ' + table);
+          }
+          console.log('Automated Articles migration and six-hour schedule are valid.');
+          NODE
       - name: Validate Articles D1 binding and schema
         run: |
           node <<'NODE'

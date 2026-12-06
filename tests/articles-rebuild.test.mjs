@@ -15,7 +15,7 @@ test('Articles rebuild homepage exposes editorial feed, topic filters and search
   assert.ok(html.includes('/articles/library/'));
 
   assert.match(html, /articles\.css\?v=20261206-dock/);
-  assert.match(html, /articles\.js\?v=20261206-dock/);
+  assert.match(html, /articles\.js\?v=20261206-autopublish/);
 });
 
 test('Articles feed tolerates a failed registry and safely normalizes duplicate slugs', () => {
@@ -47,7 +47,7 @@ test('Article reading shell parses and adds reading progress and a generated tab
 
 test('Articles PWA cache is versioned for the new home and reading shell', () => {
   const source = read('articles/sw.js');
-  assert.match(source, /redlighte-articles-v8/);
+  assert.match(source, /redlighte-articles-v9/);
   assert.match(source, /article-shell\.css/);
   assert.match(source, /article-shell\.js/);
   assert.doesNotThrow(() => new vm.Script(source));
@@ -133,4 +133,19 @@ test('Engagement controls stay fixed at the bottom of the viewport', () => {
   assert.ok(source.includes('.rl-engagement{position:fixed'));
   assert.ok(source.includes('safe-area-inset-bottom,0px'));
   assert.ok(source.includes("document.documentElement.classList.add('rl-has-engagement')"));
+});
+
+test('Autonomous Articles publishing is scheduled every six hours and feeds the existing magazine UI', () => {
+  const config = JSON.parse(read('wrangler.jsonc'));
+  assert.ok(config.triggers?.crons?.includes('0 */6 * * *'));
+  assert.ok(config.assets.run_worker_first.includes('/sitemap.xml'));
+  const worker = read('worker/index.js');
+  assert.match(worker, /async scheduled\(controller,env,ctx\)/);
+  assert.match(worker, /handleAutomatedArticleRequest/);
+  const feed = read('articles/articles.js');
+  assert.match(feed, /api\/articles\/automated-feed/);
+  const publisher = read('worker/articles-autopublisher.js');
+  assert.match(publisher, /article_publish_runs/);
+  assert.match(publisher, /article_sources/);
+  assert.match(publisher, /MIN_WORDS = 1000/);
 });

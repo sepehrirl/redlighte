@@ -12,6 +12,9 @@
   "ai": {
     "binding": "AI"
   },
+  "triggers": {
+    "crons": ["0 */6 * * *"]
+  },
   "durable_objects": {
     "bindings": [
       {
@@ -68,7 +71,8 @@
     "binding": "ASSETS",
     "run_worker_first": [
       "/api/*",
-      "/articles/*"
+      "/articles/*",
+      "/sitemap.xml"
     ],
     "not_found_handling": "single-page-application"
   },
