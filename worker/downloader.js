@@ -160,12 +160,13 @@ export async function handleDownloader(request, env, url, getSession) {
           upstream = await fetch(claim.url, { method: 'GET', redirect: 'manual', headers: { Accept: '*/*' }, signal: AbortSignal.timeout(STREAM_TIMEOUT_MS) });
           if (upstream.status >= 300 && upstream.status < 400) throw new Error('تغییرمسیر رسانه به دلایل امنیتی پشتیبانی نمی‌شود.');
           if (!upstream.ok || !upstream.body) throw new Error('دریافت رسانه ناموفق بود.');
-          const type = upstream.headers.get('content-type') || (claim.kind === 'image' ? 'application/octet-stream' : 'video/mp4');
+          const type = (upstream.headers.get('content-type') || 'application/octet-stream').split(';')[0].trim().toLowerCase();
+          if (!(type.startsWith('video/') || type.startsWith('image/') || type.startsWith('audio/') || type === 'application/octet-stream')) throw new Error('آدرس انتخاب‌شده فایل رسانه‌ای مستقیم برنگرداند.');
           const stream = new TransformStream({
-            flush() { queueCall(env, '/release', { id, username: session.username }).catch(() => {}); },
-            cancel() { queueCall(env, '/release', { id, username: session.username }).catch(() => {}); }
+            flush() { queueCall(env, '/release', { id, username: session.username, status: 'completed' }).catch(() => {}); },
+            cancel() { queueCall(env, '/release', { id, username: session.username, status: 'interrupted' }).catch(() => {}); }
           });
-          upstream.body.pipeTo(stream.writable).catch(() => queueCall(env, '/release', { id, username: session.username }).catch(() => {}));
+          upstream.body.pipeTo(stream.writable).catch(() => queueCall(env, '/release', { id, username: session.username, status: 'interrupted' }).catch(() => {}));
           const outHeaders = new Headers(cors(request));
           outHeaders.set('Content-Type', type);
           outHeaders.set('Content-Disposition', `attachment; filename*=UTF-8''${encodeURIComponent(claim.filename)}`);
@@ -174,7 +175,7 @@ export async function handleDownloader(request, env, url, getSession) {
           if (length && /^\d+$/.test(length)) outHeaders.set('Content-Length', length);
           return new Response(stream.readable, { status: 200, headers: outHeaders });
         } catch (error) {
-          await queueCall(env, '/release', { id, username: session.username }).catch(() => {});
+          await queueCall(env, '/release', { id, username: session.username, status: 'interrupted' }).catch(() => {});
           return reply({ error: error.message || 'خطا در انتقال رسانه.' }, 502, request);
         }
       }
@@ -237,7 +238,7 @@ export class DownloaderQueueDurableObject {
       }
       if (url.pathname === '/release' && request.method === 'POST') {
         if (active?.id === job.id && active.username === job.username) {
-          job.status = 'completed';
+          job.status = body.status === 'interrupted' ? 'interrupted' : 'completed';
           await this.state.storage.put('jobs', jobs);
           await this.state.storage.delete('active');
         }
