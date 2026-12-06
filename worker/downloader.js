@@ -341,15 +341,20 @@ export async function handleDownloader(request, env, url, getSession) {
             throw new Error('آدرس انتخاب‌شده فایل رسانه‌ای مستقیم برنگرداند.');
           }
           let idleTimer;
+          let receivedChunk = false;
           const abortController = new AbortController();
-          const resetIdleTimer = () => { clearTimeout(idleTimer); idleTimer = setTimeout(() => abortController.abort(), STREAM_IDLE_TIMEOUT_MS); };
+          const checkIdle = () => {
+            if (!receivedChunk) { abortController.abort(); return; }
+            receivedChunk = false;
+            idleTimer = setTimeout(checkIdle, STREAM_IDLE_TIMEOUT_MS);
+          };
           const maxTimer = setTimeout(() => abortController.abort(), STREAM_TIMEOUT_MS);
-          resetIdleTimer();
+          idleTimer = setTimeout(checkIdle, STREAM_IDLE_TIMEOUT_MS);
           let nextCheckpoint = STREAM_CHECKPOINT_BYTES;
           const stream = new TransformStream({
             async transform(chunk, controller) {
               transferredBytes += chunk.byteLength;
-              resetIdleTimer();
+              receivedChunk = true;
               if (transferredBytes > maxBytes) throw new Error('حجم فایل از سقف مجاز دانلود عبور کرد.');
               if (transferredBytes >= nextCheckpoint) {
                 const checkpoint = await queueCall(env, '/progress', { id, username: session.username, bytes: transferredBytes });
