@@ -14,6 +14,7 @@ const MAX_DAILY_IP_BYTES = 5 * 1024 * 1024 * 1024;
 const STREAM_TIMEOUT_MS = 15 * 60 * 1000;
 const STREAM_IDLE_TIMEOUT_MS = 30_000;
 const MAX_HLS_MANIFEST_BYTES = 2 * 1024 * 1024;
+const MAX_HLS_TRANSFER_BYTES = 128 * 1024 * 1024;
 const QUEUED_JOB_TTL_MS = 6 * 60 * 60 * 1000;
 export const STREAM_CHECKPOINT_BYTES = 32 * 1024 * 1024;
 
@@ -440,7 +441,7 @@ export async function handleDownloader(request, env, url, getSession) {
             }
             claim.filename = String(claim.filename || 'redlighte-download').replace(/\.m3u8$/i, '.ts');
             if (!/\.ts$/i.test(claim.filename)) claim.filename += '.ts';
-            const maxBytes = Math.min(Number(claim.maxBytes) || MAX_DOWNLOAD_BYTES, MAX_DOWNLOAD_BYTES);
+            const maxBytes = Math.min(Number(claim.maxBytes) || MAX_DOWNLOAD_BYTES, MAX_HLS_TRANSFER_BYTES, MAX_DOWNLOAD_BYTES);
             const segmentStream = createHlsSegmentStream(manifest, segmentUrl =>
               fetchDownloaderEgress(env, segmentUrl, {
                 method: 'GET',
