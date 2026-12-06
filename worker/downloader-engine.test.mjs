@@ -54,3 +54,75 @@ test('does not select an extractor when the input URL is invalid', () => {
   const registry = createExtractorRegistry([{ id: 'all', hosts: ['example.test'], match: () => true }]);
   assert.equal(resolveExtractor('javascript:alert(1)', registry), null);
 });
+
+
+test('detects encryption declared in a master playlist session key', () => {
+  const manifest = `#EXTM3U
+#EXT-X-SESSION-KEY:METHOD=AES-128,URI="keys/session.key"
+#EXT-X-STREAM-INF:BANDWIDTH=900000,RESOLUTION=640x360
+low/index.m3u8
+`;
+  const result = parseHlsManifest(manifest, 'https://cdn.example.test/master.m3u8');
+  assert.equal(result.type, 'master');
+  assert.equal(result.encrypted, true);
+  assert.equal(result.transferSupported, false);
+  assert.ok(result.unsupportedFeatures.includes('encryption'));
+});
+
+test('flags encrypted media playlists and never exposes key URLs as media segments', () => {
+  const manifest = `#EXTM3U
+#EXT-X-KEY:METHOD=AES-128,URI="https://keys.example.test/key"
+#EXTINF:4,
+seg-1.ts
+#EXT-X-ENDLIST
+`;
+  const result = parseHlsManifest(manifest, 'https://cdn.example.test/v/index.m3u8');
+  assert.equal(result.encrypted, true);
+  assert.deepEqual(result.segments.map(item => item.url), ['https://cdn.example.test/v/seg-1.ts']);
+  assert.equal(result.transferSupported, false);
+});
+
+test('flags fragmented MP4 initialization maps and byte ranges as unsupported transfer features', () => {
+  const manifest = `#EXTM3U
+#EXT-X-MAP:URI="init.mp4"
+#EXT-X-BYTERANGE:1000@0
+#EXTINF:4,
+media.mp4
+#EXT-X-ENDLIST
+`;
+  const result = parseHlsManifest(manifest, 'https://cdn.example.test/v/index.m3u8');
+  assert.ok(result.unsupportedFeatures.includes('initialization-map'));
+  assert.ok(result.unsupportedFeatures.includes('byte-range'));
+  assert.equal(result.transferSupported, false);
+});
+
+test('flags low-latency HLS parts instead of silently omitting them', () => {
+  const manifest = `#EXTM3U
+#EXT-X-PART:DURATION=0.5,URI="part-1.m4s"
+#EXTINF:2,
+seg-1.ts
+#EXT-X-ENDLIST
+`;
+  const result = parseHlsManifest(manifest, 'https://cdn.example.test/v/index.m3u8');
+  assert.ok(result.unsupportedFeatures.includes('low-latency-parts'));
+  assert.equal(result.transferSupported, false);
+});
+
+test('rejects unsafe HLS resource URLs using the caller safety policy', () => {
+  const manifest = `#EXTM3U
+#EXTINF:4,
+https://private.example.test/seg.ts
+#EXT-X-ENDLIST
+`;
+  assert.throws(() => parseHlsManifest(
+    manifest,
+    'https://cdn.example.test/v/index.m3u8',
+    value => !value.includes('private.example.test')
+  ), /not allowed/);
+});
+
+test('bounds media playlist segment count', () => {
+  const lines = ['#EXTM3U'];
+  for (let index = 0; index < 10001; index++) lines.push('#EXTINF:1,', `seg-${index}.ts`);
+  assert.throws(() => parseHlsManifest(lines.join('\n'), 'https://cdn.example.test/v/index.m3u8'), /segment limit/);
+});
