@@ -28,7 +28,7 @@
 - Added unit tests for URL validation, IP classification, extraction, rate limits, FIFO, quotas, transfer checkpoints and queue expiry.
 - Added per-account and per-IP strict rate limits, global rate limits, a 3-slot inspection semaphore, a 2-job per-account, 5-job per-IP, and 100-job global queue cap.
 - Added 512 MiB per-transfer, 1 GiB/day per-account, and 5 GiB/day per-source-IP transfer ceilings, with 32 MiB usage checkpoints and conservative stale-stream recovery.
-- Added 15-minute total and 30-second idle transfer timeouts; queued jobs expire after 6 hours.
+- Added 15-minute total and 30-second idle transfer timeouts; queued jobs expire after 6 hours. Queue status polling is limited to once every 10 seconds.
 - Added Cloudflare Worker edge rate-limit bindings and a verified WAF rate-limit rule scoped only to `/api/downloader/*`.
 
 ### Remaining before production
