@@ -1,43 +1,35 @@
 # Redlighte Downloader
 
-Redlighte Downloader belongs to the existing `sepehrirl/redlighte` repository and is designed for `https://redlighte.ir/down`. It reuses the current Redlighte account session.
+Redlighte Downloader داخل همان مخزن `sepehrirl/redlighte` و در مسیر عمومی `https://redlighte.ir/down` منتشر شده است. این محصول از نشست حساب فعلی Redlighte استفاده می‌کند و برای کاربران واردشده طراحی شده است.
 
-## Implemented on the feature branch
+## وضعیت انتشار
 
-- Authenticated URL inspection and direct media discovery from accessible HTML and metadata.
-- Global FIFO Durable Object queue; only one transfer lease may be active.
-- Direct streaming, bounded size, per-account/IP quotas, checkpoints, idle/absolute timeouts, cancellation and private history.
-- Per-account/IP/global application counters and Cloudflare edge rate limiting.
-- Outbound media requests are routed through a dedicated, non-public Worker using the `global_fetch_strictly_public` compatibility flag. The main Worker no longer directly fetches user-supplied media URLs.
-- Both the main Worker and egress Worker reject private/reserved DNS answers, IP-literal hosts, credentials, unusual ports and redirects.
-- PWA assets and Persian-first responsive UI.
+- PR #51 در `main` ادغام شده است.
+- Worker اصلی `redlighte` در نسخه 1047 فعال است.
+- Deployment فعال: `5d6c851b-4b2d-40b4-8196-9b2c46abaf2f`
+- Worker خروجی `redlighte-downloader-egress` ابتدا مستقر شده و فقط از طریق Service Binding قابل‌دسترسی است.
+- مهاجرت صف Durable Object با برچسب `v5-downloader-queue` اعمال شده است.
+- تست‌های GitHub Actions روی commit انتشار موفق بوده‌اند.
 
-## Important security boundary
+## قابلیت‌ها
 
-The dedicated egress Worker isolates the global-fetch compatibility behavior from the main Redlighte Worker. Cloudflare documents `global_fetch_strictly_public` as routing global fetch requests as if they were made on the public Internet; it is not documented as an IP-pinning API. DNS is still preflighted separately from the actual outbound fetch. Therefore, this architecture materially reduces same-zone/private-origin SSRF exposure, but **DNS rebinding is not considered fully proven closed until Cloudflare runtime acceptance confirms the behavior**. Do not claim strict IP pinning.
+- بررسی URL و کشف رسانه‌های تصویری و ویدیوییِ قابل‌دسترسی از HTML و metadata.
+- صف FIFO سراسری با یک انتقال فعال.
+- انتقال مستقیم، محدودیت اندازه و سهمیه، لغو، timeout و تاریخچه خصوصی.
+- محدودیت‌های نرخ در سطح حساب، IP و کل صف.
+- استفاده از نشست حساب Redlighte؛ مهمان‌ها به صفحه ورود هدایت می‌شوند.
+- رابط فارسی، واکنش‌گرا و PWA.
 
-No DRM, CAPTCHA, paywall, login or other access-control bypass is implemented. JavaScript-heavy sites, adaptive HLS/DASH quality selection, transcoding and resumable Range downloads are not guaranteed.
+## مرز امنیتی
 
-## Free-plan quota limitation
+تمام fetchهای URLهای ورودی از Worker خروجی مجزا عبور می‌کنند. این Worker از `global_fetch_strictly_public` استفاده می‌کند، اما این قابلیت API پین‌کردن IP نیست. DNS پیش از fetch بررسی می‌شود ولی بین بررسی DNS و اتصال شبکه فاصله زمانی وجود دارد. بنابراین DNS rebinding هنوز به‌عنوان یک ریسک runtime کاملاً بسته‌شده اعلام نمی‌شود.
 
-Cloudflare Workers Free has an account-wide limit of 100,000 Worker requests/day, 10 ms CPU/request and 50 external subrequests/request. All Workers in this account share the daily request allowance. Cloudflare rate-limit counters are per data center and do not provide a global counter across the entire network. Therefore, **a distributed flood cannot be mathematically prevented from consuming the shared Free-plan request quota by this application alone**.
+هیچ DRM، CAPTCHA، paywall، login یا access-control bypass پیاده‌سازی نشده است. سایت‌های JavaScript-heavy، انتخاب کیفیت HLS/DASH، transcoding و دانلود resumable تضمین نمی‌شوند.
 
-The only Cloudflare-native way to remove the 100,000/day ceiling is Workers Paid. That changes billing and must be approved by the account owner; no plan or billing change is performed by this project. Edge per-IP rules and application quotas reduce abuse but are not a global distributed-attack guarantee.
+## محدودیت سهمیه
 
-## Deployment order
+Cloudflare Workers Free سقف ۱۰۰٬۰۰۰ درخواست روزانه در سطح حساب دارد. تمام Workerهای حساب از این سقف مشترک استفاده می‌کنند و rate-limitهای Cloudflare سراسری در کل دیتاسنترها نیستند. محدودیت‌های برنامه و WAF احتمال سوءاستفاده را کاهش می‌دهند، اما تضمین کامل در برابر حمله توزیع‌شده نمی‌دهند. تغییر به Workers Paid نیازمند تأیید صاحب حساب است و در این انتشار هیچ تغییری در Billing انجام نشده است.
 
-1. Merge the reviewed PR.
-2. Deploy the isolated egress Worker first: `npx wrangler deploy --config down/egress.wrangler.jsonc`.
-3. Deploy the main Worker with its new service binding and Durable Object migration: `npx wrangler deploy`.
-4. Run signed-in browser, private-address/DNS-rebinding, disconnect, multi-user queue and mobile acceptance tests.
-5. Only then enable public Downloader use.
+## بررسی‌های پس از انتشار
 
-The egress Worker has `workers_dev=false`, no custom route and no preview URL. It is intended to be reachable only through the main Worker's service binding.
-
-## Release state
-
-- Branch: `feat/redlighte-downloader-down-route`
-- PR: #51, Draft and not merged.
-- Production Worker has not been updated with the egress service binding or Downloader Durable Object.
-- No production deploy, DNS change, secret change, plan/billing change or unrelated service modification has been performed.
-- Public launch remains blocked on verified SSRF runtime behavior, CI, branch reconciliation and a decision about Free-plan shared-quota risk.
+تست‌های عملی signed-in، صف چندکاربره، قطع اتصال، بازیابی Durable Object، سناریوهای DNS/private destination و نصب PWA روی موبایل همچنان باید در محیط واقعی تکمیل شوند.
