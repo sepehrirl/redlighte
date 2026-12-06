@@ -13,9 +13,7 @@
     "binding": "AI"
   },
   "triggers": {
-    "crons": [
-      "0 */6 * * *"
-    ]
+    "crons": ["0 */6 * * *"]
   },
   "durable_objects": {
     "bindings": [
