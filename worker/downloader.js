@@ -179,12 +179,21 @@ async function readJsonBody(request, maxBytes = 8192) {
   catch { throw Object.assign(new Error('ساختار JSON درخواست معتبر نیست.'), { status: 400 }); }
 }
 
-async function inspectPage(pageUrl) {
+async function fetchDownloaderEgress(env, target, { method = 'GET', accept = '*/*', signal } = {}) {
+  if (!env.DOWNLOADER_EGRESS?.fetch) throw new Error('سرویس امن ارتباط خروجی آماده نیست.');
+  return env.DOWNLOADER_EGRESS.fetch('https://downloader-egress.internal/fetch', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ url: target, method, accept }),
+    signal
+  });
+}
+
+async function inspectPage(pageUrl, env) {
   await assertPublicDestination(pageUrl);
-  const response = await fetch(pageUrl, {
+  const response = await fetchDownloaderEgress(env, pageUrl, {
     method: 'GET',
-    redirect: 'manual',
-    headers: { Accept: 'text/html,application/xhtml+xml,video/*,image/*;q=0.9,*/*;q=0.5', 'User-Agent': 'RedlighteDownloader/1.0' },
+    accept: 'text/html,application/xhtml+xml,video/*,image/*;q=0.9,*/*;q=0.5',
     signal: AbortSignal.timeout(12000)
   });
   if (response.status >= 300 && response.status < 400) { await response.body?.cancel().catch(() => {}); throw new Error('این صفحه به آدرس دیگری هدایت می‌شود؛ برای امنیت، دنبال‌کردن خودکار تغییرمسیر غیرفعال است.'); }
@@ -260,7 +269,7 @@ export async function handleDownloader(request, env, url, getSession) {
       const leaseData = await lease.json();
       if (!lease.ok) return reply(leaseData, lease.status, request);
       try {
-        const media = await inspectPage(sourceUrl);
+        const media = await inspectPage(sourceUrl, env);
         return reply({ media, sourceUrl }, 200, request);
       } finally {
         await queueCall(env, '/inspect-release', { id: leaseId }).catch(() => {});
@@ -330,10 +339,9 @@ export async function handleDownloader(request, env, url, getSession) {
         };
         try {
           await assertPublicDestination(claim.url);
-          upstream = await fetch(claim.url, {
+          upstream = await fetchDownloaderEgress(env, claim.url, {
             method: 'GET',
-            redirect: 'manual',
-            headers: { Accept: '*/*' },
+            accept: '*/*',
             signal: AbortSignal.timeout(STREAM_TIMEOUT_MS)
           });
           if (upstream.status >= 300 && upstream.status < 400) throw new Error('تغییرمسیر رسانه به دلایل امنیتی پشتیبانی نمی‌شود.');
