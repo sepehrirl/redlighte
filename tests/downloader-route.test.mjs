@@ -4,11 +4,12 @@ import fs from 'node:fs';
 
 const read = (file) => fs.readFileSync(file, 'utf8');
 
-test('Downloader is mounted at /down through the existing Worker asset binding', () => {
+test('Downloader is mounted at /down through its Worker page module', () => {
   const worker = read('worker/index.js');
   const config = JSON.parse(read('wrangler.jsonc'));
-  assert.ok(worker.includes("url.pathname==='/down'||url.pathname==='/down/'"));
-  assert.ok(worker.includes("'/down/index.html'"));
+  assert.ok(worker.includes("url.pathname==='/down'||url.pathname.startsWith('/down/')"));
+  assert.ok(worker.includes('handleDownloaderPage'));
+  assert.ok(read('worker/downloader-page.js').includes("'/down/app.js'"));
   assert.ok(config.assets.run_worker_first.includes('/down'));
   assert.ok(config.assets.run_worker_first.includes('/down/*'));
 });
