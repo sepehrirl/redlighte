@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { handleDownloaderPage } from '../worker/downloader-page.js';
 
 const read = (file) => fs.readFileSync(file, 'utf8');
 
@@ -62,4 +63,17 @@ test('Downloader applies Cloudflare edge burst limits before strict queue limits
 test('Downloader queue polling is throttled to ten seconds', () => {
   const app = read('down/app.js');
   assert.match(app, /setInterval\(\(\) => refreshJobs\(\)\.catch\(error => showError\(error\.message\)\), 10000\)/);
+});
+
+
+test('Downloader Worker page module serves the embedded PWA shell and assets', async () => {
+  const htmlResponse = handleDownloaderPage(new Request('https://redlighte.ir/down'), new URL('https://redlighte.ir/down'));
+  assert.equal(htmlResponse.status, 200);
+  assert.match(htmlResponse.headers.get('content-type'), /text\/html/);
+  assert.match(await htmlResponse.text(), /Redlighte Downloader/);
+  const cssResponse = handleDownloaderPage(new Request('https://redlighte.ir/down/styles.css'), new URL('https://redlighte.ir/down/styles.css'));
+  assert.match(cssResponse.headers.get('content-type'), /text\/css/);
+  const swResponse = handleDownloaderPage(new Request('https://redlighte.ir/down/sw.js'), new URL('https://redlighte.ir/down/sw.js'));
+  assert.equal(swResponse.headers.get('cache-control'), 'no-cache');
+  assert.match(await swResponse.text(), /skipWaiting/);
 });
