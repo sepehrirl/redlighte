@@ -47,7 +47,7 @@ test('Article reading shell parses and adds reading progress and a generated tab
 
 test('Articles PWA cache is versioned for the new home and reading shell', () => {
   const source = read('articles/sw.js');
-  assert.match(source, /redlighte-articles-v8/);
+  assert.match(source, /redlighte-articles-v9/);
   assert.match(source, /article-shell\.css/);
   assert.match(source, /article-shell\.js/);
   assert.doesNotThrow(() => new vm.Script(source));
