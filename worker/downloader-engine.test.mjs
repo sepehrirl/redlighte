@@ -123,6 +123,6 @@ https://private.example.test/seg.ts
 
 test('bounds media playlist segment count', () => {
   const lines = ['#EXTM3U'];
-  for (let index = 0; index < 10001; index++) lines.push('#EXTINF:1,', `seg-${index}.ts`);
+  for (let index = 0; index < 9001; index++) lines.push('#EXTINF:1,', `seg-${index}.ts`);
   assert.throws(() => parseHlsManifest(lines.join('\n'), 'https://cdn.example.test/v/index.m3u8'), /segment limit/);
 });
