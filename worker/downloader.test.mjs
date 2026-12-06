@@ -373,7 +373,7 @@ test('stale stream recovery preserves persisted transfer usage checkpoints', asy
   assert.equal((await callQueue(queue, '/enqueue', job)).status, 201);
   assert.equal((await callQueue(queue, '/claim', { id: job.id, username: job.username })).status, 200);
   const active = await storage.get('active');
-  active.startedAt = Date.now() - 16 * 60 * 1000;
+  active.startedAt = Date.now() - 17 * 60 * 1000;
   active.transferredBytes = 32 * 1024 * 1024;
   await storage.put('active', active);
   await storage.put('dailyUsage:' + job.username, { day: new Date().toISOString().slice(0, 10), bytes: active.transferredBytes });
