@@ -1,5 +1,5 @@
 import { extractRegisteredMedia } from './downloader-engine/builtins.js';
-import { parseHlsManifest, createHlsSegmentStream } from './downloader-engine/hls.js';
+import { parseHlsManifest, createHlsSegmentStream, selectHlsVariant } from './downloader-engine/hls.js';
 const MAX_PAGE_BYTES = 1_000_000;
 const MAX_MEDIA_ITEMS = 30;
 const MAX_QUEUE_ITEMS = 100;
@@ -250,9 +250,16 @@ async function inspectHlsCandidate(candidate, env) {
         : 'این استریم زنده، رمزگذاری‌شده یا دارای ساختار پیچیده است و فعلاً انتقال امن آن پشتیبانی نمی‌شود.';
       candidate.hls = {
         type: manifest.type,
-        variants: manifest.variants?.map(item => ({ height: item.height, bandwidth: item.bandwidth })) || [],
+        selectable: manifest.type === 'master' && !manifest.encrypted && manifest.unsupportedFeatures.length === 0,
+        variants: manifest.variants?.map(item => ({
+          url: item.url,
+          height: item.height,
+          bandwidth: item.averageBandwidth || item.bandwidth,
+          qualityLabel: item.height ? item.height + 'p' : (item.bandwidth ? Math.round(item.bandwidth / 1000) + ' kbps' : 'کیفیت نامشخص')
+        })) || [],
         duration: manifest.duration || null,
-        encrypted: manifest.encrypted
+        encrypted: manifest.encrypted,
+        unsupportedFeatures: manifest.unsupportedFeatures
       };
       return candidate;
     }
@@ -268,6 +275,42 @@ async function inspectHlsCandidate(candidate, env) {
     candidate.reason = error.message || 'تحلیل استریم انجام نشد.';
     return candidate;
   }
+}
+
+async function validateHlsVariantSelection(masterUrl, variantUrl, env) {
+  await assertPublicDestination(masterUrl);
+  const masterResponse = await fetchDownloaderEgress(env, masterUrl, {
+    method: 'GET',
+    accept: 'application/vnd.apple.mpegurl,application/x-mpegURL,*/*;q=0.5',
+    signal: AbortSignal.timeout(12000)
+  });
+  if (masterResponse.status >= 300 && masterResponse.status < 400) {
+    await masterResponse.body?.cancel().catch(() => {});
+    throw new Error('تغییرمسیر فهرست کیفیت مجاز نیست.');
+  }
+  if (!masterResponse.ok) throw new Error('دریافت فهرست کیفیت ناموفق بود.');
+  const masterText = await readBoundedText(masterResponse, MAX_HLS_MANIFEST_BYTES);
+  const master = parseHlsManifest(masterText, masterUrl, isSafeDownloaderUrl);
+  const variant = selectHlsVariant(master, variantUrl);
+  if (!variant) throw new Error('کیفیت انتخاب‌شده در فهرست اصلی وجود ندارد یا به صدای جداگانه/ساختار پشتیبانی‌نشده نیاز دارد.');
+
+  await assertPublicDestination(variant.url);
+  const variantResponse = await fetchDownloaderEgress(env, variant.url, {
+    method: 'GET',
+    accept: 'application/vnd.apple.mpegurl,application/x-mpegURL,*/*;q=0.5',
+    signal: AbortSignal.timeout(12000)
+  });
+  if (variantResponse.status >= 300 && variantResponse.status < 400) {
+    await variantResponse.body?.cancel().catch(() => {});
+    throw new Error('تغییرمسیر فهرست کیفیت مجاز نیست.');
+  }
+  if (!variantResponse.ok) throw new Error('دریافت فهرست رسانهٔ کیفیت انتخاب‌شده ناموفق بود.');
+  const variantText = await readBoundedText(variantResponse, MAX_HLS_MANIFEST_BYTES);
+  const media = parseHlsManifest(variantText, variant.url, isSafeDownloaderUrl);
+  if (media.type !== 'media' || !media.transferSupported) {
+    throw new Error('این کیفیت با محدودیت‌های انتقال امن ردلایت سازگار نیست؛ فقط VOD ساده و بدون رمزگذاری با قطعه‌های MPEG-TS پشتیبانی می‌شود.');
+  }
+  return variant;
 }
 
 async function inspectPage(pageUrl, env) {
@@ -364,8 +407,18 @@ export async function handleDownloader(request, env, url, getSession) {
       const limited = await rateLimit('enqueue');
       if (limited) return limited;
       const body = await readJsonBody(request, 4096);
-      const mediaUrl = String(body.mediaUrl || '').trim();
+      let mediaUrl = String(body.mediaUrl || '').trim();
       if (!isSafeDownloaderUrl(mediaUrl)) return reply({ error: 'آدرس رسانه معتبر نیست.' }, 400, request);
+      const masterUrl = String(body.masterUrl || '').trim();
+      if (masterUrl) {
+        if (!isSafeDownloaderUrl(masterUrl)) return reply({ error: 'آدرس فهرست کیفیت معتبر نیست.' }, 400, request);
+        try {
+          const selected = await validateHlsVariantSelection(masterUrl, mediaUrl, env);
+          mediaUrl = selected.url;
+        } catch (error) {
+          return reply({ error: error.message || 'اعتبارسنجی کیفیت انتخاب‌شده ناموفق بود.' }, 400, request);
+        }
+      }
       const job = {
         id: crypto.randomUUID(),
         username: session.username,
