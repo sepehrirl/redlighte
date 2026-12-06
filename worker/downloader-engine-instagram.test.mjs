@@ -48,3 +48,10 @@ test('routes Instagram pages through the dedicated registered extractor', () => 
   assert.equal(items.length, 1);
   assert.equal(items[0].source, 'instagram');
 });
+
+test('falls back to directly exposed HTML5 media when Instagram metadata is absent', () => {
+  const items = extractRegisteredMedia('<video src="https://cdn.example.test/open.mp4"></video>', page, safe);
+  assert.equal(items.length, 1);
+  assert.equal(items[0].source, 'html5');
+  assert.equal(items[0].downloadable, true);
+});
