@@ -292,9 +292,10 @@ export async function handleDownloaderApi(request, env, url) {
       });
       const contentType = upstream.headers.get('content-type') || (lease.media.type === 'video' ? 'video/mp4' : 'image/*');
       const filename = safeFilename(lease.media.url);
+      const asciiFilename = filename.replace(/[^\\x20-\\x7E]/g, '_');
       const headers = new Headers({
         'Content-Type': contentType,
-        'Content-Disposition': 'attachment; filename="' + filename + '"; filename*=UTF-8\'\'' + encodeURIComponent(filename),
+        'Content-Disposition': 'attachment; filename="' + asciiFilename + '"; filename*=UTF-8\'\'' + encodeURIComponent(filename),
         'Cache-Control': 'no-store',
         'X-Content-Type-Options': 'nosniff'
       });
