@@ -41,7 +41,7 @@
 ### Validation
 - Repository diff reviewed through PR #51.
 - GitHub Actions at head `603a8a1efa982a2890703b07dd333c366ba88158`: Worker Validation passed; Messenger Validation passed.
-- Downloader tests cover 100-request bursts, per-account/per-IP limits, FIFO, queue caps, daily quotas, crash-safe usage checkpoints and expiry.
+- Downloader tests cover 100-request bursts, per-account/per-IP queue caps, FIFO, daily quotas, 32 MiB crash-safe usage checkpoints and expiry (27 tests in the current branch; CI for the newest head is pending).
 - Cloudflare WAF rule verified active for `/api/downloader/*`: 30 requests per 10 seconds per IP/location, 10-second block.
 - Browser preview and real account-flow test: not run.
 - Cloudflare deployment: not run.
