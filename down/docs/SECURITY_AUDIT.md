@@ -20,7 +20,7 @@ Audit scope: /down and /api/downloader/* only. This is not a review of unrelated
 - Inspection concurrency is limited to 3 globally and 1 per account.
 
 ### Queue and storage bounds
-- Maximum 5 queued/active jobs per account and 100 pending/active jobs globally.
+- Maximum 2 queued/active jobs per account, 10 pending/active jobs per source IP, and 100 pending/active jobs globally.
 - Terminal history is bounded to 50 jobs/account and 1,000 jobs globally.
 - Abandoned queued jobs expire after 48 hours.
 - Job IDs are random UUIDs; job reads, cancellation and claims are owner-scoped.
@@ -33,7 +33,7 @@ Audit scope: /down and /api/downloader/* only. This is not a review of unrelated
 - No Redlighte cookies or authorization headers are forwarded to third-party origins.
 - One global media stream can be active at a time.
 - Each transfer is capped at 512 MiB; each account is capped at 1 GiB/day.
-- Usage is checkpointed every 8 MiB so a Worker restart cannot reset most of the daily quota.
+- Usage is checkpointed every 32 MiB so a Worker restart cannot reset most of the daily quota.
 - A transfer has a 15-minute absolute timeout and a 30-second idle timeout.
 - Direct streaming is used; media is not buffered in full or stored permanently in R2.
 - application/octet-stream is accepted only when the derived filename has a known media extension.
@@ -43,10 +43,10 @@ Audit scope: /down and /api/downloader/* only. This is not a review of unrelated
 | Scenario | Expected control |
 |---|---|
 | 100 inspect requests from one account | Account/global rate limits plus 3-global/1-account inspection semaphore |
-| 100 enqueue requests from one account | 5 pending/account, 10 enqueue/account/minute, edge limits |
+| 100 enqueue requests from one account | 2 pending/account, 10 pending/IP, 10 enqueue/account/minute, edge limits |
 | 100 requests from one IP across accounts | WAF and IP edge/DO limits |
 | 100 simultaneous downloads | One global active lease; other claims receive conflict/queue responses |
-| Queue filled by one account | Account can occupy at most 5 pending slots |
+| Queue filled by one account | Account can occupy at most 2 pending slots |
 | Queue filled by many accounts | Global pending cap of 100; excess returns 429 |
 | Repeated history growth | 50/account and 1,000/global retention caps |
 | Abandoned queue entries | Expire after 48 hours |
@@ -65,7 +65,7 @@ Audit scope: /down and /api/downloader/* only. This is not a review of unrelated
 
 ## CI evidence
 - GitHub Actions at branch head 6f691ee0e04f22039124df2c0f89a1d09f155d59: Worker Validation passed; Messenger Validation passed.
-- Downloader test suite: 23 tests passed, including a real Worker-handler burst test with 100 enqueue attempts, unauthenticated IP flood handling, rate limits, FIFO, queue caps, transfer quotas/checkpoints and expiry.
+- Downloader test suite: 27 tests are present in the current branch; CI for the newest head is pending, including a real Worker-handler burst test with 100 enqueue attempts, unauthenticated IP flood handling, rate limits, FIFO, queue caps, transfer quotas/checkpoints and expiry.
 - No production deployment has been performed. The PR remains Draft.
 
 ## Release decision
