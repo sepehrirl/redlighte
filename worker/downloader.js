@@ -53,7 +53,7 @@ export function isPublicIPv6(value) {
   if (groups.slice(0, 7).every(group => group === '0') && groups[7] === '1') return false;
   if ((first & 0xfe00) === 0xfc00 || (first & 0xffc0) === 0xfe80 || (first & 0xff00) === 0xff00) return false;
   if (groups.slice(0, 6).every(group => group === '0')) return false; // IPv4-compatible and unspecified forms
-  if (first === 0x2001 && (parseInt(groups[1], 16) <= 0x01ff)) return false; // IETF protocol assignments
+  if (first === 0x2001 && (parseInt(groups[1], 16) <= 0x01ff || parseInt(groups[1], 16) === 0x0db8)) return false; // IETF protocol assignments and documentation
   if (first === 0x2002) return false; // 6to4 embeds IPv4
   if (first === 0x3fff && (parseInt(groups[1], 16) & 0xfff0) === 0) return false; // documentation range
   if (first === 0x0064 && parseInt(groups[1], 16) === 0xff9b) return false; // NAT64 well-known prefix
