@@ -134,3 +134,18 @@ test('Engagement controls stay fixed at the bottom of the viewport', () => {
   assert.ok(source.includes('safe-area-inset-bottom,0px'));
   assert.ok(source.includes("document.documentElement.classList.add('rl-has-engagement')"));
 });
+
+test('Autonomous Articles publishing is scheduled every six hours and feeds the existing magazine UI', () => {
+  const config = JSON.parse(read('wrangler.jsonc'));
+  assert.ok(config.triggers?.crons?.includes('0 */6 * * *'));
+  assert.ok(config.assets.run_worker_first.includes('/sitemap.xml'));
+  const worker = read('worker/index.js');
+  assert.match(worker, /async scheduled\\(controller,env,ctx\\)/);
+  assert.match(worker, /handleAutomatedArticleRequest/);
+  const feed = read('articles/articles.js');
+  assert.match(feed, /api\\/articles\\/automated-feed/);
+  const publisher = read('worker/articles-autopublisher.js');
+  assert.match(publisher, /article_publish_runs/);
+  assert.match(publisher, /article_sources/);
+  assert.match(publisher, /MIN_WORDS = 1000/);
+});
