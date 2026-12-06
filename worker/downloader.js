@@ -15,20 +15,20 @@ export function isSafeDownloaderUrl(value) {
   return true;
 }
 
-function isPublicIPv4(value) {
+export function isPublicIPv4(value) {
   const parts = value.split('.').map(Number);
   if (parts.length !== 4 || parts.some(part => !Number.isInteger(part) || part < 0 || part > 255)) return false;
   const [a, b] = parts;
   if (a === 0 || a === 10 || a === 127 || a >= 224) return false;
   if (a === 169 && b === 254) return false;
   if (a === 172 && b >= 16 && b <= 31) return false;
-  if (a === 192 && (b === 168 || (b === 0 && parts[2] === 0) || (b === 0 && parts[2] === 2) || (b === 0 && parts[2] === 2) || (b === 51 && parts[2] === 100))) return false;
+  if (a === 192 && (b === 168 || (b === 0 && parts[2] === 0) || (b === 0 && parts[2] === 2) || (b === 51 && parts[2] === 100))) return false;
   if (a === 100 && b >= 64 && b <= 127) return false;
   if (a === 198 && (b === 18 || b === 19 || (b === 51 && parts[2] === 100))) return false;
   if (a === 203 && b === 0 && parts[2] === 113) return false;
   return true;
 }
-function isPublicIPv6(value) {
+export function isPublicIPv6(value) {
   const input = value.toLowerCase().split('%')[0];
   if (input.includes('.')) {
     const last = input.slice(input.lastIndexOf(':') + 1);
@@ -219,8 +219,7 @@ export async function handleDownloader(request, env, url, getSession) {
           const type = (upstream.headers.get('content-type') || 'application/octet-stream').split(';')[0].trim().toLowerCase();
           if (!(type.startsWith('video/') || type.startsWith('image/') || type.startsWith('audio/') || type === 'application/octet-stream')) throw new Error('آدرس انتخاب‌شده فایل رسانه‌ای مستقیم برنگرداند.');
           const stream = new TransformStream({
-            flush() { queueCall(env, '/release', { id, username: session.username, status: 'completed' }).catch(() => {}); },
-            cancel() { queueCall(env, '/release', { id, username: session.username, status: 'interrupted' }).catch(() => {}); }
+            async flush() { await queueCall(env, '/release', { id, username: session.username, status: 'completed' }); }
           });
           upstream.body.pipeTo(stream.writable).catch(() => queueCall(env, '/release', { id, username: session.username, status: 'interrupted' }).catch(() => {}));
           const outHeaders = new Headers(cors(request));
