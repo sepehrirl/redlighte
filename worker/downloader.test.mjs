@@ -142,3 +142,38 @@ test('inspection admission limits concurrent upstream fetches globally and per a
   assert.equal((await callQueue(queue, '/inspect-release', { username: 'alpha', token: a1.data.token })).status, 200);
   assert.equal((await callQueue(queue, '/inspect-acquire', { username: 'delta' })).status, 200);
 });
+
+
+test('blocks a hundred inspection attempts from one account within the rate window', async () => {
+  const queue = new DownloaderQueueDurableObject({ storage: new MemoryStorage() });
+  const results = [];
+  for (let i = 0; i < 100; i++) results.push(await callQueue(queue, '/rate-limit', { username: 'burst-user', action: 'inspect' }));
+  assert.equal(results.filter(result => result.status === 200).length, 5);
+  assert.equal(results.filter(result => result.status === 429).length, 95);
+});
+
+test('limits concurrent inspection leases globally and per account', async () => {
+  const queue = new DownloaderQueueDurableObject({ storage: new MemoryStorage() });
+  assert.equal((await callQueue(queue, '/inspect-claim', { username: 'a', id: 'lease-a' })).status, 200);
+  assert.equal((await callQueue(queue, '/inspect-claim', { username: 'a', id: 'lease-a2' })).status, 429);
+  assert.equal((await callQueue(queue, '/inspect-claim', { username: 'b', id: 'lease-b' })).status, 200);
+  assert.equal((await callQueue(queue, '/inspect-claim', { username: 'c', id: 'lease-c' })).status, 200);
+  assert.equal((await callQueue(queue, '/inspect-claim', { username: 'd', id: 'lease-d' })).status, 429);
+  assert.equal((await callQueue(queue, '/inspect-release', { id: 'lease-a' })).status, 200);
+  assert.equal((await callQueue(queue, '/inspect-claim', { username: 'd', id: 'lease-d' })).status, 200);
+});
+
+test('enforces a one-gigabyte daily transfer quota per account', async () => {
+  const storage = new MemoryStorage();
+  await storage.put('dailyUsage', { quota: { day: new Date().toISOString().slice(0, 10), bytes: 1024 * 1024 * 1024 - 1 } });
+  const queue = new DownloaderQueueDurableObject({ storage });
+  const first = { id: crypto.randomUUID(), username: 'quota', url: 'https://cdn.example.com/a.mp4', kind: 'video', filename: 'a.mp4', createdAt: Date.now() };
+  const second = { id: crypto.randomUUID(), username: 'quota', url: 'https://cdn.example.com/b.mp4', kind: 'video', filename: 'b.mp4', createdAt: Date.now() + 1 };
+  assert.equal((await callQueue(queue, '/enqueue', first)).status, 201);
+  assert.equal((await callQueue(queue, '/enqueue', second)).status, 201);
+  const claim = await callQueue(queue, '/claim', { id: first.id, username: 'quota' });
+  assert.equal(claim.status, 200);
+  assert.equal(claim.data.maxBytes, 1);
+  assert.equal((await callQueue(queue, '/release', { id: first.id, username: 'quota', status: 'completed', bytes: 1 })).status, 200);
+  assert.equal((await callQueue(queue, '/claim', { id: second.id, username: 'quota' })).status, 429);
+});
