@@ -366,7 +366,7 @@ test('one source IP cannot reserve more than ten pending slots across accounts',
   assert.equal(results.filter(result => result.status === 429).length, 90);
 });
 
-test('stale stream recovery accounts for uncheckpointed bytes conservatively', async () => {
+test('stale stream recovery preserves persisted transfer usage checkpoints', async () => {
   const storage = new MemoryStorage();
   const queue = new DownloaderQueueDurableObject({ storage });
   const job = { id: crypto.randomUUID(), username: 'stale-user', clientKey: 'ip-hash', url: 'https://cdn.example.com/a.mp4', kind: 'video', filename: 'a.mp4', createdAt: Date.now() };
