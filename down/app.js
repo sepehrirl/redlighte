@@ -95,7 +95,6 @@
       const actions = document.createElement('div');
       actions.className = 'job-actions';
       if (job.status === 'queued') {
-        const firstQueued = queued.find(item => item.status === 'queued');
         const canDownload = !queue?.active && queue?.nextJobId === job.id;
         const link = document.createElement('a');
         link.className = 'primary-button';
