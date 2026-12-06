@@ -217,6 +217,7 @@ async function askModel(env, prompt, maxTokens) {
 }
 
 function countWords(value) { return String(value || '').trim().split(/\s+/u).filter(Boolean).length; }
+function isRestrictedTopic(value) { return RESTRICTED_TOPIC.test(String(value || '')); }
 function validateDraft(draft, sourceCount) {
   if (!draft || typeof draft !== 'object') return 'The generated draft is not an object.';
   if (typeof draft.title !== 'string' || draft.title.trim().length < 18 || draft.title.length > 130) return 'The generated title failed validation.';
