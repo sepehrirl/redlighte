@@ -116,9 +116,9 @@ export function extractMediaCandidates(html, pageUrl) {
       if (!/\.(?:mp4|webm|mov|m4v|m3u8|mp3|m4a|aac|ogg|wav|jpg|jpeg|png|gif|webp|avif)(?:$|[?#])/i.test(url.href) && !['video', 'image'].includes(kind)) return;
       const key = url.href;
       if (!found.has(key)) {
-        const hls = kind === 'video' && /\\.m3u8(?:$|[?#])/i.test(url.href);
+        const hls = kind === 'video' && /\.m3u8(?:$|[?#])/i.test(url.href);
         found.set(key, hls
-          ? { url: key, kind, source, format: 'hls', downloadable: false, reason: 'پخش HLS شناسایی شد؛ دریافت و تبدیل قطعه‌های استریم هنوز در این نسخه فعال نیست.' }
+          ? { url: key, kind, source, format: 'hls', downloadable: false, reason: 'فهرست HLS باید بررسی شود تا سازگاری و محدودیت‌های استریم مشخص شود.' }
           : { url: key, kind, source, downloadable: true });
       }
     } catch {}
