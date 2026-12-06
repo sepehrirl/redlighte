@@ -248,15 +248,15 @@ export class DownloaderQueueDurableObject {
   async fetch(request) {
     const url = new URL(request.url);
     const body = request.method === 'POST' ? await request.json().catch(() => ({})) : {};
-    return this.state.blockConcurrencyWhile(async () => {
+    return this.state.storage.transaction(async txn => {
       const now = Date.now();
-      const jobs = await this.state.storage.get('jobs') || [];
-      let active = await this.state.storage.get('active') || null;
+      const jobs = await txn.get('jobs') || [];
+      let active = await txn.get('active') || null;
       if (active && now - active.startedAt > STREAM_TIMEOUT_MS + 60000) {
         const stale = jobs.find(job => job.id === active.id);
         if (stale) stale.status = 'interrupted';
         active = null;
-        await this.state.storage.delete('active');
+        await txn.delete('active');
       }
       if (url.pathname === '/enqueue' && request.method === 'POST') {
         const retained = jobs.filter(item => item.status === 'queued' || item.status === 'downloading' || now - item.createdAt < 7 * 24 * 60 * 60 * 1000);
@@ -264,7 +264,7 @@ export class DownloaderQueueDurableObject {
         if (jobs.filter(item => ['queued', 'downloading'].includes(item.status)).length >= MAX_QUEUE_ITEMS) return json({ error: 'صف دانلود فعلاً پر است. کمی بعد دوباره تلاش کن.' }, 429);
         const job = { ...body, status: 'queued', position: jobs.length + 1 };
         jobs.push(job);
-        await this.state.storage.put('jobs', jobs);
+        await txn.put('jobs', jobs);
         return json({ job: publicJob(job), position: job.position }, 201);
       }
       if (url.pathname === '/queue' && request.method === 'POST') {
@@ -279,7 +279,7 @@ export class DownloaderQueueDurableObject {
         if (job.status === 'downloading') return json({ error: 'انتقال فعال را از مرورگر متوقف کن.' }, 409);
         if (job.status !== 'queued') return json({ error: 'این درخواست دیگر در صف نیست.' }, 409);
         job.status = 'cancelled';
-        await this.state.storage.put('jobs', jobs);
+        await txn.put('jobs', jobs);
         return json({ ok: true, job: publicJob(job) });
       }
       if (url.pathname === '/claim' && request.method === 'POST') {
@@ -288,15 +288,15 @@ export class DownloaderQueueDurableObject {
         if (active || first?.id !== job.id) return json({ error: 'دانلود دیگری در حال انجام است یا نوبت تو هنوز نرسیده.', position: jobs.filter(item => item.status === 'queued').findIndex(item => item.id === job.id) + 1 }, 409);
         job.status = 'downloading';
         active = { id: job.id, username: job.username, startedAt: now };
-        await this.state.storage.put('jobs', jobs);
-        await this.state.storage.put('active', active);
+        await txn.put('jobs', jobs);
+        await txn.put('active', active);
         return json({ url: job.url, kind: job.kind, filename: job.filename });
       }
       if (url.pathname === '/release' && request.method === 'POST') {
         if (active?.id === job.id && active.username === job.username) {
           job.status = body.status === 'interrupted' ? 'interrupted' : 'completed';
-          await this.state.storage.put('jobs', jobs);
-          await this.state.storage.delete('active');
+          await txn.put('jobs', jobs);
+          await txn.delete('active');
         }
         return json({ ok: true });
       }
