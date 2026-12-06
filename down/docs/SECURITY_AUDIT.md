@@ -18,6 +18,8 @@ Audit scope: /down and /api/downloader/* only. This is not a review of unrelated
   - Cancel: 20/account, 60/IP, 300/global per minute.
 - A Cloudflare WAF rate-limit rule is active and scoped to /api/downloader/*: 30 requests per 10 seconds per source IP and Cloudflare location, with a 10-second block.
 - Inspection concurrency is limited to 3 globally, 1 per account, and 1 per source IP.
+- Queue status polling in the UI is limited to once every 10 seconds.
+- Shared-network tradeoff: the 5-job/IP cap, 5 GiB/day/IP quota and 30 requests/10 seconds WAF rule can throttle legitimate users behind a busy school, office or carrier NAT.
 
 ### Queue and storage bounds
 - Maximum 2 queued/active jobs per account, 5 pending/active jobs per source IP, and 100 pending/active jobs globally. Repeated enqueue of the same URL by the same account returns the existing pending job instead of creating duplicates.
