@@ -36,7 +36,8 @@
 
 ### Validation
 - Repository diff reviewed through PR #51.
-- Automated GitHub Actions result: awaiting a run for the latest branch head.
+- GitHub Actions at head `1decde6ae3f0389aff7c70c06c2a1a5882d9a38f`: Worker Validation passed; Messenger Validation passed.
+- Downloader URL/IP/extraction/FIFO tests and existing Worker regression checks passed in CI.
 - Browser preview and real account-flow test: not run.
 - Cloudflare deployment: not run.
 
