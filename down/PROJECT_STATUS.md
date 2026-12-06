@@ -25,21 +25,26 @@
 - Added a global FIFO Durable Object with one active stream lock.
 - Added direct response streaming, transfer timeout, cancellation/error release, and private per-account job history.
 - Connected the UI to inspect, enqueue, queue status, cancellation, download and history restoration.
-- Added unit tests for URL validation, IP classification, extraction and filenames.
+- Added unit tests for URL validation, IP classification, extraction, rate limits, FIFO, quotas, transfer checkpoints and queue expiry.
+- Added per-account and per-IP strict rate limits, global rate limits, a 3-slot inspection semaphore, a 5-job per-account queue cap, and a 100-job global cap.
+- Added 512 MiB per-transfer and 1 GiB/day per-account transfer ceilings, with 8 MiB usage checkpoints.
+- Added 15-minute total and 30-second idle transfer timeouts; queued jobs expire after 48 hours.
+- Added Cloudflare Worker edge rate-limit bindings and a verified WAF rate-limit rule scoped only to `/api/downloader/*`.
 
 ### Remaining before production
 - Validate runtime compatibility with Wrangler/Cloudflare Preview and real Durable Object storage transactions.
-- Verify DNS rebinding protection; DNS preflight is defense-in-depth and does not pin the resolved address to the outbound socket.
+- DNS rebinding is not fully solved: DNS preflight does not pin the resolved address to the outbound socket. A controlled egress/pinning layer is required before public launch.
 - Browser end-to-end test of login, media discovery, FIFO contention, interrupted streams and mobile downloads.
 - Verify queue recovery if the Worker or DO is restarted mid-stream.
 - Confirm supported sites, media formats and size/timeout limits on the deployed Free plan.
 
 ### Validation
 - Repository diff reviewed through PR #51.
-- GitHub Actions at head `1decde6ae3f0389aff7c70c06c2a1a5882d9a38f`: Worker Validation passed; Messenger Validation passed.
-- Downloader URL/IP/extraction/FIFO tests and existing Worker regression checks passed in CI.
+- GitHub Actions at head `603a8a1efa982a2890703b07dd333c366ba88158`: Worker Validation passed; Messenger Validation passed.
+- Downloader tests cover 100-request bursts, per-account/per-IP limits, FIFO, queue caps, daily quotas, crash-safe usage checkpoints and expiry.
+- Cloudflare WAF rule verified active for `/api/downloader/*`: 30 requests per 10 seconds per IP/location, 10-second block.
 - Browser preview and real account-flow test: not run.
 - Cloudflare deployment: not run.
 
 ## Next milestone
-Run CI and Cloudflare Preview validation, close the remaining DNS/stream lifecycle risks, then complete browser acceptance. No production deployment has been performed.
+Complete Cloudflare Preview and browser acceptance, address DNS rebinding with controlled egress/pinning, and run multi-IP load tests. Downloader Worker code is not deployed; the path-specific WAF rule is active at the zone edge.
