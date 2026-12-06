@@ -29,10 +29,10 @@ async function enhanceArticlePage(response){
     headers.delete('content-encoding');
     headers.delete('content-md5');
     headers.delete('etag');
-    let enhanced=html.replace(/\/articles\/engagement\.js(?:\?[^"'>]*)?/gi,'/articles/engagement.js?v=20261204-all-pages');
-    if(!enhanced.toLowerCase().includes('/articles/engagement.js'))enhanced=enhanced.replace(/<\/body>/i,'<script src="/articles/engagement.js?v=20261204-all-pages" defer></script></body>');
-    if(!enhanced.toLowerCase().includes('/articles/article-shell.css'))enhanced=enhanced.replace(/<\/head>/i,'<link rel="stylesheet" href="/articles/article-shell.css?v=20261204-all-pages"></head>');
-    if(!enhanced.toLowerCase().includes('/articles/article-shell.js'))enhanced=enhanced.replace(/<\/body>/i,'<script src="/articles/article-shell.js?v=20261204-all-pages" defer></script></body>');
+    let enhanced=html.replace(/\/articles\/engagement\.js(?:\?[^"'>]*)?/gi,'/articles/engagement.js?v=20261206-sticky-bar');
+    if(!enhanced.toLowerCase().includes('/articles/engagement.js'))enhanced=enhanced.replace(/<\/body>/i,'<script src="/articles/engagement.js?v=20261206-sticky-bar" defer></script></body>');
+    if(!enhanced.toLowerCase().includes('/articles/article-shell.css'))enhanced=enhanced.replace(/<\/head>/i,'<link rel="stylesheet" href="/articles/article-shell.css?v=20261206-sticky-bar"></head>');
+    if(!enhanced.toLowerCase().includes('/articles/article-shell.js'))enhanced=enhanced.replace(/<\/body>/i,'<script src="/articles/article-shell.js?v=20261206-sticky-bar" defer></script></body>');
     return new Response(enhanced,{status:response.status,statusText:response.statusText,headers});
   }catch(error){
     console.error('ARTICLE_SHELL_INJECT_ERROR',error);
