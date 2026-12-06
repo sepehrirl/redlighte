@@ -19,7 +19,7 @@ const CATEGORIES = new Set(['ai', 'technology', 'tutorials', 'game']);
 const RESTRICTED_TOPIC = /\b(?:firearms?|guns?|rifles?|pistols?|weapons?|missiles?|bombs?|explosives?|grenades?|landmines?|munitions?|military|warfare|terrorism|terrorist|mass shootings?|drug trafficking|narcotics?|opioids?|fentanyl|cocaine|heroin|methamphetamine|marijuana|cannabis|vapes?|nicotine|gambling|betting|casino)\b|سلاح|اسلحه|تفنگ|موشک|بمب|مواد منفجره|نارنجک|مهمات|مین جنگی|تروریسم|تروریستی|مواد مخدر|کوکائین|فنتانیل|هروئین|شیشه مخدر|ماریجوانا|حشیش|ویپ|نیکوتین|قمار|شرط.?بندی|کازینو/i;
 
 export default { runScheduledArticlePublisher, handleAutomatedArticleRequest };
-export { parseFeed, renderMarkdown, countWords, validateDraft, isRestrictedTopic, registryHasSlug };
+export { runScheduledArticlePublisher, handleAutomatedArticleRequest, parseFeed, renderMarkdown, countWords, validateDraft, isRestrictedTopic, registryHasSlug };
 
 async function runScheduledArticlePublisher(controller, env) {
   const db = env.ARTICLES_DB;
