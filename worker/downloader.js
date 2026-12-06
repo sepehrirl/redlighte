@@ -1,4 +1,4 @@
-const MAX_PAGE_BYTES = 2_000_000;
+const MAX_PAGE_BYTES = 1_000_000;
 const MAX_MEDIA_ITEMS = 30;
 const MAX_QUEUE_ITEMS = 100;
 const MAX_PENDING_PER_USER = 5;
@@ -8,12 +8,15 @@ const MAX_INSPECT_CONCURRENT = 3;
 const MAX_DOWNLOAD_BYTES = 512 * 1024 * 1024;
 const MAX_DAILY_USER_BYTES = 1024 * 1024 * 1024;
 const STREAM_TIMEOUT_MS = 15 * 60 * 1000;
+const STREAM_IDLE_TIMEOUT_MS = 30_000;
+const QUEUED_JOB_TTL_MS = 48 * 60 * 60 * 1000;
 
 export function isSafeDownloaderUrl(value) {
   if (typeof value !== 'string' || value.length > 2048) return false;
   let url;
   try { url = new URL(value); } catch { return false; }
   if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password) return false;
+  if (url.port && !((url.protocol === 'http:' && url.port === '80') || (url.protocol === 'https:' && url.port === '443'))) return false;
   const host = url.hostname.toLowerCase().replace(/^\[|\]$/g, '').replace(/\.$/, '');
   if (!host || host === 'localhost' || host.endsWith('.localhost') || host.endsWith('.local') || host.endsWith('.internal')) return false;
   if (host.includes(':')) return false; // Reject IPv6 literals; DNS hostnames remain supported.
@@ -175,15 +178,16 @@ async function inspectPage(pageUrl) {
     headers: { Accept: 'text/html,application/xhtml+xml,video/*,image/*;q=0.9,*/*;q=0.5', 'User-Agent': 'RedlighteDownloader/1.0' },
     signal: AbortSignal.timeout(12000)
   });
-  if (response.status >= 300 && response.status < 400) throw new Error('این صفحه به آدرس دیگری هدایت می‌شود؛ برای امنیت، دنبال‌کردن خودکار تغییرمسیر غیرفعال است.');
-  if (!response.ok) throw new Error('دریافت صفحه ناموفق بود (' + response.status + ').');
+  if (response.status >= 300 && response.status < 400) { await response.body?.cancel().catch(() => {}); throw new Error('این صفحه به آدرس دیگری هدایت می‌شود؛ برای امنیت، دنبال‌کردن خودکار تغییرمسیر غیرفعال است.'); }
+  if (!response.ok) { await response.body?.cancel().catch(() => {}); throw new Error('دریافت صفحه ناموفق بود (' + response.status + ').'); }
   const type = (response.headers.get('content-type') || '').toLowerCase();
   if (type.startsWith('video/') || type.startsWith('image/')) {
+    await response.body?.cancel().catch(() => {});
     return [{ url: pageUrl, kind: type.startsWith('video/') ? 'video' : 'image', source: 'direct' }];
   }
-  if (!type.includes('html') && !type.includes('text/plain')) throw new Error('نوع محتوای این آدرس پشتیبانی نمی‌شود.');
+  if (!type.includes('html') && !type.includes('text/plain')) { await response.body?.cancel().catch(() => {}); throw new Error('نوع محتوای این آدرس پشتیبانی نمی‌شود.'); }
   const declared = Number(response.headers.get('content-length') || 0);
-  if (declared > MAX_PAGE_BYTES) throw new Error('حجم صفحه برای بررسی بیش از حد مجاز است.');
+  if (declared > MAX_PAGE_BYTES) { await response.body?.cancel().catch(() => {}); throw new Error('حجم صفحه برای بررسی بیش از حد مجاز است.'); }
   const reader = response.body?.getReader();
   if (!reader) throw new Error('محتوای صفحه قابل خواندن نیست.');
   const chunks = [];
@@ -314,18 +318,25 @@ export async function handleDownloader(request, env, url, getSession) {
           const declaredBytes = Number(upstream.headers.get('content-length') || 0);
           if (declaredBytes > maxBytes) throw new Error('حجم این فایل از سقف مجاز دانلود بیشتر است.');
           const type = (upstream.headers.get('content-type') || 'application/octet-stream').split(';')[0].trim().toLowerCase();
-          if (!(type.startsWith('video/') || type.startsWith('image/') || type.startsWith('audio/') || type === 'application/octet-stream')) {
+          const mediaExtension = /\.(?:mp4|webm|mov|m4v|m3u8|mp3|m4a|aac|ogg|wav|jpg|jpeg|png|gif|webp|avif)$/i.test(String(claim.filename || ''));
+          if (!(type.startsWith('video/') || type.startsWith('image/') || type.startsWith('audio/') || (type === 'application/octet-stream' && mediaExtension))) {
             throw new Error('آدرس انتخاب‌شده فایل رسانه‌ای مستقیم برنگرداند.');
           }
+          let idleTimer;
+          const abortController = new AbortController();
+          const resetIdleTimer = () => { clearTimeout(idleTimer); idleTimer = setTimeout(() => abortController.abort(), STREAM_IDLE_TIMEOUT_MS); };
+          const maxTimer = setTimeout(() => abortController.abort(), STREAM_TIMEOUT_MS);
+          resetIdleTimer();
           const stream = new TransformStream({
             transform(chunk, controller) {
               transferredBytes += chunk.byteLength;
+              resetIdleTimer();
               if (transferredBytes > maxBytes) throw new Error('حجم فایل از سقف مجاز دانلود عبور کرد.');
               controller.enqueue(chunk);
             },
-            async flush() { await release('completed'); }
+            async flush() { clearTimeout(idleTimer); clearTimeout(maxTimer); await release('completed'); }
           });
-          upstream.body.pipeTo(stream.writable).catch(() => release('interrupted'));
+          upstream.body.pipeTo(stream.writable, { signal: abortController.signal }).catch(() => { clearTimeout(idleTimer); clearTimeout(maxTimer); return release('interrupted'); });
           const outHeaders = new Headers(cors(request));
           outHeaders.set('Content-Type', type);
           outHeaders.set('Content-Disposition', `attachment; filename*=UTF-8''${encodeURIComponent(claim.filename)}`);
