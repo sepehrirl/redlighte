@@ -287,12 +287,18 @@ test('the public Worker API throttles one account sending one hundred enqueue re
 
 test('persists transfer checkpoints so a Worker restart cannot reset daily usage', async () => {
   const storage = new MemoryStorage();
+  const username = 'checkpoint-user';
+  const day = new Date().toISOString().slice(0, 10);
+  const dailyAllowance = 100 * 1024 * 1024;
+  await storage.put('dailyUsage:' + username, { day, bytes: 1024 * 1024 * 1024 - dailyAllowance });
   const queue = new DownloaderQueueDurableObject({ storage });
   const first = { id: crypto.randomUUID(), username: 'checkpoint-user', url: 'https://cdn.example.com/a.mp4', kind: 'video', filename: 'a.mp4', createdAt: Date.now() };
   const second = { id: crypto.randomUUID(), username: 'checkpoint-user', url: 'https://cdn.example.com/b.mp4', kind: 'video', filename: 'b.mp4', createdAt: Date.now() + 1 };
   assert.equal((await callQueue(queue, '/enqueue', first)).status, 201);
   assert.equal((await callQueue(queue, '/enqueue', second)).status, 201);
-  assert.equal((await callQueue(queue, '/claim', { id: first.id, username: first.username })).status, 200);
+  const firstClaim = await callQueue(queue, '/claim', { id: first.id, username: first.username });
+  assert.equal(firstClaim.status, 200);
+  assert.equal(firstClaim.data.maxBytes, dailyAllowance);
   const checkpointBytes = 16 * 1024 * 1024;
   assert.equal((await callQueue(queue, '/progress', { id: first.id, username: first.username, bytes: checkpointBytes })).status, 200);
   const usageAfterCheckpoint = await storage.get('dailyUsage:' + first.username);
@@ -302,5 +308,5 @@ test('persists transfer checkpoints so a Worker restart cannot reset daily usage
   assert.equal(usageAfterRelease.bytes, checkpointBytes + 1024);
   const secondClaim = await callQueue(queue, '/claim', { id: second.id, username: second.username });
   assert.equal(secondClaim.status, 200);
-  assert.equal(secondClaim.data.maxBytes, 1024 * 1024 * 1024 - checkpointBytes - 1024);
+  assert.equal(secondClaim.data.maxBytes, dailyAllowance - checkpointBytes - 1024);
 });
