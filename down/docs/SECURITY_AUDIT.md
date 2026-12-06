@@ -1,96 +1,53 @@
-# ممیزی امنیت و مقاومت در برابر سوءاستفاده — Redlighte Downloader
+# SECURITY AUDIT — Redlighte Downloader
 
-تاریخ بررسی: 2026-12-07  
-محدوده: فقط رابط و APIهای Downloader زیر `/down` و `/api/downloader/*`؛ این سند ممیزی امنیت کل Redlighte نیست.
+Scope: `/down`, `/api/downloader/*` and the dedicated outbound egress Worker only.
 
-## خلاصه اجرایی
+## Abuse and queue controls
 
-برای جلوگیری از مصرف بی‌رویه منابع، سه لایه مستقل وجود دارد:
+- Existing signed Redlighte session required for Downloader APIs.
+- Cross-site mutation requests rejected; JSON body capped at 4 KiB; URL capped at 2,048 characters.
+- Worker Rate Limiting bindings: 30/account/minute and 300/IP/minute (approximate, per Cloudflare location).
+- Durable Object global counters enforce endpoint-specific account/IP/global quotas.
+- Inspection concurrency: 3 globally, 1/account, 1/IP.
+- Queue: 2 pending/active jobs/account, 5/IP, 100 globally; duplicate enqueue is idempotent.
+- History: 50/account, 1,000 globally; abandoned jobs expire.
+- Transfer: one active globally, 512 MiB/file, 1 GiB/account/day, 5 GiB/IP/day, 32 MiB checkpoints, 30-second idle timeout, 15-minute absolute timeout.
+- Existing WAF rule: 30 Downloader API requests/10 seconds per source IP and Cloudflare location; 10-second block.
+- The WAF rule is an edge mitigation, not a global request budget.
 
-1. **Cloudflare WAF در لبه شبکه:** قانون فعال فقط برای مسیرهای `/api/downloader/*`؛ بیش از ۳۰ درخواست در ۱۰ ثانیه از یک IP در یک Cloudflare location باعث Block به مدت ۱۰ ثانیه می‌شود.
-2. **Rate Limiting Binding در Worker:** سقف تقریبی ۳۰ درخواست در دقیقه برای هر حساب و ۳۰۰ درخواست در دقیقه برای هر IP در هر Cloudflare location؛ قبل از تماس با Durable Object بررسی می‌شود.
-3. **محدودیت سخت در Durable Object:** سهمیه‌های دقیق حساب/IP/سراسری، سقف صف، قفل تک‌انتقالی و سهمیه حجم.
+## Outbound request architecture
 
-قانون WAF در Cloudflare ساخته و با خواندن مجدد ruleset تأیید شده است. این قانون فقط مسیر Downloader را هدف می‌گیرد و مسیرهای دیگر سایت را match نمی‌کند.
+- Main Worker sends user-supplied URLs only to the `DOWNLOADER_EGRESS` service binding.
+- Dedicated `redlighte-downloader-egress` Worker is configured with `global_fetch_strictly_public`; its `workers_dev`, preview URLs and public routes are disabled.
+- Egress worker re-validates URL scheme, credentials, host, port and DNS A/AAAA answers.
+- Private/reserved IP answers, IP-literal hosts and local hostnames are rejected.
+- Redirects are manual/rejected. No Redlighte cookies or Authorization headers are forwarded to third parties.
+- HTML inspection remains capped at 1 MiB and 12 seconds; at most 30 candidates are returned.
+- Direct streaming; 512 MiB/file cap; no full-file buffering or permanent R2 storage.
 
-## محدودیت‌های فعال
+## DNS rebinding status
 
-| بخش | محدودیت |
-|---|---|
-| درخواست بررسی لینک | ۵ درخواست/دقیقه/حساب، ۱۵/IP، ۶۰ سراسری |
-| بررسی هم‌زمان لینک | حداکثر ۳ مورد سراسری و ۱ مورد برای هر حساب |
-| واکشی صفحه | حداکثر ۱ مگابایت و timeout برابر ۱۲ ثانیه |
-| رسانه‌های استخراج‌شده | حداکثر ۳۰ مورد در هر بررسی |
-| افزودن به صف | ۱۰ درخواست/دقیقه/حساب، ۳۰/IP، ۱۲۰ سراسری |
-| دانلودهای منتظر/فعال | حداکثر ۵ مورد برای هر حساب و ۱۰۰ مورد در کل صف |
-| شروع دانلود | ۵ درخواست/۱۰ دقیقه/حساب، ۱۰/IP، ۱۰۰ سراسری |
-| انتقال هم‌زمان | دقیقاً یک انتقال در کل سیستم |
-| اندازه هر انتقال | حداکثر ۵۱۲ MiB |
-| حجم روزانه هر حساب | حداکثر ۱ GiB؛ پیشرفت انتقال در بازه‌های ۸ MiB ثبت می‌شود |
-| زمان انتقال | حداکثر ۱۵ دقیقه و حداکثر ۳۰ ثانیه بی‌فعالیتی |
-| عمر درخواست منتظر | پس از ۴۸ ساعت منقضی می‌شود |
-| تاریخچه | حداکثر ۵۰ مورد برای هر حساب و ۱۰۰۰ مورد در کل |
-| درخواست‌های وضعیت صف | ۳۰ درخواست/دقیقه/حساب، ۱۲۰/IP، ۶۰۰ سراسری |
-| لغو درخواست | ۲۰ درخواست/دقیقه/حساب، ۶۰/IP، ۳۰۰ سراسری |
+**Not yet proven closed.** Cloudflare documents `global_fetch_strictly_public` as routing global fetch as if from the public Internet. It is not documented as a DNS pinning API. DNS preflight and the outbound fetch are separate operations, so the exact resolved address is not cryptographically or socket-level pinned. This is a material mitigation for same-zone/private-origin routing, but Cloudflare Preview/runtime tests are required before asserting full SSRF/DNS-rebinding closure.
 
-Rate Limiting Binding و WAF در Cloudflare تقریبی و محلی به هر location هستند؛ برای همین محدودیت‌های دقیق‌تر و سراسری در Durable Object حفظ شده‌اند.
+## Free-plan quota status
 
-## کنترل‌های امنیتی
+Cloudflare Workers Free currently has:
+- 100,000 Worker requests/day per account.
+- 10 ms CPU time/request.
+- 50 external subrequests/request.
 
-- تمام APIها به نشست معتبر Redlighte نیاز دارند.
-- درخواست‌های cross-site و Origin غیرمجاز رد می‌شوند.
-- بدنه JSON برای APIهای ورودی محدود است.
-- فقط HTTP/HTTPS و پورت‌های ۸۰ و ۴۴۳ پذیرفته می‌شوند.
-- URLهای دارای username/password، IP literal، localhost و hostnameهای محلی رد می‌شوند.
-- DNSهای A و AAAA بررسی و IPهای خصوصی/رزروشده رد می‌شوند.
-- redirect دنبال نمی‌شود؛ مقصد تغییرمسیر به‌صورت خودکار واکشی نمی‌شود.
-- کوکی یا Authorization ردلایت به مقصد خارجی ارسال نمی‌شود.
-- پاسخ انتقال فقط MIMEهای رسانه‌ای مجاز را می‌پذیرد؛ برای octet-stream پسوند رسانه لازم است.
-- انتقال با stream انجام می‌شود و فایل کامل در حافظه Worker جمع نمی‌شود.
-- قفل انتقال در پایان، خطا یا قطع اتصال آزاد می‌شود؛ قفل منقضی‌شده نیز بازیابی می‌شود.
-- تاریخچه هر حساب فقط به همان حساب برگردانده می‌شود.
-- پیشرفت بایت‌های منتقل‌شده هر ۸ MiB در Durable Object ثبت می‌شود تا restart باعث صفرشدن سهمیه روزانه نشود.
+All Workers in the account share the daily request limit. Cloudflare rate-limit counters are scoped to data centers, not globally shared across the whole network. A distributed attack can use many source IPs and data centers; no Worker code or Durable Object can reject an incoming invocation before that invocation has already consumed account-level request quota.
 
-## سناریوهای سوءاستفاده و نتیجه
+Therefore app/WAF limits reduce abuse but **cannot guarantee protection of the shared Free-plan quota against a sufficiently distributed flood**. Removing the daily request cap requires Workers Paid; any billing change must be explicitly approved by the account owner.
 
-| سناریو | نتیجه مورد انتظار |
-|---|---|
-| ۱۰۰ درخواست بررسی لینک از یک حساب | حداکثر ۵ درخواست در دقیقه از لایه سخت عبور می‌کند؛ بقیه 429 می‌گیرند |
-| ۱۰۰ درخواست API از یک IP در ۱۰ ثانیه | قانون WAF بعد از آستانه ۳۰ درخواست فعال می‌شود؛ به‌دلیل ماهیت تقریبی counters ممکن است چند درخواست اضافه عبور کند |
-| چند حساب از یک IP | محدودیت IP در Durable Object مشترک است؛ محدودیت هر حساب به‌تنهایی قابل دورزدن نیست |
-| پرکردن صف توسط یک حساب | سقف ۵ job منتظر/فعال برای آن حساب |
-| پرکردن صف توسط چند حساب | سقف ۱۰۰ job در کل |
-| شروع چند دانلود هم‌زمان | فقط اولین job صف اجازه گرفتن قفل انتقال را دارد |
-| فایل بسیار بزرگ یا بی‌پایان | سقف ۵۱۲ MiB، timeout کلی و idle timeout |
-| قطع Worker هنگام انتقال | checkpointهای ۸ MiB سهمیه مصرف‌شده را حفظ می‌کنند؛ قفل منقضی‌شده قابل بازیابی است |
-| redirect به مقصد داخلی | redirect دنبال نمی‌شود |
-| درخواست بدون ورود | پاسخ 401؛ هیچ واکشی خارجی یا job ایجاد نمی‌شود |
+## Remaining release gates
 
-## ریسک‌های باقی‌مانده
+1. CI for the latest branch head must pass; currently unverified.
+2. Reconcile the branch with the latest `main` commit and make the PR mergeable.
+3. Deploy the egress Worker before the main Worker; service binding otherwise points to a missing service.
+4. Run Cloudflare runtime acceptance for DNS rebinding/private destinations, redirects, stream cancellation, Durable Object restart recovery and multi-user FIFO.
+5. Decide whether the Free-plan shared quota risk is acceptable or the account owner approves Workers Paid.
 
-### مهم — DNS rebinding / SSRF pinning
-بررسی DNS قبل از `fetch()` انجام می‌شود، اما Cloudflare Workers `fetch()` در این پیاده‌سازی IP resolve‌شده را به socket متصل نمی‌کند. بنابراین از نظر تئوری، دامنه می‌تواند پس از بررسی DNS پاسخ متفاوتی بدهد. این کد دفاع‌های اولیه دارد، اما **محافظت کامل و قطعی در برابر DNS rebinding را اثبات نمی‌کند**. برای انتشار عمومی باید egress کنترل‌شده با DNS pinning یا سیاست مقصدهای مجاز فراهم و روی Cloudflare Preview آزمایش شود.
+## Release decision
 
-### مهم — حمله توزیع‌شده
-WAF رایگان فقط یک قانون دارد و شمارنده‌ها در هر Cloudflare location جدا و تقریبی‌اند. حمله‌ای که از IPهای متعدد و locationهای متعدد انجام شود می‌تواند از آستانه‌های IP عبور کند. این لایه‌ها حمله حجیم توزیع‌شده را تضمیناً متوقف نمی‌کنند.
-
-### متوسط — Durable Object سراسری
-یک Durable Object برای صف جهانی لازم است تا تک‌انتقالی دقیق حفظ شود. این نقطه عمداً مشترک است و زیر بار زیاد می‌تواند به گلوگاه تأخیر تبدیل شود. سقف‌های درخواست و صف بار را محدود می‌کنند، اما تست فشار واقعی لازم است.
-
-### متوسط — بودجه مشترک Worker
-Downloader از همان Worker و سهمیه روزانه حساب Cloudflare استفاده می‌کند. قانون WAF در لبه، قبل از اجرای Worker، بخشی از burstها را حذف می‌کند؛ اما rate-limit binding خود Worker بعد از شروع اجرای Worker بررسی می‌شود. در نتیجه یک حمله بسیار بزرگ و توزیع‌شده همچنان می‌تواند روی سهمیه مشترک Worker اثر بگذارد.
-
-### متوسط — فایل مخرب یا محتوای غیرقابل اعتماد
-Downloader فایل را اسکن یا پاک‌سازی نمی‌کند؛ فقط رسانه مستقیم را منتقل می‌کند. کاربر باید فایل دانلودشده از منبع ناشناس را مثل هر فایل خارجی دیگری غیرقابل اعتماد بداند.
-
-## اعتبارسنجی انجام‌شده
-
-- تست‌های واحد برای URL/IP، استخراج رسانه، FIFO، حریم خصوصی تاریخچه، محدودیت ۱۰۰ درخواست، محدودیت IP، صف جهانی، سهمیه روزانه، checkpoint انتقال و انقضای job اضافه شده‌اند.
-- GitHub Actions در commit `603a8a1efa982a2890703b07dd333c366ba88158`: Worker Validation و Messenger Validation موفق.
-- قانون WAF با GET مجدد ruleset از Cloudflare تأیید شده است.
-- هنوز تست مرورگر واقعی، فشار چند IP، تست قطع واقعی شبکه و Cloudflare Preview انجام نشده است.
-- نسخه هنوز در PR است و روی Worker اصلی deploy نشده است.
-
-## نتیجه
-
-محدودیت‌های سوءاستفاده متداول و burstهای یک حساب/IP پیاده‌سازی شده‌اند. با این حال، به‌دلیل DNS rebinding، حمله توزیع‌شده و نبود تست runtime واقعی، این ممیزی به معنی تضمین امنیت کامل یا آماده‌بودن برای بار عمومی نامحدود نیست.
+**Not production-ready.** No production deployment has been performed. The isolated egress architecture is implemented on the feature branch, but DNS behavior remains unverified and Free-plan distributed-flood quota protection cannot be guaranteed.

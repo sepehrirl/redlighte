@@ -12,8 +12,28 @@
   "ai": {
     "binding": "AI"
   },
+  "ratelimits": [
+    {
+      "name": "DOWNLOADER_USER_EDGE_LIMITER",
+      "namespace_id": "98123051",
+      "simple": {
+        "limit": 30,
+        "period": 60
+      }
+    },
+    {
+      "name": "DOWNLOADER_IP_EDGE_LIMITER",
+      "namespace_id": "98123052",
+      "simple": {
+        "limit": 300,
+        "period": 60
+      }
+    }
+  ],
   "triggers": {
-    "crons": ["0 */6 * * *"]
+    "crons": [
+      "0 */6 * * *"
+    ]
   },
   "durable_objects": {
     "bindings": [
@@ -36,6 +56,10 @@
       {
         "name": "CONVERSATIONS",
         "class_name": "ConversationContextDurableObject"
+      },
+      {
+        "name": "DOWNLOAD_QUEUE",
+        "class_name": "DownloaderQueueDurableObject"
       }
     ]
   },
@@ -64,6 +88,12 @@
       "new_sqlite_classes": [
         "ConversationContextDurableObject"
       ]
+    },
+    {
+      "tag": "v5-downloader-queue",
+      "new_sqlite_classes": [
+        "DownloaderQueueDurableObject"
+      ]
     }
   ],
   "assets": {
@@ -72,7 +102,9 @@
     "run_worker_first": [
       "/api/*",
       "/articles/*",
-      "/sitemap.xml"
+      "/sitemap.xml",
+      "/down",
+      "/down/*"
     ],
     "not_found_handling": "single-page-application"
   },
@@ -88,6 +120,15 @@
       "database_name": "redlighte-articles",
       "database_id": "914b273d-6e99-4b41-988a-40c0f3e56f87",
       "migrations_dir": "migrations/articles"
+    }
+  ],
+  "compatibility_flags": [
+    "enable_request_signal"
+  ],
+  "services": [
+    {
+      "binding": "DOWNLOADER_EGRESS",
+      "service": "redlighte-downloader-egress"
     }
   ]
 }

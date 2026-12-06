@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - "worker/**"
+      - "down/**"
       - "agents/**"
       - "now/**"
       - "styles.css"
@@ -30,6 +31,7 @@ on:
     branches: [main]
     paths:
       - "worker/**"
+      - "down/**"
       - "agents/**"
       - "now/**"
       - "styles.css"
@@ -82,6 +84,8 @@ jobs:
           for file in worker/*.js; do
             node --input-type=module --check < "$file"
           done
+          node --check down/app.js
+          node --check down/sw.js
           node --check articles/library.js
           node --check articles/engagement.js
           node --check articles/sw.js
@@ -104,6 +108,24 @@ jobs:
           fs.writeFileSync('/tmp/account-inline.js', scripts[0][1]);
           NODE
           node --check /tmp/account-inline.js
+      - name: Test Downloader URL safety and media extraction
+        run: node --experimental-default-type=module --test worker/downloader.test.mjs
+      - name: Test isolated strict-public Downloader egress
+        run: |
+          node --experimental-default-type=module --test worker/downloader-egress.test.mjs
+          node <<'NODE'
+          const fs = require('node:fs');
+          const main = JSON.parse(fs.readFileSync('wrangler.jsonc', 'utf8'));
+          const egress = JSON.parse(fs.readFileSync('down/egress.wrangler.jsonc', 'utf8'));
+          const binding = main.services?.find(item => item.binding === 'DOWNLOADER_EGRESS');
+          if (binding?.service !== 'redlighte-downloader-egress') throw new Error('Missing isolated Downloader egress service binding');
+          if (!egress.compatibility_flags?.includes('global_fetch_strictly_public')) throw new Error('Egress must use global_fetch_strictly_public');
+          if (egress.workers_dev !== false || egress.preview_urls !== false) throw new Error('Egress Worker must not be publicly exposed');
+          const source = fs.readFileSync('worker/downloader.js', 'utf8');
+          if (!source.includes('env.DOWNLOADER_EGRESS.fetch')) throw new Error('Downloader does not use isolated egress');
+          if (/fetch\(pageUrl|fetch\(claim\.url/.test(source)) throw new Error('Downloader must not directly fetch arbitrary user URLs');
+          console.log('Isolated strict-public egress binding and no-public-route configuration are valid.');
+          NODE
       - name: Test Memory 2.0 retrieval and migration compatibility
         run: node --experimental-default-type=module --test worker/memory.test.mjs
       - name: Test Articles engagement D1 compatibility
