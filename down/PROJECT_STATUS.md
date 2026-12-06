@@ -27,7 +27,7 @@
 - Connected the UI to inspect, enqueue, queue status, cancellation, download and history restoration.
 - Added unit tests for URL validation, IP classification, extraction, rate limits, FIFO, quotas, transfer checkpoints and queue expiry.
 - Added per-account and per-IP strict rate limits, global rate limits, a 3-slot inspection semaphore, a 2-job per-account, 10-job per-IP, and 100-job global queue cap.
-- Added 512 MiB per-transfer and 1 GiB/day per-account transfer ceilings, with 32 MiB usage checkpoints.
+- Added 512 MiB per-transfer, 1 GiB/day per-account, and 5 GiB/day per-source-IP transfer ceilings, with 32 MiB usage checkpoints and conservative stale-stream recovery.
 - Added 15-minute total and 30-second idle transfer timeouts; queued jobs expire after 6 hours.
 - Added Cloudflare Worker edge rate-limit bindings and a verified WAF rate-limit rule scoped only to `/api/downloader/*`.
 
@@ -41,7 +41,7 @@
 ### Validation
 - Repository diff reviewed through PR #51.
 - GitHub Actions at head `603a8a1efa982a2890703b07dd333c366ba88158`: Worker Validation passed; Messenger Validation passed.
-- Downloader tests cover 100-request bursts, per-account/per-IP queue caps, duplicate enqueue idempotency, FIFO, per-account/per-IP daily quotas, 32 MiB crash-safe usage checkpoints and expiry (27 tests in the current branch; CI for the newest head is pending).
+- Downloader tests cover 100-request bursts, per-account/per-IP queue caps, duplicate enqueue idempotency, FIFO, per-account/per-IP daily quotas, 32 MiB crash-safe usage checkpoints and expiry (30 tests in the current branch; CI for the newest head is pending).
 - Cloudflare WAF rule verified active for `/api/downloader/*`: 30 requests per 10 seconds per IP/location, 10-second block.
 - Browser preview and real account-flow test: not run.
 - Cloudflare deployment: not run.
