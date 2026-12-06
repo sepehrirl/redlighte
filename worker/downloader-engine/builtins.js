@@ -1,7 +1,14 @@
 import { createExtractorRegistry, resolveExtractor } from './registry.js';
 import { extractHtml5MediaCandidates } from './html5.js';
+import { extractYouTubeMediaCandidates } from './youtube.js';
 
 const BUILTIN_EXTRACTORS = createExtractorRegistry([
+  {
+    id: 'youtube',
+    hosts: ['youtube.com', 'youtu.be', 'youtube-nocookie.com'],
+    match: url => ['http:', 'https:'].includes(url.protocol),
+    extract: extractYouTubeMediaCandidates
+  },
   {
     id: 'html5-media',
     hosts: ['*'],
