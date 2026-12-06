@@ -243,10 +243,20 @@ export async function handleDownloader(request, env, url, getSession) {
       const body = await readJsonBody(request, 4096);
       const sourceUrl = String(body.url || '').trim();
       if (!isSafeDownloaderUrl(sourceUrl)) return reply({ error: 'آدرس معتبر و عمومی HTTP یا HTTPS وارد کن.' }, 400, request);
-      const media = await inspectPage(sourceUrl);
-      return reply({ media, sourceUrl }, 200, request);
+      const leaseId = crypto.randomUUID();
+      const leaseResponse = await queueCall(env, '/inspect-claim', { username: session.username, id: leaseId });
+      const leaseData = await leaseResponse.json();
+      if (!leaseResponse.ok) return reply(leaseData, leaseResponse.status, request);
+      try {
+        const media = await inspectPage(sourceUrl);
+        return reply({ media, sourceUrl }, 200, request);
+      } finally {
+        await queueCall(env, '/inspect-release', { id: leaseId }).catch(() => {});
+      }
     }
     if (url.pathname === '/api/downloader/jobs' && request.method === 'POST') {
+      const limited = await rateLimit('enqueue');
+      if (limited) return limited;
       const body = await readJsonBody(request, 4096);
       const mediaUrl = String(body.mediaUrl || '').trim();
       if (!isSafeDownloaderUrl(mediaUrl)) return reply({ error: 'آدرس رسانه معتبر نیست.' }, 400, request);
@@ -257,6 +267,8 @@ export async function handleDownloader(request, env, url, getSession) {
       return reply(result, response.status, request);
     }
     if (url.pathname === '/api/downloader/queue' && request.method === 'GET') {
+      const limited = await rateLimit('queue');
+      if (limited) return limited;
       const response = await queueCall(env, '/queue', { username: session.username });
       return reply(await response.json(), response.status, request);
     }
@@ -264,14 +276,20 @@ export async function handleDownloader(request, env, url, getSession) {
     if (match) {
       const [, id, action] = match;
       if (action === 'cancel' && request.method === 'POST') {
+        const limited = await rateLimit('cancel');
+        if (limited) return limited;
         const response = await queueCall(env, '/cancel', { id, username: session.username });
         return reply(await response.json(), response.status, request);
       }
       if (!action && request.method === 'GET') {
+        const limited = await rateLimit('job');
+        if (limited) return limited;
         const response = await queueCall(env, '/job', { id, username: session.username });
         return reply(await response.json(), response.status, request);
       }
       if (action === 'download' && request.method === 'GET') {
+        const limited = await rateLimit('download');
+        if (limited) return limited;
         const response = await queueCall(env, '/claim', { id, username: session.username });
         const claim = await response.json();
         if (!response.ok) return reply(claim, response.status, request);
@@ -306,7 +324,7 @@ export async function handleDownloader(request, env, url, getSession) {
           if (length && /^\d+$/.test(length)) outHeaders.set('Content-Length', length);
           return new Response(stream.readable, { status: 200, headers: outHeaders });
         } catch (error) {
-          await queueCall(env, '/release', { id, username: session.username, status: 'interrupted' }).catch(() => {});
+          await queueCall(env, '/release', { id, username: session.username, status: 'interrupted', bytes: 0 }).catch(() => {});
           return reply({ error: error.message || 'خطا در انتقال رسانه.' }, 502, request);
         }
       }
