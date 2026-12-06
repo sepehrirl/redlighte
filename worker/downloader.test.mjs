@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { isSafeDownloaderUrl, isPublicIPv4, isPublicIPv6, extractMediaCandidates, createDownloadFilename, DownloaderQueueDurableObject } from './downloader.js';
+import { isSafeDownloaderUrl, isPublicIPv4, isPublicIPv6, extractMediaCandidates, createDownloadFilename, DownloaderQueueDurableObject, handleDownloader } from './downloader.js';
 
 test('rejects non-http protocols, credentials, local hosts and IP literals', () => {
   for (const value of [
@@ -247,4 +247,28 @@ test('abandons queued jobs after forty-eight hours and frees queue capacity', as
   assert.equal(view.data.queuedCount, 0);
   const next = { id: crypto.randomUUID(), username: 'new-user', url: 'https://cdn.example.com/b.mp4', kind: 'video', filename: 'b.mp4', createdAt: Date.now() };
   assert.equal((await callQueue(queue, '/enqueue', next)).status, 201);
+});
+
+
+test('the public Worker API throttles one account sending one hundred enqueue requests', async () => {
+  const queue = new DownloaderQueueDurableObject({ storage: new MemoryStorage() });
+  const stub = { fetch: (input, init) => queue.fetch(new Request(input, init)) };
+  const env = { DOWNLOAD_QUEUE: { idFromName: () => 'global', get: () => stub } };
+  const statuses = [];
+  for (let i = 0; i < 100; i++) {
+    const request = new Request('https://redlighte.ir/api/downloader/jobs', {
+      method: 'POST',
+      headers: {
+        Origin: 'https://redlighte.ir',
+        'Sec-Fetch-Site': 'same-origin',
+        'CF-Connecting-IP': '198.51.100.10',
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ mediaUrl: 'https://cdn.example.com/video.mp4', kind: 'video' })
+    });
+    const response = await handleDownloader(request, env, new URL(request.url), async () => ({ username: 'load-test-user' }));
+    statuses.push(response.status);
+  }
+  assert.equal(statuses.filter(status => status === 201).length, 5);
+  assert.equal(statuses.filter(status => status === 429).length, 95);
 });
