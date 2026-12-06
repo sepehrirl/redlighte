@@ -75,7 +75,7 @@
     jobsPanel.hidden = jobs.size === 0;
     if (!jobs.size) return;
     const queued = queue?.jobs || [];
-    $('#queue-count').textContent = queue ? queued.length + ' در صف' : 'در حال بروزرسانی';
+    $('#queue-count').textContent = queue ? queue.queuedCount + ' در صف' : 'در حال بروزرسانی';
     for (const job of jobs.values()) {
       const row = document.createElement('article');
       row.className = 'feature-card job-card';
@@ -96,7 +96,7 @@
       actions.className = 'job-actions';
       if (job.status === 'queued') {
         const firstQueued = queued.find(item => item.status === 'queued');
-        const canDownload = !queue?.active && firstQueued?.id === job.id;
+        const canDownload = !queue?.active && queue?.nextJobId === job.id;
         const link = document.createElement('a');
         link.className = 'primary-button';
         link.textContent = canDownload ? 'شروع دانلود' : 'منتظر نوبت';
