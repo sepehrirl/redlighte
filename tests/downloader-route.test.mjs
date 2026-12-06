@@ -28,4 +28,6 @@ test('Downloader manifest is scoped to /down', () => {
   const manifest = JSON.parse(read('down/manifest.webmanifest'));
   assert.equal(manifest.start_url, '/down/');
   assert.equal(manifest.scope, '/down/');
+  assert.ok(read('down/app.js').includes("navigator.serviceWorker.register('/down/sw.js'"));
+  assert.ok(read('down/sw.js').includes("startsWith('/down/')"));
 });
