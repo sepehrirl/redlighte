@@ -1,39 +1,38 @@
 # Redlighte Downloader — وضعیت پروژه
 
-- Repository: `sepehrirl/redlighte`
-- Public route: `https://redlighte.ir/down`
-- Branch: `feat/redlighte-downloader-down-route`
-- Pull request: #51 (Draft; not merged)
-- Production deployment: not performed
+- مخزن: `sepehrirl/redlighte`
+- مسیر محصول: `/down`
+- شاخه: `feat/redlighte-downloader-down-route`
+- PR: #51، Draft و Merge نشده
+- Production Deploy: انجام نشده
 
-## پیاده‌سازی شاخه
+## تغییرات جدید این مرحله
 
-- رابط فارسی، واکنش‌گرا و PWA در `down/`.
-- مسیر `/down` و APIهای `/api/downloader/*` در Worker فعلی.
-- استفاده از نشست امضاشده حساب فعلی Redlighte.
-- استخراج محدود رسانه‌های مستقیم از HTML و متادیتا.
-- صف FIFO سراسری با Durable Object و فقط یک انتقال فعال.
-- انتقال جریانی، سهمیه حساب/IP، checkpoint، timeout و آزادسازی قفل.
-- تاریخچه خصوصی هر حساب، لغو job منتظر و جلوگیری از enqueue تکراری.
-- محدودیت درخواست در سطح حساب، IP و کل صف، به‌علاوه قانون WAF مخصوص Downloader.
-- بررسی Content-Length و قطع upstream هنگام قطع اتصال کاربر.
-- ۳۳ تست Downloader در شاخه.
+- ساخت Worker خروجی جداگانه `redlighte-downloader-egress`.
+- فعال‌کردن `global_fetch_strictly_public` فقط روی Worker خروجی، نه Worker اصلی ردلایت.
+- انتقال fetch صفحه و فایل رسانه از Worker اصلی به Service Binding خروجی.
+- غیرفعال‌کردن workers.dev و preview URL برای Worker خروجی؛ بدون route عمومی.
+- اعتبارسنجی دوباره URL و DNS در Worker خروجی و رد IPهای خصوصی/رزروشده.
+- اضافه‌کردن تست‌های URL/IP برای Worker خروجی و مرحله CI برای بررسی Binding و تنظیمات.
 
-## یافته‌های مهم ممیزی
+## مانع اول: DNS Rebinding / SSRF
 
-1. DNS preflight آدرس IP مقصد را به socket نهایی pin نمی‌کند؛ DNS rebinding/SSRF هنوز کاملاً بسته نشده است. برای انتشار عمومی به controlled egress یا DNS-pinning واقعی نیاز است.
-2. درخواست‌های Worker از سهمیه روزانه ۱۰۰٬۰۰۰ درخواست پلن Free در سطح حساب مشترک استفاده می‌کنند؛ حمله توزیع‌شده می‌تواند روی سرویس‌های دیگر همان حساب نیز اثر بگذارد.
-3. Worker اصلی در Cloudflare هنوز Bindingهای `DOWNLOAD_QUEUE` و دو Worker Rate Limiter را ندارد. مهاجرت Durable Object جدید هم باید با `wrangler deploy` اعمال شود؛ آپلود نسخه‌ای به‌تنهایی این migration را اعمال نمی‌کند.
-4. Cloudflare Preview، ورود واقعی، انتقال واقعی، قطع اتصال، بازیابی DO و تست موبایل هنوز تأیید نشده‌اند.
+این معماری سطح حمله را کم می‌کند و رفتار strict-public را از Worker اصلی جدا می‌کند. بااین‌حال Cloudflare این compatibility flag را API پین‌کردن IP معرفی نمی‌کند. DNS preflight و fetch همچنان دو مرحله‌اند. بنابراین تا تست Runtime روی Cloudflare و تأیید رفتار برای مقصدهای خصوصی/تغییر DNS، نمی‌توانیم ادعا کنیم DNS rebinding کاملاً بسته شده است.
 
-## وضعیت GitHub و Cloudflare
+## مانع دوم: سهمیه رایگان Workers
 
-- آخرین دو اجرای قابل مشاهده Worker Validation و Messenger Validation موفق بودند، اما شواهد موجود نشان نمی‌دهد تست‌های جدید Content-Length و قطع اتصال در همان اجرا شده باشند.
-- اجرای CI برای آخرین commitهای اصلاحی هنوز تأیید نشده است.
-- قانون WAF مخصوص `/api/downloader/*` در Zone فعال است.
-- Worker اصلی `redlighte` هنوز binding صف و Rate Limiterهای Downloader را ندارد.
-- هیچ Worker production، DNS، secret یا سرویس نامرتبطی در این مرحله تغییر نکرده است.
+Cloudflare Free محدودیت ۱۰۰٬۰۰۰ درخواست روزانه را در سطح حساب اعمال می‌کند و تمام Workerهای حساب از همان سهمیه استفاده می‌کنند. شمارنده‌های Rate Limiting Cloudflare هم سراسری در کل شبکه نیستند؛ هر دیتاسنتر شمارنده‌های جداگانه دارد.
 
-## تصمیم انتشار
+در نتیجه با کدنویسی داخل همین حساب Free راه تضمین‌شده‌ای برای جلوگیری از مصرف سهمیه توسط حمله توزیع‌شده وجود ندارد. محدودیت‌های WAF، IP، حساب و صف فقط احتمال سوءاستفاده را کم می‌کنند. حذف این سقف نیازمند Workers Paid است و تغییر Billing بدون تأیید صاحب حساب انجام نمی‌شود.
 
-**فعلاً Deploy نکن.** تا بستن ریسک DNS rebinding و اجرای Preview/Runtime acceptance، انتشار عمومی ایمن نیست. PR #51 باید Draft باقی بماند.
+## ترتیب انتشار لازم
+
+1. رفع اختلاف شاخه با main و گرفتن CI سبز روی آخرین commit.
+2. Deploy Worker خروجی با `npx wrangler deploy --config down/egress.wrangler.jsonc`.
+3. Deploy Worker اصلی با migration صف و Service Binding جدید.
+4. تست واقعی signed-in، DNS/private destinations، قطع اتصال، چند کاربر و دانلود موبایل.
+5. تصمیم صریح صاحب حساب درباره باقی‌ماندن روی Free یا ارتقای Workers.
+
+## تصمیم فعلی
+
+**هنوز Deploy عمومی نکن.** Worker خروجی و اتصال آن در شاخه آماده شده‌اند، اما تست Cloudflare Runtime و اجرای CI روی آخرین commit در دسترس نیست. سقف Free نیز با کد قابل حذف نیست.
