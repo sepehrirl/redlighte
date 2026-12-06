@@ -8,7 +8,7 @@ const FILES = {
 };
 
 export function handleDownloaderPage(request, url) {
-  const pathname = url.pathname === '/down' ? '/down/' : url.pathname;
+  const pathname = url.pathname === '/down' || url.pathname === '/down/' ? '/down/index.html' : url.pathname;
   const file = FILES[pathname];
   if (!file) return new Response('Not found', { status: 404 });
   if (request.method !== 'GET' && request.method !== 'HEAD') return new Response('Method not allowed', { status: 405, headers: { Allow: 'GET, HEAD' } });
