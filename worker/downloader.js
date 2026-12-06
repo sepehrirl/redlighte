@@ -89,7 +89,7 @@ async function assertPublicDestination(value) {
   }
 }
 export function isValidContentLength(value, maxBytes) {
-  if (typeof value !== 'string' || !/^\\d+$/.test(value)) return false;
+  if (typeof value !== 'string' || !/^\d+$/.test(value)) return false;
   const bytes = Number(value);
   return Number.isSafeInteger(bytes) && bytes >= 0 && bytes <= maxBytes;
 }
@@ -380,7 +380,7 @@ export async function handleDownloader(request, env, url, getSession) {
           outHeaders.set('Content-Disposition', `attachment; filename*=UTF-8''${encodeURIComponent(claim.filename)}`);
           outHeaders.set('Cache-Control', 'no-store');
           const length = upstream.headers.get('content-length');
-          if (length && /^\\d+$/.test(length) && Number(length) <= maxBytes) outHeaders.set('Content-Length', length);
+          if (isValidContentLength(length, maxBytes)) outHeaders.set('Content-Length', length);
           return new Response(stream.readable, { status: 200, headers: outHeaders });
         } catch (error) {
           await upstream?.body?.cancel().catch(() => {});
