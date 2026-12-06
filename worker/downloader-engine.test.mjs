@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parseHlsManifest, resolveExtractor, createExtractorRegistry } from './engine/index.js';
+import { parseHlsManifest, resolveExtractor, createExtractorRegistry } from './downloader-engine/index.js';
 
 test('parses HLS master variants and resolves relative playlist URLs', () => {
   const manifest = `#EXTM3U
