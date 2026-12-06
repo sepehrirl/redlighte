@@ -44,7 +44,7 @@
 - Downloader tests cover 100-request bursts, per-account/per-IP queue caps, duplicate enqueue idempotency, FIFO, per-account/per-IP daily quotas, 32 MiB crash-safe usage checkpoints and expiry (30 tests in the current branch; CI for the newest head is pending).
 - Cloudflare WAF rule verified active for `/api/downloader/*`: 30 requests per 10 seconds per IP/location, 10-second block.
 - Browser preview and real account-flow test: not run.
-- Cloudflare deployment: not run.
+- Cloudflare branch build currently fails because the existing non-production build command uses wrangler versions upload, which cannot apply the new Durable Object migration. Applying it with wrangler deploy would touch the production Worker, so that has not been run.
 
 ## Next milestone
 Complete Cloudflare Preview and browser acceptance, address DNS rebinding with controlled egress/pinning, and run multi-IP load tests. Downloader Worker code is not deployed; the path-specific WAF rule is active at the zone edge.
