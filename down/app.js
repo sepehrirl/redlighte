@@ -39,7 +39,7 @@
       const card = document.createElement('article');
       card.className = 'feature-card media-card';
       const title = document.createElement('b');
-      title.textContent = item.kind === 'image' ? 'تصویر' : 'ویدیو';
+      title.textContent = item.qualityLabel ? 'ویدیو · ' + item.qualityLabel : (item.kind === 'image' ? 'تصویر' : 'ویدیو');
       const url = document.createElement('small');
       url.textContent = item.url;
       url.dir = 'ltr';
