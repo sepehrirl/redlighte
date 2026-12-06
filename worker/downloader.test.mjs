@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { isSafeDownloaderUrl, isPublicIPv4, isPublicIPv6, extractMediaCandidates, createDownloadFilename } from './downloader.js';
+import { isSafeDownloaderUrl, isPublicIPv4, isPublicIPv6, extractMediaCandidates, createDownloadFilename, DownloaderQueueDurableObject } from './downloader.js';
 
 test('rejects non-http protocols, credentials, local hosts and IP literals', () => {
   for (const value of [
@@ -49,4 +49,40 @@ test('rejects private, link-local and reserved DNS answers', () => {
     assert.equal(isPublicIPv6(address), false, address);
   }
   assert.equal(isPublicIPv6('2606:4700:4700::1111'), true);
+});
+
+class MemoryStorage {
+  constructor() { this.values = new Map(); }
+  async get(key) { return structuredClone(this.values.get(key)); }
+  async put(key, value) { this.values.set(key, structuredClone(value)); }
+  async delete(key) { return this.values.delete(key); }
+  async transaction(callback) { return callback(this); }
+}
+async function callQueue(queue, path, body) {
+  const request = new Request('https://queue.internal' + path, {
+    method: body ? 'POST' : 'GET',
+    headers: body ? { 'Content-Type': 'application/json' } : {},
+    body: body ? JSON.stringify(body) : undefined
+  });
+  const response = await queue.fetch(request);
+  return { status: response.status, data: await response.json() };
+}
+
+test('global queue enforces FIFO, one active stream, and per-account history privacy', async () => {
+  const queue = new DownloaderQueueDurableObject({ storage: new MemoryStorage() });
+  const first = { id: '00000000-0000-4000-8000-000000000001', username: 'alpha', url: 'https://cdn.example.com/a.mp4', kind: 'video', filename: 'a.mp4', createdAt: 1 };
+  const second = { id: '00000000-0000-4000-8000-000000000002', username: 'beta', url: 'https://cdn.example.com/b.mp4', kind: 'video', filename: 'b.mp4', createdAt: 2 };
+  assert.equal((await callQueue(queue, '/enqueue', first)).status, 201);
+  assert.equal((await callQueue(queue, '/enqueue', second)).status, 201);
+
+  const alphaQueue = await callQueue(queue, '/queue', { username: 'alpha' });
+  assert.equal(alphaQueue.data.queuedCount, 2);
+  assert.deepEqual(alphaQueue.data.jobs.map(job => job.id), [first.id]);
+  assert.equal(alphaQueue.data.nextJobId, first.id);
+
+  assert.equal((await callQueue(queue, '/claim', { id: second.id, username: 'beta' })).status, 409);
+  assert.equal((await callQueue(queue, '/claim', { id: first.id, username: 'alpha' })).status, 200);
+  assert.equal((await callQueue(queue, '/claim', { id: second.id, username: 'beta' })).status, 409);
+  assert.equal((await callQueue(queue, '/release', { id: first.id, username: 'alpha', status: 'completed' })).status, 200);
+  assert.equal((await callQueue(queue, '/claim', { id: second.id, username: 'beta' })).status, 200);
 });
