@@ -43,3 +43,16 @@ test('Downloader API and global queue are mounted with a dedicated Durable Objec
   assert.ok(config.durable_objects.bindings.some(item => item.name === 'DOWNLOAD_QUEUE' && item.class_name === 'DownloaderQueueDurableObject'));
   assert.ok(config.migrations.some(item => item.new_sqlite_classes?.includes('DownloaderQueueDurableObject')));
 });
+
+
+test('Downloader applies Cloudflare edge burst limits before strict queue limits', () => {
+  const config = JSON.parse(read('wrangler.jsonc'));
+  const worker = read('worker/downloader.js');
+  const userLimit = config.ratelimits.find(item => item.name === 'DOWNLOADER_USER_EDGE_LIMITER');
+  const ipLimit = config.ratelimits.find(item => item.name === 'DOWNLOADER_IP_EDGE_LIMITER');
+  assert.deepEqual(userLimit?.simple, { limit: 30, period: 60 });
+  assert.deepEqual(ipLimit?.simple, { limit: 300, period: 60 });
+  assert.ok(worker.includes('DOWNLOADER_USER_EDGE_LIMITER.limit'));
+  assert.ok(worker.includes('DOWNLOADER_IP_EDGE_LIMITER.limit'));
+  assert.ok(worker.includes("queueCall(env, '/rate-limit'"));
+});
