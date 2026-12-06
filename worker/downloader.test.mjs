@@ -74,8 +74,8 @@ async function callQueue(queue, path, body) {
 
 test('global queue enforces FIFO, one active stream, and per-account history privacy', async () => {
   const queue = new DownloaderQueueDurableObject({ storage: new MemoryStorage() });
-  const first = { id: '00000000-0000-4000-8000-000000000001', username: 'alpha', url: 'https://cdn.example.com/a.mp4', kind: 'video', filename: 'a.mp4', createdAt: 1 };
-  const second = { id: '00000000-0000-4000-8000-000000000002', username: 'beta', url: 'https://cdn.example.com/b.mp4', kind: 'video', filename: 'b.mp4', createdAt: 2 };
+  const first = { id: '00000000-0000-4000-8000-000000000001', username: 'alpha', url: 'https://cdn.example.com/a.mp4', kind: 'video', filename: 'a.mp4', createdAt: Date.now() };
+  const second = { id: '00000000-0000-4000-8000-000000000002', username: 'beta', url: 'https://cdn.example.com/b.mp4', kind: 'video', filename: 'b.mp4', createdAt: Date.now() + 1 };
   assert.equal((await callQueue(queue, '/enqueue', first)).status, 201);
   assert.equal((await callQueue(queue, '/enqueue', second)).status, 201);
 
