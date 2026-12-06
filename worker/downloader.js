@@ -1,3 +1,5 @@
+import { extractRegisteredMedia } from './downloader-engine/builtins.js';
+import { parseHlsManifest, createHlsSegmentStream, selectHlsVariant } from './downloader-engine/hls.js';
 const MAX_PAGE_BYTES = 1_000_000;
 const MAX_MEDIA_ITEMS = 30;
 const MAX_QUEUE_ITEMS = 100;
@@ -11,6 +13,8 @@ const MAX_DAILY_USER_BYTES = 1024 * 1024 * 1024;
 const MAX_DAILY_IP_BYTES = 5 * 1024 * 1024 * 1024;
 const STREAM_TIMEOUT_MS = 15 * 60 * 1000;
 const STREAM_IDLE_TIMEOUT_MS = 30_000;
+const MAX_HLS_MANIFEST_BYTES = 2 * 1024 * 1024;
+const MAX_HLS_TRANSFER_BYTES = 128 * 1024 * 1024;
 const QUEUED_JOB_TTL_MS = 6 * 60 * 60 * 1000;
 export const STREAM_CHECKPOINT_BYTES = 32 * 1024 * 1024;
 
@@ -112,7 +116,12 @@ export function extractMediaCandidates(html, pageUrl) {
       if (!isSafeDownloaderUrl(url.href)) return;
       if (!/\.(?:mp4|webm|mov|m4v|m3u8|mp3|m4a|aac|ogg|wav|jpg|jpeg|png|gif|webp|avif)(?:$|[?#])/i.test(url.href) && !['video', 'image'].includes(kind)) return;
       const key = url.href;
-      if (!found.has(key)) found.set(key, { url: key, kind, source });
+      if (!found.has(key)) {
+        const hls = kind === 'video' && /\.m3u8(?:$|[?#])/i.test(url.href);
+        found.set(key, hls
+          ? { url: key, kind, source, format: 'hls', downloadable: false, reason: 'فهرست HLS باید بررسی شود تا سازگاری و محدودیت‌های استریم مشخص شود.' }
+          : { url: key, kind, source, downloadable: true });
+      }
     } catch {}
   };
   const patterns = [
@@ -120,13 +129,15 @@ export function extractMediaCandidates(html, pageUrl) {
     [/<meta\b[^>]*content=["']([^"']+)["'][^>]*(?:property|name)=["'](?:og:video(?::url)?|twitter:player:stream)["'][^>]*>/gi, 'video', 'metadata'],
     [/<meta\b[^>]*(?:property|name)=["'](?:og:image|twitter:image)["'][^>]*content=["']([^"']+)["'][^>]*>/gi, 'image', 'metadata'],
     [/<meta\b[^>]*content=["']([^"']+)["'][^>]*(?:property|name)=["'](?:og:image|twitter:image)["'][^>]*>/gi, 'image', 'metadata'],
-    [/<(?:video|source)\b[^>]*src=["']([^"']+)["'][^>]*>/gi, 'video', 'html'],
     [/<img\b[^>]*src=["']([^"']+)["'][^>]*>/gi, 'image', 'html'],
-    [/<(?:video|source)\b[^>]*src=["']([^"']+)["'][^>]*>/gi, 'video', 'html']
   ];
   for (const [pattern, kind, source] of patterns) {
     let match;
     while ((match = pattern.exec(html)) && found.size < MAX_MEDIA_ITEMS) add(match[1], kind, source);
+  }
+  for (const item of extractRegisteredMedia(html, pageUrl, isSafeDownloaderUrl)) {
+    if (found.size >= MAX_MEDIA_ITEMS) break;
+    if (!found.has(item.url)) found.set(item.url, item);
   }
   return [...found.values()].slice(0, MAX_MEDIA_ITEMS);
 }
@@ -189,6 +200,119 @@ async function fetchDownloaderEgress(env, target, { method = 'GET', accept = '*/
   });
 }
 
+async function readBoundedText(response, maxBytes) {
+  const declared = Number(response.headers.get('content-length') || 0);
+  if (declared > maxBytes) {
+    await response.body?.cancel().catch(() => {});
+    throw new Error('حجم فهرست استریم بیش از حد مجاز است.');
+  }
+  const reader = response.body?.getReader();
+  if (!reader) throw new Error('فهرست استریم قابل خواندن نیست.');
+  const chunks = [];
+  let size = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      size += value.byteLength;
+      if (size > maxBytes) {
+        await reader.cancel();
+        throw new Error('حجم فهرست استریم بیش از حد مجاز است.');
+      }
+      chunks.push(value);
+    }
+  } finally { reader.releaseLock(); }
+  const bytes = new Uint8Array(size);
+  let offset = 0;
+  for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
+  return new TextDecoder().decode(bytes);
+}
+
+async function inspectHlsCandidate(candidate, env) {
+  try {
+    await assertPublicDestination(candidate.url);
+    const response = await fetchDownloaderEgress(env, candidate.url, {
+      method: 'GET',
+      accept: 'application/vnd.apple.mpegurl,application/x-mpegURL,*/*;q=0.5',
+      signal: AbortSignal.timeout(12000)
+    });
+    if (response.status >= 300 && response.status < 400) {
+      await response.body?.cancel().catch(() => {});
+      throw new Error('تغییرمسیر Manifest مجاز نیست.');
+    }
+    if (!response.ok) throw new Error('دریافت Manifest ناموفق بود.');
+    const text = await readBoundedText(response, MAX_HLS_MANIFEST_BYTES);
+    const manifest = parseHlsManifest(text, candidate.url, isSafeDownloaderUrl);
+    if (manifest.type !== 'media' || !manifest.transferSupported) {
+      candidate.downloadable = false;
+      candidate.reason = manifest.type === 'master'
+        ? 'این لینک فهرست چندکیفیتی است؛ انتخاب کیفیت و دریافت variant در مرحله بعد اضافه می‌شود.'
+        : 'این استریم زنده، رمزگذاری‌شده یا دارای ساختار پیچیده است و فعلاً انتقال امن آن پشتیبانی نمی‌شود.';
+      candidate.hls = {
+        type: manifest.type,
+        selectable: manifest.type === 'master' && !manifest.encrypted && manifest.unsupportedFeatures.length === 0,
+        variants: manifest.variants?.map(item => ({
+          url: item.url,
+          height: item.height,
+          bandwidth: item.averageBandwidth || item.bandwidth,
+          qualityLabel: item.height ? item.height + 'p' : (item.bandwidth ? Math.round(item.bandwidth / 1000) + ' kbps' : 'کیفیت نامشخص')
+        })) || [],
+        duration: manifest.duration || null,
+        encrypted: manifest.encrypted,
+        unsupportedFeatures: manifest.unsupportedFeatures
+      };
+      return candidate;
+    }
+    candidate.downloadable = true;
+    candidate.format = 'hls-mpegts';
+    candidate.qualityLabel = 'HLS · MPEG-TS';
+    candidate.filename = createDownloadFilename(candidate.url).replace(/\.m3u8$/i, '.ts');
+    candidate.hls = { type: 'media', duration: manifest.duration, segments: manifest.segments.length, container: 'mpegts' };
+    candidate.reason = null;
+    return candidate;
+  } catch (error) {
+    candidate.downloadable = false;
+    candidate.reason = error.message || 'تحلیل استریم انجام نشد.';
+    return candidate;
+  }
+}
+
+async function validateHlsVariantSelection(masterUrl, variantUrl, env) {
+  await assertPublicDestination(masterUrl);
+  const masterResponse = await fetchDownloaderEgress(env, masterUrl, {
+    method: 'GET',
+    accept: 'application/vnd.apple.mpegurl,application/x-mpegURL,*/*;q=0.5',
+    signal: AbortSignal.timeout(12000)
+  });
+  if (masterResponse.status >= 300 && masterResponse.status < 400) {
+    await masterResponse.body?.cancel().catch(() => {});
+    throw new Error('تغییرمسیر فهرست کیفیت مجاز نیست.');
+  }
+  if (!masterResponse.ok) throw new Error('دریافت فهرست کیفیت ناموفق بود.');
+  const masterText = await readBoundedText(masterResponse, MAX_HLS_MANIFEST_BYTES);
+  const master = parseHlsManifest(masterText, masterUrl, isSafeDownloaderUrl);
+  const variant = selectHlsVariant(master, variantUrl);
+  if (!variant) throw new Error('کیفیت انتخاب‌شده در فهرست اصلی وجود ندارد یا به صدای جداگانه/ساختار پشتیبانی‌نشده نیاز دارد.');
+
+  await assertPublicDestination(variant.url);
+  const variantResponse = await fetchDownloaderEgress(env, variant.url, {
+    method: 'GET',
+    accept: 'application/vnd.apple.mpegurl,application/x-mpegURL,*/*;q=0.5',
+    signal: AbortSignal.timeout(12000)
+  });
+  if (variantResponse.status >= 300 && variantResponse.status < 400) {
+    await variantResponse.body?.cancel().catch(() => {});
+    throw new Error('تغییرمسیر فهرست کیفیت مجاز نیست.');
+  }
+  if (!variantResponse.ok) throw new Error('دریافت فهرست رسانهٔ کیفیت انتخاب‌شده ناموفق بود.');
+  const variantText = await readBoundedText(variantResponse, MAX_HLS_MANIFEST_BYTES);
+  const media = parseHlsManifest(variantText, variant.url, isSafeDownloaderUrl);
+  if (media.type !== 'media' || !media.transferSupported) {
+    throw new Error('این کیفیت با محدودیت‌های انتقال امن ردلایت سازگار نیست؛ فقط VOD ساده و بدون رمزگذاری با قطعه‌های MPEG-TS پشتیبانی می‌شود.');
+  }
+  return variant;
+}
+
 async function inspectPage(pageUrl, env) {
   await assertPublicDestination(pageUrl);
   const response = await fetchDownloaderEgress(env, pageUrl, {
@@ -225,6 +349,9 @@ async function inspectPage(pageUrl, env) {
   const html = new TextDecoder().decode(bytes);
   const candidates = extractMediaCandidates(html, pageUrl);
   if (!candidates.length) throw new Error('رسانه قابل‌دسترسی پیدا نشد. ممکن است صفحه به JavaScript یا دسترسی خاص نیاز داشته باشد.');
+  for (const candidate of candidates) {
+    if (candidate.format === 'hls') await inspectHlsCandidate(candidate, env);
+  }
   return candidates;
 }
 
@@ -280,8 +407,18 @@ export async function handleDownloader(request, env, url, getSession) {
       const limited = await rateLimit('enqueue');
       if (limited) return limited;
       const body = await readJsonBody(request, 4096);
-      const mediaUrl = String(body.mediaUrl || '').trim();
+      let mediaUrl = String(body.mediaUrl || '').trim();
       if (!isSafeDownloaderUrl(mediaUrl)) return reply({ error: 'آدرس رسانه معتبر نیست.' }, 400, request);
+      const masterUrl = String(body.masterUrl || '').trim();
+      if (masterUrl) {
+        if (!isSafeDownloaderUrl(masterUrl)) return reply({ error: 'آدرس فهرست کیفیت معتبر نیست.' }, 400, request);
+        try {
+          const selected = await validateHlsVariantSelection(masterUrl, mediaUrl, env);
+          mediaUrl = selected.url;
+        } catch (error) {
+          return reply({ error: error.message || 'اعتبارسنجی کیفیت انتخاب‌شده ناموفق بود.' }, 400, request);
+        }
+      }
       const job = {
         id: crypto.randomUUID(),
         username: session.username,
@@ -325,6 +462,7 @@ export async function handleDownloader(request, env, url, getSession) {
         if (!response.ok) return reply(claim, response.status, request);
 
         let upstream;
+        const transferAbortController = new AbortController();
         let transferredBytes = 0;
         let releaseSent = false;
         const release = async status => {
@@ -338,12 +476,44 @@ export async function handleDownloader(request, env, url, getSession) {
           }
         };
         try {
-          await assertPublicDestination(claim.url);
-          upstream = await fetchDownloaderEgress(env, claim.url, {
-            method: 'GET',
-            accept: '*/*',
-            signal: AbortSignal.timeout(STREAM_TIMEOUT_MS)
-          });
+          if (/\.m3u8(?:$|[?#])/i.test(claim.url)) {
+            await assertPublicDestination(claim.url);
+            const manifestResponse = await fetchDownloaderEgress(env, claim.url, {
+              method: 'GET',
+              accept: 'application/vnd.apple.mpegurl,application/x-mpegURL,*/*;q=0.5',
+              signal: AbortSignal.timeout(12000)
+            });
+            if (manifestResponse.status >= 300 && manifestResponse.status < 400) {
+              await manifestResponse.body?.cancel().catch(() => {});
+              throw new Error('تغییرمسیر Manifest به دلایل امنیتی پشتیبانی نمی‌شود.');
+            }
+            if (!manifestResponse.ok) throw new Error('دریافت فهرست HLS ناموفق بود.');
+            const manifestText = await readBoundedText(manifestResponse, MAX_HLS_MANIFEST_BYTES);
+            const manifest = parseHlsManifest(manifestText, claim.url, isSafeDownloaderUrl);
+            if (manifest.type !== 'media' || !manifest.transferSupported) {
+              throw new Error('این فهرست HLS برای انتقال امن مناسب نیست؛ فقط VOD ساده و بدون رمزگذاری در قالب MPEG-TS پشتیبانی می‌شود.');
+            }
+            claim.filename = String(claim.filename || 'redlighte-download').replace(/\.m3u8$/i, '.ts');
+            if (!/\.ts$/i.test(claim.filename)) claim.filename += '.ts';
+            const maxBytes = Math.min(Number(claim.maxBytes) || MAX_DOWNLOAD_BYTES, MAX_HLS_TRANSFER_BYTES, MAX_DOWNLOAD_BYTES);
+            const segmentStream = createHlsSegmentStream(manifest, segmentUrl =>
+              fetchDownloaderEgress(env, segmentUrl, {
+                method: 'GET',
+                accept: 'video/mp2t,application/octet-stream;q=0.9,*/*;q=0.1',
+                signal: transferAbortController.signal
+              }), { maxBytes });
+            upstream = new Response(segmentStream, {
+              status: 200,
+              headers: { 'Content-Type': 'video/mp2t', 'Cache-Control': 'no-store' }
+            });
+          } else {
+            await assertPublicDestination(claim.url);
+            upstream = await fetchDownloaderEgress(env, claim.url, {
+              method: 'GET',
+              accept: '*/*',
+              signal: AbortSignal.timeout(STREAM_TIMEOUT_MS)
+            });
+          }
           if (upstream.status >= 300 && upstream.status < 400) throw new Error('تغییرمسیر رسانه به دلایل امنیتی پشتیبانی نمی‌شود.');
           if (!upstream.ok || !upstream.body) throw new Error('دریافت رسانه ناموفق بود.');
           const maxBytes = Math.min(Number(claim.maxBytes) || MAX_DOWNLOAD_BYTES, MAX_DOWNLOAD_BYTES);
@@ -356,7 +526,7 @@ export async function handleDownloader(request, env, url, getSession) {
           }
           let idleTimer;
           let receivedChunk = false;
-          const abortController = new AbortController();
+          const abortController = transferAbortController;
           const abortFromClient = () => abortController.abort();
           if (request.signal?.aborted) abortController.abort();
           else request.signal?.addEventListener('abort', abortFromClient, { once: true });

@@ -49,3 +49,27 @@ Cloudflare Free سقف ۱۰۰٬۰۰۰ درخواست روزانه را در سط
 - فقط رسانه‌هایی که مستقیماً و با مجوز قابل‌دسترسی‌اند.
 - هیچ bypass برای DRM، CAPTCHA، paywall، login یا access control وجود ندارد.
 - استخراج سایت‌های JavaScript-heavy، انتخاب کیفیت HLS/DASH، transcoding و دانلود resumable تضمین نمی‌شود.
+
+## هسته بومی در حال توسعه — PR #52
+
+این بخش روی شاخه feat/downloader-native-engine توسعه داده می‌شود و هنوز وارد main یا انتشار Production نشده است.
+
+- هسته ماژولار TypeScript و رجیستری انتخاب Extractor اضافه شده‌اند.
+- Extractor عمومی HTML5 اکنون از طریق رجیستری اجرا می‌شود و ترتیب attributeها، مسیرهای نسبی، src و data-src را بررسی می‌کند.
+- HLS parser اکنون master/media playlist را تحلیل می‌کند: کیفیت و bandwidth variantها، مدت و تعداد segmentها، VOD/live، کلیدهای رمزگذاری، initialization map، byte-range، alternate rendition، discontinuity و Low-Latency HLS را تشخیص می‌دهد. URL تمام resourceها با سیاست ایمنی caller بررسی می‌شود؛ manifest حداکثر ۲ MiB، ۲۰٬۰۰۰ خط و ۹٬۰۰۰ segment پذیرفته می‌شود.
+- انتقال واقعی HLS برای زیرمجموعه‌ای محدود اضافه شده: فقط Media Playlist از نوع VOD، بدون رمزگذاری/DRM، با قطعه‌های مستقیم `.ts`، بدون discontinuity/alternate rendition/byte-range/init map/Low-Latency، حداکثر ۳۲ قطعه و ۵ دقیقه. قطعه‌ها به‌ترتیب و به‌صورت streaming منتقل می‌شوند؛ کل خروجی در حافظه جمع نمی‌شود.
+- سقف مجموع انتقال HLS برابر ۱۲۸ MiB است تا تعداد درخواست‌های بیرونی و checkpointها در محدوده Worker Free باقی بماند. خروجی با پسوند `.ts` تحویل می‌شود؛ MP4 remux/merge انجام نمی‌شود. Master Playlist فعلاً فقط تحلیل می‌شود و انتخاب کیفیت/variant هنوز در مرحله بعد است.
+- تست‌های HTML5، رجیستری، YouTube و Instagram به Worker Validation اضافه شده‌اند؛ Worker Validation روی commit `68311e5f33ca2b96f8f9b490415796de131f8fa0` با موفقیت کامل شد؛ تست‌های انتقال ترتیبی قطعه‌ها، سقف بایت، رد پاسخ partial، پاسخ ناموفق segment، محدودیت تعداد/مدت و سایر تست‌های Downloader در CI سبز هستند.
+- Extractor اولیه YouTube اضافه شده و فقط فرمت‌های ویدیویی مستقیم و muxed را که در پاسخ عمومی صفحه موجود باشند فهرست می‌کند؛ فرمت‌های cipher، adaptive-only، DRM یا نیازمند ورود عمداً پشتیبانی نمی‌شوند. تست‌ها از fixture کنترل‌شده استفاده می‌کنند و هنوز تست end-to-end با YouTube زنده انجام نشده است. این محدودیت به این معناست که بسیاری از ویدیوهای YouTube هنوز قابل دانلود نیستند.
+- Extractor اولیه Instagram اضافه شده و URLهای مستقیم عمومی در Open Graph/Twitter metadata و HTML5 source را می‌خواند؛ اگر لینک رسانه افشا نشود، پیام عدم پشتیبانی می‌دهد. صفحه‌های نیازمند JavaScript یا دسترسی اختصاصی همچنان پشتیبانی نمی‌شوند.
+- این پیاده‌سازی جایگزین کامل yt-dlp نیست و هیچ ادعای پشتیبانی از همه سایت‌ها ندارد.
+
+
+## انتخاب کیفیت HLS — توسعهٔ PR #52
+
+- فهرست Master حداکثر ۱۲ variant را می‌پذیرد و کیفیت/پهنای‌باند را به رابط کاربری می‌دهد.
+- رابط کاربری برای variantهای مجاز دکمهٔ انتخاب کیفیت نشان می‌دهد.
+- هنگام افزودن به صف، سرور Master Playlist را دوباره دریافت می‌کند، URL انتخابی را با variantهای همان فهرست تطبیق می‌دهد و Media Playlist آن کیفیت را دوباره تحلیل می‌کند.
+- فقط variantهای بدون رمزگذاری و بدون ساختارهای جانبی/alternate rendition که با انتقال محدود MPEG-TS VOD سازگار باشند پذیرفته می‌شوند.
+- این انتخاب کیفیت، تبدیل به MP4 یا پشتیبانی از صدای جداگانه را اضافه نمی‌کند.
+- این تغییرات هنوز تا ادغام PR #52 و انتشار تأییدشدهٔ Production محسوب نمی‌شوند؛ وضعیت واقعی deployment باید از Cloudflare بررسی شود.

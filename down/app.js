@@ -35,37 +35,87 @@
     list.replaceChildren();
     mediaPanel.hidden = false;
     $('#media-count').textContent = items.length + ' مورد';
+
+    const enqueue = async (button, mediaUrl, kind, masterUrl = null) => {
+      button.disabled = true;
+      try {
+        const payload = { mediaUrl, kind };
+        if (masterUrl) payload.masterUrl = masterUrl;
+        const result = await api('/api/downloader/jobs', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        jobs.set(result.job.id, result.job);
+        renderJobs();
+        startPolling();
+        showStatus('درخواست دانلود با موفقیت به صف جهانی اضافه شد.');
+      } catch (error) {
+        showError(error.message);
+        button.disabled = false;
+      }
+    };
+
     for (const item of items) {
       const card = document.createElement('article');
       card.className = 'feature-card media-card';
       const title = document.createElement('b');
-      title.textContent = item.kind === 'image' ? 'تصویر' : 'ویدیو';
+      title.textContent = item.qualityLabel
+        ? 'ویدیو · ' + item.qualityLabel
+        : (item.kind === 'image' ? 'تصویر' : 'ویدیو');
       const url = document.createElement('small');
       url.textContent = item.url;
       url.dir = 'ltr';
       url.className = 'media-url';
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'primary-button';
-      button.textContent = 'افزودن به صف دانلود';
-      button.addEventListener('click', async () => {
-        button.disabled = true;
-        try {
-          const result = await api('/api/downloader/jobs', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ mediaUrl: item.url, kind: item.kind })
-          });
-          jobs.set(result.job.id, result.job);
-          renderJobs();
-          startPolling();
-          showStatus('درخواست دانلود با موفقیت به صف جهانی اضافه شد.');
-        } catch (error) {
-          showError(error.message);
-          button.disabled = false;
+      card.append(title, url);
+
+      if (item.hls?.container === 'mpegts') {
+        const details = document.createElement('small');
+        const minutes = Math.floor((item.hls.duration || 0) / 60);
+        const seconds = Math.round((item.hls.duration || 0) % 60);
+        details.textContent = `استریم ساده · ${item.hls.segments} قطعه · ${minutes}:${String(seconds).padStart(2, '0')}`;
+        details.className = 'media-url';
+        card.append(details);
+      }
+
+      if (item.reason) {
+        const note = document.createElement('small');
+        note.textContent = item.reason;
+        note.className = 'media-url';
+        card.append(note);
+      }
+
+      if (item.hls?.type === 'master') {
+        const heading = document.createElement('b');
+        heading.textContent = item.hls.selectable ? 'کیفیت‌های قابل بررسی' : 'انتخاب کیفیت در دسترس نیست';
+        card.append(heading);
+        if (item.hls.selectable && item.hls.variants?.length) {
+          for (const variant of item.hls.variants) {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'primary-button';
+            const bitrate = variant.bandwidth ? ' · ' + Math.round(variant.bandwidth / 1000) + ' kbps' : '';
+            button.textContent = 'دانلود ' + variant.qualityLabel + bitrate;
+            button.addEventListener('click', () => enqueue(button, variant.url, 'video', item.url));
+            card.append(button);
+          }
+        } else {
+          const note = document.createElement('small');
+          note.className = 'media-url';
+          note.textContent = 'این فهرست به‌دلیل رمزگذاری، صدای جداگانه یا ساختار پشتیبانی‌نشده قابل انتخاب نیست.';
+          card.append(note);
         }
-      });
-      card.append(title, url, button);
+      } else {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'primary-button';
+        button.textContent = item.downloadable === false ? 'هنوز قابل دانلود نیست' : 'افزودن به صف دانلود';
+        button.disabled = item.downloadable === false;
+        if (item.downloadable !== false) {
+          button.addEventListener('click', () => enqueue(button, item.url, item.kind));
+        }
+        card.append(button);
+      }
       list.append(card);
     }
   }

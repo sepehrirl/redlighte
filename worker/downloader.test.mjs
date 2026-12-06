@@ -475,3 +475,14 @@ test('Worker enables incoming request abort signals and stream cleanup listens f
   assert.match(source, /request\.signal\?\.addEventListener\('abort'/);
   assert.match(source, /request\.signal\?\.removeEventListener\('abort'/);
 });
+
+
+test('recognizes HLS media candidates and leaves eligibility to manifest inspection', () => {
+  const found = extractMediaCandidates(
+    '<video><source src="/stream/index.m3u8" type="application/vnd.apple.mpegurl"></video>',
+    'https://example.test/watch'
+  );
+  assert.equal(found.length, 1);
+  assert.equal(found[0].format, 'hls');
+  assert.equal(found[0].downloadable, false);
+});

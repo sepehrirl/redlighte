@@ -110,6 +110,12 @@ jobs:
           node --check /tmp/account-inline.js
       - name: Test Downloader URL safety and media extraction
         run: node --experimental-default-type=module --test worker/downloader.test.mjs
+      - name: Test native Downloader engine contracts
+        run: |
+          node --experimental-default-type=module --test worker/downloader-engine.test.mjs
+          node --experimental-default-type=module --test worker/downloader-engine-html5.test.mjs
+          node --experimental-default-type=module --test worker/downloader-engine-youtube.test.mjs
+          node --experimental-default-type=module --test worker/downloader-engine-instagram.test.mjs
       - name: Test isolated strict-public Downloader egress
         run: |
           node --experimental-default-type=module --test worker/downloader-egress.test.mjs
