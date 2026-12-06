@@ -25,7 +25,7 @@ test('extracts direct video, image and Open Graph media without duplicate URLs',
     <meta property="og:image" content="/cover.webp">
     <meta name="twitter:image" content="https://example.com/cover.webp">
   </head><body>
-    <video><source src="/movie.mp4" type="video/mp4"></video>
+    <video><source src="https://cdn.example.com/movie.mp4" type="video/mp4"></video>
     <img src="/cover.webp" alt="cover">
   </body></html>`;
   const found = extractMediaCandidates(html, 'https://example.com/watch');
