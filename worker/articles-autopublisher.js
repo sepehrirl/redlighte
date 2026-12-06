@@ -16,7 +16,7 @@ const FEEDS = [
   { name: 'Apple Newsroom', host: 'apple.com', url: 'https://www.apple.com/newsroom/rss-feed.rss' }
 ];
 const CATEGORIES = new Set(['ai', 'technology', 'tutorials', 'game']);
-const RESTRICTED_TOPIC = /\\b(?:firearms?|guns?|rifles?|pistols?|weapons?|missiles?|bombs?|explosives?|grenades?|landmines?|munitions?|military|warfare|terrorism|terrorist|mass shootings?|drug trafficking|narcotics?|opioids?|fentanyl|cocaine|heroin|methamphetamine|marijuana|cannabis|vapes?|nicotine|gambling|betting|casino)\\b|سلاح|اسلحه|تفنگ|موشک|بمب|مواد منفجره|نارنجک|مهمات|مین جنگی|تروریسم|تروریستی|مواد مخدر|کوکائین|فنتانیل|هروئین|شیشه مخدر|ماریجوانا|حشیش|ویپ|نیکوتین|قمار|شرط.?بندی|کازینو/i;
+const RESTRICTED_TOPIC = /\b(?:firearms?|guns?|rifles?|pistols?|weapons?|missiles?|bombs?|explosives?|grenades?|landmines?|munitions?|military|warfare|terrorism|terrorist|mass shootings?|drug trafficking|narcotics?|opioids?|fentanyl|cocaine|heroin|methamphetamine|marijuana|cannabis|vapes?|nicotine|gambling|betting|casino)\b|سلاح|اسلحه|تفنگ|موشک|بمب|مواد منفجره|نارنجک|مهمات|مین جنگی|تروریسم|تروریستی|مواد مخدر|کوکائین|فنتانیل|هروئین|شیشه مخدر|ماریجوانا|حشیش|ویپ|نیکوتین|قمار|شرط.?بندی|کازینو/i;
 
 export default { runScheduledArticlePublisher, handleAutomatedArticleRequest };
 export { parseFeed, renderMarkdown, countWords, validateDraft, isRestrictedTopic };
@@ -148,7 +148,7 @@ function parseFeed(xml, feed) {
 }
 
 function readTag(block, tag) {
-  const match = block.match(new RegExp('<' + tag.replace(':', '\\:') + '\\b[^>]*>([\\s\\S]*?)<\\/' + tag.replace(':', '\\:') + '>', 'i'));
+  const match = block.match(new RegExp('<' + tag.replace(':', '\\:') + '\b[^>]*>([\\s\\S]*?)<\\/' + tag.replace(':', '\\:') + '>', 'i'));
   return match?.[1]?.replace(/^<!\[CDATA\[/, '').replace(/\]\]>$/, '').trim() || '';
 }
 
