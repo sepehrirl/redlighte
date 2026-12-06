@@ -155,6 +155,9 @@
       $('#user-name').textContent = data.user.name || data.user.username || '';
       memberPanel.hidden = false;
       $('#inspect-button').disabled = false;
+      const history = await api('/api/downloader/queue');
+      for (const job of (history.jobs || [])) jobs.set(job.id, job);
+      if (jobs.size) { renderJobs(history); startPolling(); }
     } catch {
       authState.textContent = 'خطا در اتصال';
       showError('بررسی وضعیت حساب انجام نشد. اتصال اینترنت را بررسی کن و صفحه را دوباره بارگذاری کن.');
