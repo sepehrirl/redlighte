@@ -28,4 +28,4 @@ Redlighte Downloader محصولی داخلی در ریپوی اصلی `sepehrirl
 پشتیبانی تمام سایت‌ها تضمین نمی‌شود. صفحات متکی به JavaScript پیچیده ممکن است در نسخه اول کار نکنند. DRM، CAPTCHA، paywall، ورود اجباری یا کنترل دسترسی دور زده نمی‌شوند. transcode و ذخیره دائمی فایل در R2 جزو MVP نیستند.
 
 ## وضعیت
-Milestone صفر: مسیر، رابط اولیه و اتصال به endpoint بررسی نشست آماده شده‌اند. موتور استخراج، صف، stream و history هنوز پیاده‌سازی نشده‌اند.
+Backend اولیه و اتصال UI پیاده‌سازی شده‌اند: بررسی URL، استخراج HTML/metadata، صف FIFO جهانی با Durable Object، stream مستقیم، لغو job منتظر و نمایش history حساب. این milestone هنوز به‌دلیل نیاز به تست runtime واقعی Cloudflare، بررسی کامل SSRF/DNS و آزمون browser flow، production-ready نیست.
