@@ -224,3 +224,16 @@ test('keeps HLS transfer disabled above the Workers-safe segment and duration bu
   );
   assert.equal(tooLong.transferSupported, false);
 });
+
+
+test('rejects partial-content responses for HLS segments', async () => {
+  const { createHlsSegmentStream } = await import('./downloader-engine/index.js');
+  const manifest = parseHlsManifest('#EXTM3U\n#EXTINF:2,\none.ts\n#EXT-X-ENDLIST', 'https://cdn.example.test/v/index.m3u8');
+  const stream = createHlsSegmentStream(manifest, async () => new Response(new Uint8Array([1]), {
+    status: 206, headers: { 'Content-Type': 'video/mp2t' }
+  }), { maxBytes: 16 });
+  await assert.rejects(async () => {
+    const reader = stream.getReader();
+    await reader.read();
+  }, /segment request failed/);
+});
