@@ -10,7 +10,7 @@ const MAX_DOWNLOAD_BYTES = 512 * 1024 * 1024;
 const MAX_DAILY_USER_BYTES = 1024 * 1024 * 1024;
 const STREAM_TIMEOUT_MS = 15 * 60 * 1000;
 const STREAM_IDLE_TIMEOUT_MS = 30_000;
-const QUEUED_JOB_TTL_MS = 48 * 60 * 60 * 1000;
+const QUEUED_JOB_TTL_MS = 6 * 60 * 60 * 1000;
 export const STREAM_CHECKPOINT_BYTES = 32 * 1024 * 1024;
 
 export function isSafeDownloaderUrl(value) {
@@ -217,7 +217,7 @@ export async function handleDownloader(request, env, url, getSession) {
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers });
   const origin = request.headers.get('Origin');
   const fetchSite = request.headers.get('Sec-Fetch-Site');
-  if ((origin && !/^https:\/\/(?:www\.)?redlighte\.ir$/.test(origin)) || fetchSite === 'cross-site') {
+  if ((origin && !/^https:\/\/(?:www\.)?redlighte\.ir$/.test(origin)) || fetchSite === 'cross-site' || (['POST', 'PUT', 'PATCH', 'DELETE'].includes(request.method) && !origin)) {
     return reply({ error: 'درخواست از مبدأ مجاز پذیرفته نمی‌شود.' }, 403, request);
   }
   const ip = request.headers.get('CF-Connecting-IP') || '';
@@ -249,7 +249,7 @@ export async function handleDownloader(request, env, url, getSession) {
       const sourceUrl = String(body.url || '').trim();
       if (!isSafeDownloaderUrl(sourceUrl)) return reply({ error: 'آدرس معتبر و عمومی HTTP یا HTTPS وارد کن.' }, 400, request);
       const leaseId = crypto.randomUUID();
-      const lease = await queueCall(env, '/inspect-claim', { username: session.username, id: leaseId });
+      const lease = await queueCall(env, '/inspect-claim', { username: session.username, clientKey: clientKey || 'unknown', id: leaseId });
       const leaseData = await lease.json();
       if (!lease.ok) return reply(leaseData, lease.status, request);
       try {
@@ -457,9 +457,11 @@ export class DownloaderQueueDurableObject {
         const username = String(body.username || '');
         const leases = (await txn.get('inspectLeases') || []).filter(item => item.expiresAt > now);
         if (!username) return json({ error: 'حساب معتبر نیست.' }, 400);
+        const clientKey = String(body.clientKey || 'unknown').slice(0, 64);
         if (leases.some(item => item.username === username)) return json({ error: 'برای این حساب یک بررسی دیگر در حال انجام است.' }, 429);
+        if (leases.some(item => item.clientKey === clientKey)) return json({ error: 'از این شبکه یک بررسی دیگر در حال انجام است.' }, 429);
         if (leases.length >= MAX_INSPECT_CONCURRENT) return json({ error: 'ظرفیت بررسی لینک‌ها تکمیل است؛ کمی بعد تلاش کن.' }, 429);
-        const lease = { id: String(body.id || crypto.randomUUID()), username, expiresAt: now + 20000 };
+        const lease = { id: String(body.id || crypto.randomUUID()), username, clientKey, expiresAt: now + 20000 };
         leases.push(lease);
         await txn.put('inspectLeases', leases);
         return json({ ok: true, id: lease.id });
@@ -472,6 +474,8 @@ export class DownloaderQueueDurableObject {
 
       if (url.pathname === '/enqueue' && request.method === 'POST') {
         const pending = jobs.filter(item => item.status === 'queued' || item.status === 'downloading');
+        const duplicate = pending.find(item => item.username === body.username && item.url === body.url);
+        if (duplicate) return json({ job: publicJob(duplicate), position: pending.findIndex(item => item.id === duplicate.id) + 1, duplicate: true }, 200);
         if (pending.filter(item => item.username === body.username).length >= MAX_PENDING_PER_USER) return json({ error: 'هر حساب حداکثر می‌تواند دو دانلود منتظر یا فعال داشته باشد.' }, 429);
         const clientKey = String(body.clientKey || 'unknown').slice(0, 64);
         if (pending.filter(item => String(item.clientKey || 'unknown') === clientKey).length >= MAX_PENDING_PER_IP) return json({ error: 'ظرفیت صف برای این شبکه تکمیل شده است؛ کمی بعد دوباره تلاش کن.' }, 429);
