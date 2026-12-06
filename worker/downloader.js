@@ -173,7 +173,7 @@ export async function handleDownloader(request, env, url, getSession) {
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers });
   const origin = request.headers.get('Origin');
   const fetchSite = request.headers.get('Sec-Fetch-Site');
-  if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(request.method) && ((origin && !/^https:\/\/(?:www\\.)?redlighte\\.ir$/.test(origin)) || fetchSite === 'cross-site')) return reply({ error: 'درخواست از مبدأ مجاز پذیرفته نمی‌شود.' }, 403, request);
+  if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(request.method) && ((origin && !/^https:\/\/(?:www\.)?redlighte\.ir$/.test(origin)) || fetchSite === 'cross-site')) return reply({ error: 'درخواست از مبدأ مجاز پذیرفته نمی‌شود.' }, 403, request);
   const session = await getSession(request, env);
   if (!session?.username) return reply({ error: 'برای استفاده از Downloader وارد حساب ردلایت شو.' }, 401, request);
   try {
