@@ -302,10 +302,10 @@ test('persists transfer checkpoints so a Worker restart cannot reset daily usage
   const checkpointBytes = 16 * 1024 * 1024;
   assert.equal((await callQueue(queue, '/progress', { id: first.id, username: first.username, bytes: checkpointBytes })).status, 200);
   const usageAfterCheckpoint = await storage.get('dailyUsage:' + first.username);
-  assert.equal(usageAfterCheckpoint.bytes, checkpointBytes);
+  assert.equal(usageAfterCheckpoint.bytes, 1024 * 1024 * 1024 - dailyAllowance + checkpointBytes);
   assert.equal((await callQueue(queue, '/release', { id: first.id, username: first.username, status: 'interrupted', bytes: checkpointBytes + 1024 })).status, 200);
   const usageAfterRelease = await storage.get('dailyUsage:' + first.username);
-  assert.equal(usageAfterRelease.bytes, checkpointBytes + 1024);
+  assert.equal(usageAfterRelease.bytes, 1024 * 1024 * 1024 - dailyAllowance + checkpointBytes + 1024);
   const secondClaim = await callQueue(queue, '/claim', { id: second.id, username: second.username });
   assert.equal(secondClaim.status, 200);
   assert.equal(secondClaim.data.maxBytes, dailyAllowance - checkpointBytes - 1024);
