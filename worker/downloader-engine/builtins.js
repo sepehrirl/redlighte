@@ -1,0 +1,21 @@
+import { createExtractorRegistry, resolveExtractor } from './registry.js';
+import { extractHtml5MediaCandidates } from './html5.js';
+
+const BUILTIN_EXTRACTORS = createExtractorRegistry([
+  {
+    id: 'html5-media',
+    hosts: ['*'],
+    match: url => ['http:', 'https:'].includes(url.protocol),
+    extract: extractHtml5MediaCandidates
+  }
+]);
+
+export function extractRegisteredMedia(html, pageUrl, isSafeUrl) {
+  const extractor = resolveExtractor(pageUrl, BUILTIN_EXTRACTORS);
+  if (!extractor || typeof extractor.extract !== 'function') return [];
+  return extractor.extract(html, pageUrl, isSafeUrl);
+}
+
+export function listBuiltinExtractors() {
+  return BUILTIN_EXTRACTORS.map(({ id, hosts }) => ({ id, hosts: [...hosts] }));
+}
