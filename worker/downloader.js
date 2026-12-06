@@ -1,6 +1,12 @@
 const MAX_PAGE_BYTES = 2_000_000;
 const MAX_MEDIA_ITEMS = 30;
 const MAX_QUEUE_ITEMS = 100;
+const MAX_PENDING_PER_USER = 5;
+const MAX_HISTORY_PER_USER = 50;
+const MAX_HISTORY_GLOBAL = 1000;
+const MAX_INSPECT_CONCURRENT = 3;
+const MAX_INSPECT_BYTES = 512 * 1024 * 1024;
+const MAX_DAILY_USER_BYTES = 1024 * 1024 * 1024;
 const STREAM_TIMEOUT_MS = 15 * 60 * 1000;
 const MAX_DOWNLOAD_BYTES = 512 * 1024 * 1024;
 const MAX_USER_PENDING_JOBS = 5;
@@ -9,6 +15,7 @@ const MAX_GLOBAL_HISTORY_JOBS = 5000;
 const HISTORY_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
 export function isSafeDownloaderUrl(value) {
+  if (typeof value !== 'string' || value.length > 2048) return false;
   let url;
   if (typeof value !== 'string' || value.length > 2048) return false;
   try { url = new URL(value); } catch { return false; }
@@ -131,6 +138,28 @@ function cors(request) {
   const origin = request.headers.get('Origin');
   const allowed = origin && /^https:\/\/(?:www\.)?redlighte\.ir$/.test(origin) ? origin : 'https://redlighte.ir';
   return { 'Access-Control-Allow-Origin': allowed, 'Access-Control-Allow-Credentials': 'true', 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Allow-Methods': 'GET,POST,DELETE,OPTIONS', Vary: 'Origin' };
+}
+async function readJsonBody(request, maxBytes = 8192) {
+  const declared = Number(request.headers.get('content-length') || 0);
+  if (declared > maxBytes) throw new Error('بدنه درخواست بیش از حد مجاز است.');
+  if (!request.body) return {};
+  const reader = request.body.getReader();
+  const chunks = [];
+  let size = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      size += value.byteLength;
+      if (size > maxBytes) { await reader.cancel(); throw new Error('بدنه درخواست بیش از حد مجاز است.'); }
+      chunks.push(value);
+    }
+  } finally { reader.releaseLock(); }
+  const bytes = new Uint8Array(size);
+  let offset = 0;
+  for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
+  try { return JSON.parse(new TextDecoder().decode(bytes)); }
+  catch { throw new Error('ساختار JSON درخواست معتبر نیست.'); }
 }
 function reply(data, status, request) {
   return new Response(JSON.stringify(data), { status, headers: { ...cors(request), 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
