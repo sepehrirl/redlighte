@@ -1,4 +1,4 @@
-export { parseHlsManifest } from './hls.js';
+export { parseHlsManifest, createHlsSegmentStream } from './hls.js';
 export { extractHtml5MediaCandidates } from './html5.js';
 export { extractYouTubeMediaCandidates } from './youtube.js';
 export { extractInstagramMediaCandidates } from './instagram.js';
@@ -11,5 +11,6 @@ export const DOWNLOADER_ENGINE_CAPABILITIES = Object.freeze([
   'html5-metadata',
   'html5-source-attributes',
   'hls-manifest-inspection',
+  'hls-mpegts-vod-transfer',
   'modular-extractors'
 ]);
