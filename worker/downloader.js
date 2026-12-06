@@ -35,7 +35,7 @@ export function isPublicIPv4(value) {
   if (a === 0 || a === 10 || a === 127 || a >= 224) return false;
   if (a === 169 && b === 254) return false;
   if (a === 172 && b >= 16 && b <= 31) return false;
-  if (a === 192 && (b === 168 || (b === 0 && parts[2] === 0) || (b === 0 && parts[2] === 2) || (b === 51 && parts[2] === 100))) return false;
+  if (a === 192 && (b === 168 || (b === 0) || (b === 31 && parts[2] === 196) || (b === 52 && parts[2] === 193) || (b === 88 && parts[2] === 99) || (b === 175 && parts[2] === 48) || (b === 51 && parts[2] === 100))) return false;
   if (a === 100 && b >= 64 && b <= 127) return false;
   if (a === 198 && (b === 18 || b === 19 || (b === 51 && parts[2] === 100))) return false;
   if (a === 203 && b === 0 && parts[2] === 113) return false;
@@ -57,7 +57,12 @@ export function isPublicIPv6(value) {
   if (groups.every(group => group === '0')) return false;
   if (groups.slice(0, 7).every(group => group === '0') && groups[7] === '1') return false;
   if ((first & 0xfe00) === 0xfc00 || (first & 0xffc0) === 0xfe80 || (first & 0xff00) === 0xff00) return false;
-  if (first === 0x2001 && parseInt(groups[1], 16) === 0x0db8) return false;
+  if (groups.slice(0, 6).every(group => group === '0')) return false; // IPv4-compatible and unspecified forms
+  if (first === 0x2001 && (parseInt(groups[1], 16) <= 0x01ff)) return false; // IETF protocol assignments
+  if (first === 0x2002) return false; // 6to4 embeds IPv4
+  if (first === 0x3fff && (parseInt(groups[1], 16) & 0xfff0) === 0) return false; // documentation range
+  if (first === 0x0064 && parseInt(groups[1], 16) === 0xff9b) return false; // NAT64 well-known prefix
+  if (first === 0x0100 && parseInt(groups[1], 16) === 0) return false; // discard-only prefix
   if (groups.slice(0, 5).every(group => group === '0') && groups[5] === 'ffff') {
     const v4 = [parseInt(groups[6], 16) >> 8, parseInt(groups[6], 16) & 255, parseInt(groups[7], 16) >> 8, parseInt(groups[7], 16) & 255].join('.');
     return isPublicIPv4(v4);
@@ -211,7 +216,7 @@ export async function handleDownloader(request, env, url, getSession) {
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers });
   const origin = request.headers.get('Origin');
   const fetchSite = request.headers.get('Sec-Fetch-Site');
-  if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(request.method) && ((origin && !/^https:\/\/(?:www\.)?redlighte\.ir$/.test(origin)) || fetchSite === 'cross-site')) return reply({ error: 'درخواست از مبدأ مجاز پذیرفته نمی‌شود.' }, 403, request);
+  if ((origin && !/^https:\/\/(?:www\.)?redlighte\.ir$/.test(origin)) || fetchSite === 'cross-site') return reply({ error: 'درخواست از مبدأ مجاز پذیرفته نمی‌شود.' }, 403, request);
   const session = await getSession(request, env);
   if (!session?.username) return reply({ error: 'برای استفاده از Downloader وارد حساب ردلایت شو.' }, 401, request);
   try {
@@ -364,25 +369,27 @@ export class DownloaderQueueDurableObject {
         const action = String(body.action || '');
         if (!username || username.length > 128) return json({ error: 'حساب معتبر نیست.' }, 400);
         const rules = {
-          inspect: { user: 5, global: 60, window: 60000 },
-          enqueue: { user: 10, global: 120, window: 60000 },
-          download: { user: 5, global: 100, window: 600000 },
-          queue: { user: 30, global: 600, window: 60000 },
-          job: { user: 60, global: 1200, window: 60000 },
-          cancel: { user: 20, global: 300, window: 60000 }
+          inspect: { user: 5, ip: 15, global: 60, window: 60000 },
+          enqueue: { user: 10, ip: 30, global: 120, window: 60000 },
+          download: { user: 5, ip: 10, global: 100, window: 600000 },
+          queue: { user: 30, ip: 120, global: 600, window: 60000 },
+          job: { user: 60, ip: 240, global: 1200, window: 60000 },
+          cancel: { user: 20, ip: 60, global: 300, window: 60000 }
         };
         const rule = rules[action];
         if (!rule) return json({ error: 'نوع درخواست نامعتبر است.' }, 400);
         const limits = (await txn.get('rateLimits') || []).filter(item => now - item.windowStart < 10 * 60000);
         const userKey = username + ':' + action;
+        const ipKey = body.clientKey ? 'ip:' + String(body.clientKey).slice(0, 64) + ':' + action : null;
         const globalKey = 'global:' + action;
         const userBucket = limits.find(item => item.key === userKey && now - item.windowStart < rule.window);
+        const ipBucket = ipKey ? limits.find(item => item.key === ipKey && now - item.windowStart < rule.window) : null;
         const globalBucket = limits.find(item => item.key === globalKey && now - item.windowStart < rule.window);
-        if ((userBucket?.count || 0) >= rule.user || (globalBucket?.count || 0) >= rule.global) {
-          const bucket = (userBucket?.count || 0) >= rule.user ? userBucket : globalBucket;
+        if ((userBucket?.count || 0) >= rule.user || (ipBucket?.count || 0) >= rule.ip || (globalBucket?.count || 0) >= rule.global) {
+          const bucket = (userBucket?.count || 0) >= rule.user ? userBucket : (ipBucket?.count || 0) >= rule.ip ? ipBucket : globalBucket;
           return json({ error: 'تعداد درخواست‌ها بیش از حد مجاز است. کمی بعد دوباره تلاش کن.', retryAfter: Math.max(1, Math.ceil((rule.window - (now - bucket.windowStart)) / 1000)) }, 429);
         }
-        for (const key of [userKey, globalKey]) {
+        for (const key of [userKey, ...(ipKey ? [ipKey] : []), globalKey]) {
           let bucket = limits.find(item => item.key === key && now - item.windowStart < rule.window);
           if (!bucket) { bucket = { key, windowStart: now, count: 0 }; limits.push(bucket); }
           bucket.count++;
