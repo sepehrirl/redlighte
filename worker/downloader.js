@@ -311,8 +311,13 @@ export async function handleDownloader(request, env, url, getSession) {
         let releaseSent = false;
         const release = async status => {
           if (releaseSent) return;
-          releaseSent = true;
-          await queueCall(env, '/release', { id, username: session.username, status, bytes: transferredBytes }).catch(() => {});
+          const payload = { id, username: session.username, status, bytes: transferredBytes };
+          for (let attempt = 0; attempt < 2; attempt++) {
+            try {
+              const result = await queueCall(env, '/release', payload);
+              if (result.ok) { releaseSent = true; return; }
+            } catch {}
+          }
         };
         try {
           await assertPublicDestination(claim.url);
