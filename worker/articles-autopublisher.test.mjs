@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parseFeed, renderMarkdown, countWords, validateDraft, isRestrictedTopic } from './articles-autopublisher.js';
+import { parseFeed, renderMarkdown, countWords, validateDraft, isRestrictedTopic, registryHasSlug } from './articles-autopublisher.js';
 
 test('RSS and Atom parser accepts only valid HTTPS links from the configured publisher', () => {
   const xml = `<?xml version="1.0"?><rss><channel>
@@ -54,4 +54,14 @@ test('Publisher excludes restricted topic areas from source selection and final 
     body_markdown: '## مقدمه\\n\\n[S1] ' + longText + '\\n\\n### بررسی بیشتر\\n\\n[S2]'
   };
   assert.match(validateDraft({ ...draft, title: 'تحلیل جامع درباره سلاح و فناوری‌های مرتبط' }, 2), /restricted/);
+});
+
+test('Publisher checks static archives before reserving a generated slug', () => {
+  const registries = [
+    [{ slug: 'existing-static-story' }],
+    [{ id: 'legacy-story' }]
+  ];
+  assert.equal(registryHasSlug(registries, 'existing-static-story'), true);
+  assert.equal(registryHasSlug(registries, 'legacy-story'), true);
+  assert.equal(registryHasSlug(registries, 'new-unique-story'), false);
 });
