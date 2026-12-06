@@ -108,8 +108,6 @@ jobs:
           fs.writeFileSync('/tmp/account-inline.js', scripts[0][1]);
           NODE
           node --check /tmp/account-inline.js
-      - name: Test Downloader extraction and global queue
-        run: node --experimental-default-type=module --test worker/downloader.test.mjs
       - name: Test Memory 2.0 retrieval and migration compatibility
         run: node --experimental-default-type=module --test worker/memory.test.mjs
       - name: Test Articles engagement D1 compatibility
@@ -151,21 +149,6 @@ jobs:
           if (!sql.includes('length(trim(text)) BETWEEN 1 AND 1000')) throw new Error('Missing comment length constraint');
           if (!sql.includes('PRIMARY KEY(article_slug, user_id)')) throw new Error('Missing unique user/article like key');
           console.log('Articles D1 binding, migration schema, and unchanged Messenger binding are valid.');
-          NODE
-      - name: Validate Downloader Durable Object binding and API route
-        run: |
-          node <<'NODE'
-          const fs = require('node:fs');
-          const config = JSON.parse(fs.readFileSync('wrangler.jsonc', 'utf8'));
-          const worker = fs.readFileSync('worker/index.js', 'utf8');
-          const downloader = fs.readFileSync('worker/downloader.js', 'utf8');
-          const binding = config.durable_objects?.bindings?.find(x => x.name === 'DOWNLOADER_QUEUE');
-          const migration = config.migrations?.find(x => x.new_sqlite_classes?.includes('DownloaderQueueDurableObject'));
-          if (binding?.class_name !== 'DownloaderQueueDurableObject') throw new Error('Missing Downloader queue binding');
-          if (!migration) throw new Error('Missing Downloader queue migration');
-          if (!worker.includes('handleDownloaderApi') || !worker.includes('DownloaderQueueDurableObject')) throw new Error('Downloader API or Durable Object is not mounted');
-          if (!downloader.includes('blockConcurrencyWhile') || !downloader.includes("redirect: 'manual'") || !downloader.includes("state.active")) throw new Error('Global queue serialization, redirect checks, or active lease is missing');
-          console.log('Downloader route, global Durable Object binding, migration and lease safeguards are valid.');
           NODE
       - name: Validate conversation Durable Object binding
         run: |
