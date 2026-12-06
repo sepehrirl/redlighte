@@ -1,6 +1,8 @@
 const MAX_MANIFEST_BYTES = 2 * 1024 * 1024;
 const MAX_MANIFEST_LINES = 20_000;
 const MAX_MEDIA_SEGMENTS = 9_000;
+const MAX_TRANSFER_SEGMENTS = 120;
+const MAX_TRANSFER_DURATION_SECONDS = 30 * 60;
 
 function parseAttributeList(value) {
   const result = {};
@@ -147,6 +149,9 @@ export function parseHlsManifest(input, manifestUrl, isSafeUrl) {
   }
   if (!segments.length) throw new TypeError('HLS manifest contains no media segments or variants.');
   if (!endList) addFeature(unsupportedFeatures, 'live-playlist');
+  const simpleTsVOD = endList && !encrypted && unsupportedFeatures.length === 0 &&
+    segments.length <= MAX_TRANSFER_SEGMENTS && duration > 0 && duration <= MAX_TRANSFER_DURATION_SECONDS &&
+    segments.every(segment => segment.duration > 0 && new URL(segment.url).pathname.toLowerCase().endsWith('.ts'));
   return {
     type: 'media',
     segments,
@@ -155,6 +160,81 @@ export function parseHlsManifest(input, manifestUrl, isSafeUrl) {
     encrypted,
     independentSegments,
     unsupportedFeatures,
-    transferSupported: false
+    transferSupported: simpleTsVOD,
+    container: simpleTsVOD ? 'mpegts' : null
   };
+}
+
+
+export function createHlsSegmentStream(manifest, fetchSegment, { maxBytes = 512 * 1024 * 1024 } = {}) {
+  if (!manifest || manifest.type !== 'media' || manifest.transferSupported !== true ||
+      !Array.isArray(manifest.segments) || typeof fetchSegment !== 'function' ||
+      !Number.isSafeInteger(maxBytes) || maxBytes <= 0) {
+    throw new TypeError('HLS playlist is not eligible for safe segment transfer.');
+  }
+
+  let segmentIndex = 0;
+  let reader = null;
+  let transferred = 0;
+  let closed = false;
+
+  const cancelCurrent = async reason => {
+    closed = true;
+    if (reader) {
+      await reader.cancel(reason).catch(() => {});
+      reader.releaseLock();
+      reader = null;
+    }
+  };
+
+  return new ReadableStream({
+    async pull(controller) {
+      if (closed) return;
+      try {
+        while (true) {
+          if (!reader) {
+            if (segmentIndex >= manifest.segments.length) {
+              closed = true;
+              controller.close();
+              return;
+            }
+            const segment = manifest.segments[segmentIndex++];
+            const response = await fetchSegment(segment.url);
+            if (!response || !response.ok || response.status >= 300 || !response.body) {
+              await response?.body?.cancel().catch(() => {});
+              throw new Error('HLS segment request failed.');
+            }
+            const type = (response.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
+            if (!(type === 'video/mp2t' || type === 'application/octet-stream')) {
+              await response.body.cancel().catch(() => {});
+              throw new Error('HLS segment returned an unsupported content type.');
+            }
+            const declared = Number(response.headers.get('content-length') || 0);
+            if (declared > maxBytes - transferred) {
+              await response.body.cancel().catch(() => {});
+              throw new Error('HLS transfer size limit exceeded.');
+            }
+            reader = response.body.getReader();
+          }
+
+          const { done, value } = await reader.read();
+          if (done) {
+            reader.releaseLock();
+            reader = null;
+            continue;
+          }
+          transferred += value.byteLength;
+          if (transferred > maxBytes) throw new Error('HLS transfer size limit exceeded.');
+          controller.enqueue(value);
+          return;
+        }
+      } catch (error) {
+        await cancelCurrent(error);
+        controller.error(error);
+      }
+    },
+    async cancel(reason) {
+      await cancelCurrent(reason);
+    }
+  });
 }
