@@ -463,3 +463,13 @@ test('validates Content-Length as bounded decimal bytes', () => {
   assert.equal(isValidContentLength('1e3', 2000), false);
   assert.equal(isValidContentLength('999999999999999999999', Number.MAX_SAFE_INTEGER), false);
 });
+
+
+test('Worker enables incoming request abort signals and stream cleanup listens for disconnects', async () => {
+  const fs = await import('node:fs/promises');
+  const config = JSON.parse(await fs.readFile(new URL('../wrangler.jsonc', import.meta.url), 'utf8'));
+  const source = await fs.readFile(new URL('./downloader.js', import.meta.url), 'utf8');
+  assert.ok(config.compatibility_flags?.includes('enable_request_signal'));
+  assert.match(source, /request\\.signal\?\.addEventListener\('abort'/);
+  assert.match(source, /request\\.signal\?\.removeEventListener\('abort'/);
+});
