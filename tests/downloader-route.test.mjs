@@ -56,3 +56,9 @@ test('Downloader applies Cloudflare edge burst limits before strict queue limits
   assert.ok(worker.includes('DOWNLOADER_IP_EDGE_LIMITER.limit'));
   assert.ok(worker.includes("queueCall(env, '/rate-limit'"));
 });
+
+
+test('Downloader queue polling is throttled to ten seconds', () => {
+  const app = read('down/app.js');
+  assert.match(app, /setInterval\(\(\) => refreshJobs\(\)\.catch\(error => showError\(error\.message\)\), 10000\)/);
+});
