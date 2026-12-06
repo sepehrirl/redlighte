@@ -14,7 +14,7 @@ export function resolveExtractor(input, registry = []) {
   if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password) return null;
   const host = normalizeHost(url.hostname);
   for (const extractor of registry) {
-    const hostMatches = extractor.hosts.some(allowed => host === allowed || host.endsWith('.' + allowed));
+    const hostMatches = extractor.hosts.some(allowed => allowed === '*' || host === allowed || host.endsWith('.' + allowed));
     if (!hostMatches) continue;
     try {
       if (extractor.match(url)) return extractor;
