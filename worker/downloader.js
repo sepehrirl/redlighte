@@ -407,6 +407,7 @@ export async function handleDownloader(request, env, url, getSession) {
         if (!response.ok) return reply(claim, response.status, request);
 
         let upstream;
+        const transferAbortController = new AbortController();
         let transferredBytes = 0;
         let releaseSent = false;
         const release = async status => {
@@ -420,12 +421,44 @@ export async function handleDownloader(request, env, url, getSession) {
           }
         };
         try {
-          await assertPublicDestination(claim.url);
-          upstream = await fetchDownloaderEgress(env, claim.url, {
-            method: 'GET',
-            accept: '*/*',
-            signal: AbortSignal.timeout(STREAM_TIMEOUT_MS)
-          });
+          if (/\.m3u8(?:$|[?#])/i.test(claim.url)) {
+            await assertPublicDestination(claim.url);
+            const manifestResponse = await fetchDownloaderEgress(env, claim.url, {
+              method: 'GET',
+              accept: 'application/vnd.apple.mpegurl,application/x-mpegURL,*/*;q=0.5',
+              signal: AbortSignal.timeout(12000)
+            });
+            if (manifestResponse.status >= 300 && manifestResponse.status < 400) {
+              await manifestResponse.body?.cancel().catch(() => {});
+              throw new Error('تغییرمسیر Manifest به دلایل امنیتی پشتیبانی نمی‌شود.');
+            }
+            if (!manifestResponse.ok) throw new Error('دریافت فهرست HLS ناموفق بود.');
+            const manifestText = await readBoundedText(manifestResponse, MAX_HLS_MANIFEST_BYTES);
+            const manifest = parseHlsManifest(manifestText, claim.url, isSafeDownloaderUrl);
+            if (manifest.type !== 'media' || !manifest.transferSupported) {
+              throw new Error('این فهرست HLS برای انتقال امن مناسب نیست؛ فقط VOD ساده و بدون رمزگذاری در قالب MPEG-TS پشتیبانی می‌شود.');
+            }
+            claim.filename = String(claim.filename || 'redlighte-download').replace(/\.m3u8$/i, '.ts');
+            if (!/\.ts$/i.test(claim.filename)) claim.filename += '.ts';
+            const maxBytes = Math.min(Number(claim.maxBytes) || MAX_DOWNLOAD_BYTES, MAX_DOWNLOAD_BYTES);
+            const segmentStream = createHlsSegmentStream(manifest, segmentUrl =>
+              fetchDownloaderEgress(env, segmentUrl, {
+                method: 'GET',
+                accept: 'video/mp2t,application/octet-stream;q=0.9,*/*;q=0.1',
+                signal: transferAbortController.signal
+              }), { maxBytes });
+            upstream = new Response(segmentStream, {
+              status: 200,
+              headers: { 'Content-Type': 'video/mp2t', 'Cache-Control': 'no-store' }
+            });
+          } else {
+            await assertPublicDestination(claim.url);
+            upstream = await fetchDownloaderEgress(env, claim.url, {
+              method: 'GET',
+              accept: '*/*',
+              signal: AbortSignal.timeout(STREAM_TIMEOUT_MS)
+            });
+          }
           if (upstream.status >= 300 && upstream.status < 400) throw new Error('تغییرمسیر رسانه به دلایل امنیتی پشتیبانی نمی‌شود.');
           if (!upstream.ok || !upstream.body) throw new Error('دریافت رسانه ناموفق بود.');
           const maxBytes = Math.min(Number(claim.maxBytes) || MAX_DOWNLOAD_BYTES, MAX_DOWNLOAD_BYTES);
@@ -438,7 +471,7 @@ export async function handleDownloader(request, env, url, getSession) {
           }
           let idleTimer;
           let receivedChunk = false;
-          const abortController = new AbortController();
+          const abortController = transferAbortController;
           const abortFromClient = () => abortController.abort();
           if (request.signal?.aborted) abortController.abort();
           else request.signal?.addEventListener('abort', abortFromClient, { once: true });
