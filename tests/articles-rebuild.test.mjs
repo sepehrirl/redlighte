@@ -11,6 +11,9 @@ test('Articles rebuild homepage exposes editorial feed, topic filters and search
     assert.ok(html.includes(selector), 'Missing homepage hook: ' + selector);
   }
   assert.match(html, /Redlighte Articles/);
+  assert.ok(html.includes('class="ra-dock"'));
+  assert.ok(html.includes('/articles/library/'));
+
   assert.match(html, /articles\.css\?v=20261206-dock/);
   assert.match(html, /articles\.js\?v=20261206-dock/);
 });
