@@ -49,13 +49,24 @@
       button.className = 'primary-button';
       button.textContent = item.downloadable === false ? 'هنوز قابل دانلود نیست' : 'افزودن به صف دانلود';
       button.disabled = item.downloadable === false;
+      const details = item.hls?.container === 'mpegts'
+        ? document.createElement('small')
+        : null;
+      if (details) {
+        const minutes = Math.floor((item.hls.duration || 0) / 60);
+        const seconds = Math.round((item.hls.duration || 0) % 60);
+        details.textContent = `استریم ساده · ${item.hls.segments} قطعه · ${minutes}:${String(seconds).padStart(2, '0')}`;
+        details.className = 'media-url';
+      }
       if (item.reason) {
         const note = document.createElement('small');
         note.textContent = item.reason;
         note.className = 'media-url';
         card.append(title, url, note, button);
       } else {
-        card.append(title, url, button);
+        card.append(title, url);
+        if (details) card.append(details);
+        card.append(button);
       }
       button.addEventListener('click', async () => {
         button.disabled = true;
