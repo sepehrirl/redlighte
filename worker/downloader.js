@@ -1,7 +1,8 @@
 const MAX_PAGE_BYTES = 1_000_000;
 const MAX_MEDIA_ITEMS = 30;
 const MAX_QUEUE_ITEMS = 100;
-const MAX_PENDING_PER_USER = 5;
+const MAX_PENDING_PER_USER = 2;
+const MAX_PENDING_PER_IP = 10;
 const MAX_HISTORY_PER_USER = 50;
 const MAX_HISTORY_GLOBAL = 1000;
 const MAX_INSPECT_CONCURRENT = 3;
@@ -10,6 +11,7 @@ const MAX_DAILY_USER_BYTES = 1024 * 1024 * 1024;
 const STREAM_TIMEOUT_MS = 15 * 60 * 1000;
 const STREAM_IDLE_TIMEOUT_MS = 30_000;
 const QUEUED_JOB_TTL_MS = 48 * 60 * 60 * 1000;
+export const STREAM_CHECKPOINT_BYTES = 32 * 1024 * 1024;
 
 export function isSafeDownloaderUrl(value) {
   if (typeof value !== 'string' || value.length > 2048) return false;
@@ -267,6 +269,7 @@ export async function handleDownloader(request, env, url, getSession) {
       const job = {
         id: crypto.randomUUID(),
         username: session.username,
+        clientKey: clientKey || 'unknown',
         url: mediaUrl,
         kind: body.kind === 'image' ? 'image' : 'video',
         filename: createDownloadFilename(mediaUrl),
@@ -341,7 +344,7 @@ export async function handleDownloader(request, env, url, getSession) {
           const resetIdleTimer = () => { clearTimeout(idleTimer); idleTimer = setTimeout(() => abortController.abort(), STREAM_IDLE_TIMEOUT_MS); };
           const maxTimer = setTimeout(() => abortController.abort(), STREAM_TIMEOUT_MS);
           resetIdleTimer();
-          let nextCheckpoint = 8 * 1024 * 1024;
+          let nextCheckpoint = STREAM_CHECKPOINT_BYTES;
           const stream = new TransformStream({
             async transform(chunk, controller) {
               transferredBytes += chunk.byteLength;
@@ -350,7 +353,7 @@ export async function handleDownloader(request, env, url, getSession) {
               if (transferredBytes >= nextCheckpoint) {
                 const checkpoint = await queueCall(env, '/progress', { id, username: session.username, bytes: transferredBytes });
                 if (!checkpoint.ok) throw new Error('ثبت سهمیه انتقال انجام نشد؛ دانلود متوقف شد.');
-                nextCheckpoint = (Math.floor(transferredBytes / (8 * 1024 * 1024)) + 1) * 8 * 1024 * 1024;
+                nextCheckpoint = (Math.floor(transferredBytes / STREAM_CHECKPOINT_BYTES) + 1) * STREAM_CHECKPOINT_BYTES;
               }
               controller.enqueue(chunk);
             },
@@ -393,8 +396,21 @@ export class DownloaderQueueDurableObject {
       }
       let active = await txn.get('active') || null;
       if (active && now - active.startedAt > STREAM_TIMEOUT_MS + 60000) {
-        const stale = jobs.find(job => job.id === active.id);
+        const stale = jobs.find(job => job.id === active.id && job.username === active.username);
         if (stale) stale.status = 'interrupted';
+        const uncheckpointedAllowance = Math.min(
+          Math.max(0, Number(active.maxBytes) - Number(active.transferredBytes || 0)),
+          STREAM_CHECKPOINT_BYTES
+        );
+        if (uncheckpointedAllowance > 0 && active.username) {
+          const day = new Date(now).toISOString().slice(0, 10);
+          const usage = await txn.get('dailyUsage:' + active.username) || {};
+          const current = usage.day === day ? Number(usage.bytes) || 0 : 0;
+          await txn.put('dailyUsage:' + active.username, {
+            day,
+            bytes: Math.min(MAX_DAILY_USER_BYTES, current + uncheckpointedAllowance)
+          });
+        }
         active = null;
         await txn.delete('active');
         await txn.put('jobs', jobs);
@@ -456,7 +472,9 @@ export class DownloaderQueueDurableObject {
 
       if (url.pathname === '/enqueue' && request.method === 'POST') {
         const pending = jobs.filter(item => item.status === 'queued' || item.status === 'downloading');
-        if (pending.filter(item => item.username === body.username).length >= MAX_PENDING_PER_USER) return json({ error: 'هر حساب حداکثر می‌تواند پنج دانلود منتظر یا فعال داشته باشد.' }, 429);
+        if (pending.filter(item => item.username === body.username).length >= MAX_PENDING_PER_USER) return json({ error: 'هر حساب حداکثر می‌تواند دو دانلود منتظر یا فعال داشته باشد.' }, 429);
+        const clientKey = String(body.clientKey || 'unknown').slice(0, 64);
+        if (pending.filter(item => String(item.clientKey || 'unknown') === clientKey).length >= MAX_PENDING_PER_IP) return json({ error: 'ظرفیت صف برای این شبکه تکمیل شده است؛ کمی بعد دوباره تلاش کن.' }, 429);
         if (pending.length >= MAX_QUEUE_ITEMS) return json({ error: 'صف دانلود فعلاً پر است. کمی بعد دوباره تلاش کن.' }, 429);
         const terminal = jobs.filter(item => !['queued', 'downloading'].includes(item.status) && now - item.createdAt < 7 * 24 * 60 * 60 * 1000);
         const perUser = new Map();
@@ -467,7 +485,7 @@ export class DownloaderQueueDurableObject {
         }
         const retainedHistory = userHistory.sort((a, b) => b.createdAt - a.createdAt).slice(0, MAX_HISTORY_GLOBAL);
         jobs.splice(0, jobs.length, ...pending, ...retainedHistory);
-        const job = { ...body, status: 'queued', position: pending.length + 1 };
+        const job = { ...body, clientKey, status: 'queued', position: pending.length + 1 };
         jobs.push(job);
         await txn.put('jobs', jobs);
         return json({ job: publicJob(job), position: job.position }, 201);
