@@ -394,7 +394,10 @@ export class DownloaderQueueDurableObject {
           if (!bucket) { bucket = { key, windowStart: now, count: 0 }; limits.push(bucket); }
           bucket.count++;
         }
-        await txn.put('rateLimits', limits.length > 5000 ? limits.slice(-5000) : limits);
+        const globalBuckets = limits.filter(item => item.key.startsWith('global:'));
+        const userBuckets = limits.filter(item => !item.key.startsWith('global:'));
+        const boundedLimits = limits.length > 5000 ? [...globalBuckets, ...userBuckets.slice(-(5000 - globalBuckets.length))] : limits;
+        await txn.put('rateLimits', boundedLimits);
         return json({ ok: true });
       }
 
