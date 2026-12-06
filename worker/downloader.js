@@ -476,9 +476,9 @@ export class DownloaderQueueDurableObject {
         if (job.status !== 'queued') return json({ error: 'این درخواست آماده دانلود نیست.' }, 409);
         const first = jobs.find(item => item.status === 'queued');
         if (active || first?.id !== job.id) return json({ error: 'دانلود دیگری در حال انجام است یا نوبت تو هنوز نرسیده.', position: jobs.filter(item => item.status === 'queued').findIndex(item => item.id === job.id) + 1 }, 409);
-        const usage = (await txn.get('dailyUsage') || {});
         const day = new Date(now).toISOString().slice(0, 10);
-        const current = usage[job.username]?.day === day ? usage[job.username].bytes : 0;
+        const usage = await txn.get('dailyUsage:' + job.username) || {};
+        const current = usage.day === day ? usage.bytes : 0;
         const remaining = Math.max(0, MAX_DAILY_USER_BYTES - current);
         if (!remaining) return json({ error: 'سهمیه روزانه انتقال این حساب به پایان رسیده است.' }, 429);
         job.status = 'downloading';
@@ -491,12 +491,9 @@ export class DownloaderQueueDurableObject {
         if (active?.id === job.id && active.username === job.username) {
           const bytes = Math.max(0, Math.min(Number(body.bytes) || 0, active.maxBytes));
           const day = new Date(now).toISOString().slice(0, 10);
-          const storedUsage = (await txn.get('dailyUsage') || {});
-          const usage = Object.fromEntries(Object.entries(storedUsage).filter(([, value]) => value?.day === day));
-          const current = usage[job.username]?.bytes || 0;
-          usage[job.username] = { day, bytes: Math.min(MAX_DAILY_USER_BYTES, current + bytes) };
-          const boundedUsage = Object.keys(usage).length > 5000 ? Object.fromEntries(Object.entries(usage).slice(-5000)) : usage;
-          await txn.put('dailyUsage', boundedUsage);
+          const storedUsage = await txn.get('dailyUsage:' + job.username) || {};
+          const current = storedUsage.day === day ? storedUsage.bytes : 0;
+          await txn.put('dailyUsage:' + job.username, { day, bytes: Math.min(MAX_DAILY_USER_BYTES, current + bytes) });
           job.status = body.status === 'interrupted' ? 'interrupted' : 'completed';
           await txn.put('jobs', jobs);
           await txn.delete('active');
