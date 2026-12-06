@@ -1,8 +1,8 @@
 const MAX_MANIFEST_BYTES = 2 * 1024 * 1024;
 const MAX_MANIFEST_LINES = 20_000;
 const MAX_MEDIA_SEGMENTS = 9_000;
-const MAX_TRANSFER_SEGMENTS = 120;
-const MAX_TRANSFER_DURATION_SECONDS = 30 * 60;
+const MAX_TRANSFER_SEGMENTS = 32;
+const MAX_TRANSFER_DURATION_SECONDS = 5 * 60;
 
 function parseAttributeList(value) {
   const result = {};
