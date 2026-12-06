@@ -40,9 +40,9 @@
 
 ### Validation
 - Repository diff reviewed through PR #51.
-- GitHub Actions at head `603a8a1efa982a2890703b07dd333c366ba88158`: Worker Validation passed; Messenger Validation passed.
+- Last observed successful GitHub Actions at head `6f691ee0e04f22039124df2c0f89a1d09f155d59`: Worker Validation passed; Messenger Validation passed. The newest branch head has 31 tests but has not received a new GitHub Actions run yet.
 - Downloader tests cover 100-request bursts, per-account/per-IP queue caps, duplicate enqueue idempotency, FIFO, per-account/per-IP daily quotas, 32 MiB crash-safe usage checkpoints and expiry (31 tests in the current branch; CI for the newest head is pending).
-- Cloudflare WAF rule verified active for `/api/downloader/*`: 30 requests per 10 seconds per IP/location, 10-second block.
+- Cloudflare WAF rule verified active for `/api/downloader/*`: 30 requests per 10 seconds per IP/location, 10-second block. Cloudflare confirms `redlighte.ir` is a custom domain on the existing `redlighte` Worker; Downloader traffic therefore shares that Worker/account request quota with the rest of the site.
 - Browser preview and real account-flow test: not run.
 - Cloudflare branch build currently fails because the existing non-production build command uses wrangler versions upload, which cannot apply the new Durable Object migration. Applying it with wrangler deploy would touch the production Worker, so that has not been run.
 
