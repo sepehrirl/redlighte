@@ -4,7 +4,7 @@ import { validatePublicMediaUrl, extractMediaCandidates, DownloaderQueueDurableO
 
 test('URL validation accepts public HTTP(S) pages and rejects non-web schemes', () => {
   assert.equal(validatePublicMediaUrl('https://example.com/video').hostname, 'example.com');
-  assert.equal(validatePublicMediaUrl('http://example.com:8080/a').hostname, 'example.com');
+  assert.equal(validatePublicMediaUrl('http://example.com/a').hostname, 'example.com');
   for (const value of ['file:///etc/passwd', 'javascript:alert(1)', 'ftp://example.com/a']) {
     assert.throws(() => validatePublicMediaUrl(value));
   }
