@@ -88,6 +88,12 @@ async function assertPublicDestination(value) {
     throw new Error('این دامنه به یک مقصد خصوصی یا رزروشده اشاره می‌کند و مسدود شد.');
   }
 }
+export function isValidContentLength(value, maxBytes) {
+  if (typeof value !== 'string' || !/^\\d+$/.test(value)) return false;
+  const bytes = Number(value);
+  return Number.isSafeInteger(bytes) && bytes >= 0 && bytes <= maxBytes;
+}
+
 export function createDownloadFilename(value) {
   try {
     const url = new URL(value);
@@ -343,6 +349,9 @@ export async function handleDownloader(request, env, url, getSession) {
           let idleTimer;
           let receivedChunk = false;
           const abortController = new AbortController();
+          const abortFromClient = () => abortController.abort();
+          if (request.signal?.aborted) abortController.abort();
+          else request.signal?.addEventListener('abort', abortFromClient, { once: true });
           const checkIdle = () => {
             if (!receivedChunk) { abortController.abort(); return; }
             receivedChunk = false;
@@ -363,9 +372,9 @@ export async function handleDownloader(request, env, url, getSession) {
               }
               controller.enqueue(chunk);
             },
-            async flush() { clearTimeout(idleTimer); clearTimeout(maxTimer); await release('completed'); }
+            async flush() { clearTimeout(idleTimer); clearTimeout(maxTimer); request.signal?.removeEventListener('abort', abortFromClient); await release('completed'); }
           });
-          upstream.body.pipeTo(stream.writable, { signal: abortController.signal }).catch(() => { clearTimeout(idleTimer); clearTimeout(maxTimer); return release('interrupted'); });
+          upstream.body.pipeTo(stream.writable, { signal: abortController.signal }).catch(() => { clearTimeout(idleTimer); clearTimeout(maxTimer); request.signal?.removeEventListener('abort', abortFromClient); return release('interrupted'); });
           const outHeaders = new Headers(cors(request));
           outHeaders.set('Content-Type', type);
           outHeaders.set('Content-Disposition', `attachment; filename*=UTF-8''${encodeURIComponent(claim.filename)}`);
