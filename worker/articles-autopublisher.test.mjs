@@ -53,5 +53,5 @@ test('Publisher excludes restricted topic areas from source selection and final 
     tags: ['فناوری', 'تحلیل', 'هوش مصنوعی'],
     body_markdown: '## مقدمه\\n\\n[S1] ' + longText + '\\n\\n### بررسی بیشتر\\n\\n[S2]'
   };
-  assert.match(validateDraft({ ...draft, title: 'تحلیل درباره یک موضوع ممنوع' }, 2), /restricted/);
+  assert.match(validateDraft({ ...draft, title: 'تحلیل جامع درباره سلاح و فناوری‌های مرتبط' }, 2), /restricted/);
 });
