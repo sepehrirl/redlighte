@@ -353,116 +353,132 @@ export class DownloaderQueueDurableObject {
     const body = request.method === 'POST' ? await request.json().catch(() => ({})) : {};
     return this.state.storage.transaction(async txn => {
       const now = Date.now();
-      let jobs = await txn.get('jobs') || [];
+      const jobs = await txn.get('jobs') || [];
       let active = await txn.get('active') || null;
-      let jobsChanged = false;
       if (active && now - active.startedAt > STREAM_TIMEOUT_MS + 60000) {
         const stale = jobs.find(job => job.id === active.id);
-        if (stale) { stale.status = 'interrupted'; jobsChanged = true; }
+        if (stale) stale.status = 'interrupted';
         active = null;
         await txn.delete('active');
+        await txn.put('jobs', jobs);
       }
-      const rateLimits = await txn.get('rateLimits') || {};
-      const allowed = (action, username) => {
-        const rule = DOWNLOAD_RATE_RULES[action];
-        if (!rule) return false;
-        const userKey = String(username || '').slice(0, 128);
-        const checks = [
-          [action + ':u:' + userKey + ':m', rule.userMinute, 60_000],
-          [action + ':u:' + userKey + ':h', rule.userHour, 3_600_000],
-          [action + ':g:m', rule.globalMinute, 60_000],
-          [action + ':g:h', rule.globalHour, 3_600_000]
-        ];
-        for (const [key, limit, windowMs] of checks) {
-          const bucket = rateLimits[key];
-          if (bucket && now - bucket.startedAt < windowMs && bucket.count >= limit) return false;
-        }
-        for (const [key, , windowMs] of checks) {
-          let bucket = rateLimits[key];
-          if (!bucket || now - bucket.startedAt >= windowMs) bucket = { startedAt: now, count: 0 };
-          bucket.count++;
-          rateLimits[key] = bucket;
-        }
-        for (const [key, bucket] of Object.entries(rateLimits)) {
-          if (now - bucket.startedAt > 3_600_000) delete rateLimits[key];
-        }
-        const keys = Object.keys(rateLimits);
-        if (keys.length > 20_000) {
-          keys.sort((a, b) => rateLimits[a].startedAt - rateLimits[b].startedAt);
-          for (const key of keys.slice(0, keys.length - 20_000)) delete rateLimits[key];
-        }
-        return true;
-      };
-      const saveRateLimits = async () => txn.put('rateLimits', rateLimits);
+
       if (url.pathname === '/rate-limit' && request.method === 'POST') {
-        if (!allowed(body.action, body.username)) return json({ error: 'تعداد درخواست‌ها زیاد است؛ کمی صبر کن و دوباره تلاش کن.', retryAfterSeconds: 60 }, 429);
-        await saveRateLimits();
+        const username = String(body.username || '');
+        const action = String(body.action || '');
+        if (!username || username.length > 128) return json({ error: 'حساب معتبر نیست.' }, 400);
+        const rules = {
+          inspect: { user: 5, global: 60, window: 60000 },
+          enqueue: { user: 10, global: 120, window: 60000 },
+          download: { user: 5, global: 100, window: 600000 },
+          queue: { user: 30, global: 600, window: 60000 },
+          job: { user: 60, global: 1200, window: 60000 },
+          cancel: { user: 20, global: 300, window: 60000 }
+        };
+        const rule = rules[action];
+        if (!rule) return json({ error: 'نوع درخواست نامعتبر است.' }, 400);
+        const limits = (await txn.get('rateLimits') || []).filter(item => now - item.windowStart < 10 * 60000);
+        const userKey = username + ':' + action;
+        const globalKey = 'global:' + action;
+        const userBucket = limits.find(item => item.key === userKey && now - item.windowStart < rule.window);
+        const globalBucket = limits.find(item => item.key === globalKey && now - item.windowStart < rule.window);
+        if ((userBucket?.count || 0) >= rule.user || (globalBucket?.count || 0) >= rule.global) {
+          const bucket = (userBucket?.count || 0) >= rule.user ? userBucket : globalBucket;
+          return json({ error: 'تعداد درخواست‌ها بیش از حد مجاز است. کمی بعد دوباره تلاش کن.', retryAfter: Math.max(1, Math.ceil((rule.window - (now - bucket.windowStart)) / 1000)) }, 429);
+        }
+        for (const key of [userKey, globalKey]) {
+          let bucket = limits.find(item => item.key === key && now - item.windowStart < rule.window);
+          if (!bucket) { bucket = { key, windowStart: now, count: 0 }; limits.push(bucket); }
+          bucket.count++;
+        }
+        await txn.put('rateLimits', limits.length > 5000 ? limits.slice(-5000) : limits);
         return json({ ok: true });
       }
+
+      if (url.pathname === '/inspect-claim' && request.method === 'POST') {
+        const username = String(body.username || '');
+        const leases = (await txn.get('inspectLeases') || []).filter(item => item.expiresAt > now);
+        if (!username) return json({ error: 'حساب معتبر نیست.' }, 400);
+        if (leases.some(item => item.username === username)) return json({ error: 'برای این حساب یک بررسی دیگر در حال انجام است.' }, 429);
+        if (leases.length >= MAX_INSPECT_CONCURRENT) return json({ error: 'ظرفیت بررسی لینک‌ها تکمیل است؛ کمی بعد تلاش کن.' }, 429);
+        const lease = { id: String(body.id || crypto.randomUUID()), username, expiresAt: now + 20000 };
+        leases.push(lease);
+        await txn.put('inspectLeases', leases);
+        return json({ ok: true, id: lease.id });
+      }
+      if (url.pathname === '/inspect-release' && request.method === 'POST') {
+        const leases = (await txn.get('inspectLeases') || []).filter(item => item.id !== body.id);
+        await txn.put('inspectLeases', leases);
+        return json({ ok: true });
+      }
+
       if (url.pathname === '/enqueue' && request.method === 'POST') {
-        if (!allowed('enqueue', body.username)) return json({ error: 'درخواست‌های دانلودت بیش از حد مجاز است؛ کمی بعد دوباره تلاش کن.', retryAfterSeconds: 60 }, 429);
-        jobs = pruneDownloaderJobs(jobs, now);
-        const pending = jobs.filter(item => ['queued', 'downloading'].includes(item.status));
-        if (pending.filter(item => item.username === body.username).length >= MAX_USER_PENDING_JOBS) return json({ error: 'هر حساب حداکثر می‌تواند ۵ دانلود منتظر یا فعال داشته باشد.' }, 429);
+        const pending = jobs.filter(item => item.status === 'queued' || item.status === 'downloading');
+        if (pending.filter(item => item.username === body.username).length >= MAX_PENDING_PER_USER) return json({ error: 'هر حساب حداکثر می‌تواند پنج دانلود منتظر یا فعال داشته باشد.' }, 429);
         if (pending.length >= MAX_QUEUE_ITEMS) return json({ error: 'صف دانلود فعلاً پر است. کمی بعد دوباره تلاش کن.' }, 429);
-        const job = {
-          id: body.id, username: body.username, url: body.url, kind: body.kind,
-          filename: body.filename, createdAt: body.createdAt, status: 'queued'
-        };
+        const terminal = jobs.filter(item => !['queued', 'downloading'].includes(item.status) && now - item.createdAt < 7 * 24 * 60 * 60 * 1000);
+        const perUser = new Map();
+        const userHistory = [];
+        for (const item of terminal.sort((a, b) => b.createdAt - a.createdAt)) {
+          const count = perUser.get(item.username) || 0;
+          if (count < MAX_HISTORY_PER_USER) { userHistory.push(item); perUser.set(item.username, count + 1); }
+        }
+        const retainedHistory = userHistory.sort((a, b) => b.createdAt - a.createdAt).slice(0, MAX_HISTORY_GLOBAL);
+        jobs.splice(0, jobs.length, ...pending, ...retainedHistory);
+        const job = { ...body, status: 'queued', position: pending.length + 1 };
         jobs.push(job);
         await txn.put('jobs', jobs);
-        await saveRateLimits();
-        return json({ job: publicJob(job), position: pending.length + 1 }, 201);
+        return json({ job: publicJob(job), position: job.position }, 201);
       }
+
       if (url.pathname === '/queue' && request.method === 'POST') {
-        if (!allowed('queue', body.username)) return json({ error: 'تعداد به‌روزرسانی صف زیاد است؛ کمی صبر کن.', retryAfterSeconds: 60 }, 429);
-        const own = jobs.filter(job => job.username === body.username && ['queued', 'downloading', 'completed', 'cancelled', 'interrupted'].includes(job.status))
-          .sort((a, b) => b.createdAt - a.createdAt).slice(0, MAX_USER_HISTORY_JOBS);
+        const own = jobs.filter(job => job.username === body.username && ['queued', 'downloading', 'completed', 'cancelled', 'interrupted'].includes(job.status));
         const waiting = jobs.filter(job => job.status === 'queued');
-        if (jobsChanged) await txn.put('jobs', jobs);
-        await saveRateLimits();
-        return json({
-          active: Boolean(active), nextJobId: waiting[0]?.id || null, queuedCount: waiting.length,
-          jobs: own.map(job => ({ ...publicJob(job), position: job.status === 'queued' ? waiting.findIndex(item => item.id === job.id) + 1 : null }))
-        });
+        return json({ active: Boolean(active), nextJobId: waiting[0]?.id || null, queuedCount: waiting.length, jobs: own.map(job => ({ ...publicJob(job), position: job.status === 'queued' ? waiting.findIndex(item => item.id === job.id) + 1 : null })) });
       }
+
       const job = jobs.find(item => item.id === body.id && item.username === body.username);
       if (!job) return json({ error: 'درخواست دانلود پیدا نشد.' }, 404);
       if (url.pathname === '/job' && request.method === 'POST') {
-        if (!allowed('job', body.username)) return json({ error: 'تعداد درخواست‌های وضعیت زیاد است.', retryAfterSeconds: 60 }, 429);
-        await saveRateLimits();
-        return json({ job: publicJob(job), position: jobs.filter(item => item.status === 'queued' && item.createdAt <= job.createdAt).length });
+        const position = job.status === 'queued' ? jobs.filter(item => item.status === 'queued' && item.createdAt <= job.createdAt).length : null;
+        return json({ job: publicJob(job), position });
       }
       if (url.pathname === '/cancel' && request.method === 'POST') {
-        if (!allowed('cancel', body.username)) return json({ error: 'درخواست لغو بیش از حد مجاز است.', retryAfterSeconds: 60 }, 429);
         if (job.status === 'downloading') return json({ error: 'انتقال فعال را از مرورگر متوقف کن.' }, 409);
         if (job.status !== 'queued') return json({ error: 'این درخواست دیگر در صف نیست.' }, 409);
         job.status = 'cancelled';
         await txn.put('jobs', jobs);
-        await saveRateLimits();
         return json({ ok: true, job: publicJob(job) });
       }
       if (url.pathname === '/claim' && request.method === 'POST') {
-        if (!allowed('claim', body.username)) return json({ error: 'تلاش برای شروع دانلود بیش از حد مجاز است.', retryAfterSeconds: 60 }, 429);
         if (job.status !== 'queued') return json({ error: 'این درخواست آماده دانلود نیست.' }, 409);
         const first = jobs.find(item => item.status === 'queued');
         if (active || first?.id !== job.id) return json({ error: 'دانلود دیگری در حال انجام است یا نوبت تو هنوز نرسیده.', position: jobs.filter(item => item.status === 'queued').findIndex(item => item.id === job.id) + 1 }, 409);
+        const usage = (await txn.get('dailyUsage') || {});
+        const day = new Date(now).toISOString().slice(0, 10);
+        const current = usage[job.username]?.day === day ? usage[job.username].bytes : 0;
+        const remaining = Math.max(0, MAX_DAILY_USER_BYTES - current);
+        if (!remaining) return json({ error: 'سهمیه روزانه انتقال این حساب به پایان رسیده است.' }, 429);
         job.status = 'downloading';
-        active = { id: job.id, username: job.username, startedAt: now };
+        active = { id: job.id, username: job.username, startedAt: now, maxBytes: Math.min(MAX_INSPECT_BYTES, remaining) };
         await txn.put('jobs', jobs);
         await txn.put('active', active);
-        await saveRateLimits();
-        return json({ url: job.url, kind: job.kind, filename: job.filename });
+        return json({ url: job.url, kind: job.kind, filename: job.filename, maxBytes: active.maxBytes });
       }
       if (url.pathname === '/release' && request.method === 'POST') {
         if (active?.id === job.id && active.username === job.username) {
+          const bytes = Math.max(0, Math.min(Number(body.bytes) || 0, active.maxBytes));
+          const usage = (await txn.get('dailyUsage') || {});
+          const day = new Date(now).toISOString().slice(0, 10);
+          const current = usage[job.username]?.day === day ? usage[job.username].bytes : 0;
+          usage[job.username] = { day, bytes: Math.min(MAX_DAILY_USER_BYTES, current + bytes) };
+          await txn.put('dailyUsage', usage);
           job.status = body.status === 'interrupted' ? 'interrupted' : 'completed';
           await txn.put('jobs', jobs);
           await txn.delete('active');
         }
         return json({ ok: true });
       }
-      if (jobsChanged) await txn.put('jobs', jobs);
       return json({ error: 'درخواست نامعتبر است.' }, 404);
     });
   }
