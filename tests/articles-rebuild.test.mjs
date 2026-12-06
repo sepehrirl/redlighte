@@ -44,7 +44,7 @@ test('Article reading shell parses and adds reading progress and a generated tab
 
 test('Articles PWA cache is versioned for the new home and reading shell', () => {
   const source = read('articles/sw.js');
-  assert.match(source, /redlighte-articles-v7/);
+  assert.match(source, /redlighte-articles-v8/);
   assert.match(source, /article-shell\.css/);
   assert.match(source, /article-shell\.js/);
   assert.doesNotThrow(() => new vm.Script(source));
@@ -128,5 +128,5 @@ test('Engagement controls render after article content instead of floating over 
   const source = read('articles/engagement.js');
   assert.ok(source.includes("article.insertAdjacentElement('afterend',mount)"));
   assert.ok(source.includes('.rl-engagement{position:relative'));
-  assert.ok(!source.includes('.rl-engagement{position:fixed'));
+  assert.ok(source.includes('safe-area-inset-bottom,0px'));
 });
