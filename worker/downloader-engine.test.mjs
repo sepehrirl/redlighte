@@ -237,3 +237,40 @@ test('rejects partial-content responses for HLS segments', async () => {
     await reader.read();
   }, /segment request failed/);
 });
+
+
+test('selects only a variant URL declared by the inspected HLS master playlist', async () => {
+  const { selectHlsVariant } = await import('./downloader-engine/index.js');
+  const master = parseHlsManifest(`#EXTM3U
+#EXT-X-STREAM-INF:BANDWIDTH=2800000,RESOLUTION=1280x720
+720/index.m3u8
+#EXT-X-STREAM-INF:BANDWIDTH=850000,RESOLUTION=640x360
+360/index.m3u8
+`, 'https://cdn.example.test/hls/master.m3u8');
+  const selected = selectHlsVariant(master, 'https://cdn.example.test/hls/720/index.m3u8');
+  assert.equal(selected.height, 720);
+  assert.equal(selected.bandwidth, 2800000);
+  assert.equal(selectHlsVariant(master, 'https://attacker.example.test/evil.m3u8'), null);
+});
+
+test('refuses HLS variant selection when master playlist is encrypted or requires alternate renditions', async () => {
+  const { selectHlsVariant } = await import('./downloader-engine/index.js');
+  const encrypted = parseHlsManifest(`#EXTM3U
+#EXT-X-SESSION-KEY:METHOD=AES-128,URI="key.bin"
+#EXT-X-STREAM-INF:BANDWIDTH=900000,RESOLUTION=640x360
+low/index.m3u8
+`, 'https://cdn.example.test/master.m3u8');
+  const alternateAudio = parseHlsManifest(`#EXTM3U
+#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="audio",NAME="English",URI="audio.m3u8"
+#EXT-X-STREAM-INF:BANDWIDTH=900000,RESOLUTION=640x360,AUDIO="audio"
+low/index.m3u8
+`, 'https://cdn.example.test/master.m3u8');
+  assert.equal(selectHlsVariant(encrypted, 'https://cdn.example.test/low/index.m3u8'), null);
+  assert.equal(selectHlsVariant(alternateAudio, 'https://cdn.example.test/low/index.m3u8'), null);
+});
+
+test('bounds HLS master variant count to the UI and Worker request budget', () => {
+  const lines = ['#EXTM3U'];
+  for (let index = 0; index < 13; index++) lines.push('#EXT-X-STREAM-INF:BANDWIDTH=100000', `v${index}/index.m3u8`);
+  assert.throws(() => parseHlsManifest(lines.join('\\n'), 'https://cdn.example.test/master.m3u8'), /variant limit/);
+});
