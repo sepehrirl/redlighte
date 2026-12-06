@@ -272,5 +272,5 @@ low/index.m3u8
 test('bounds HLS master variant count to the UI and Worker request budget', () => {
   const lines = ['#EXTM3U'];
   for (let index = 0; index < 13; index++) lines.push('#EXT-X-STREAM-INF:BANDWIDTH=100000', `v${index}/index.m3u8`);
-  assert.throws(() => parseHlsManifest(lines.join('\\n'), 'https://cdn.example.test/master.m3u8'), /variant limit/);
+  assert.throws(() => parseHlsManifest(lines.join('\n'), 'https://cdn.example.test/master.m3u8'), /variant limit/);
 });
