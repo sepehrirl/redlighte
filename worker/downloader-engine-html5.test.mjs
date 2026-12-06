@@ -42,7 +42,7 @@ test('routes HTML page inspection through the registered built-in extractor', ()
   const items = extractRegisteredMedia(html, 'https://media.example.test/watch', safe);
   assert.equal(items.length, 1);
   assert.equal(items[0].source, 'html5');
-  assert.deepEqual(listBuiltinExtractors().map(item => item.id), ['html5-media']);
+  assert.deepEqual(listBuiltinExtractors().map(item => item.id), ['youtube', 'html5-media']);
 });
 
 test('does not route non-HTTP pages through a built-in extractor', () => {
