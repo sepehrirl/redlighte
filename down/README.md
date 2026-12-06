@@ -41,6 +41,7 @@ Cloudflare Workers Free سقف ۱۰۰٬۰۰۰ درخواست روزانه در �
 
 - Extractorهای TypeScript برای HTML5، YouTube محدود و Instagram محدود.
 - HLS master/media manifest analyzer با کنترل URL و شناسایی ساختارهای رمزگذاری‌شده و پیچیده.
-- HLS فعلاً فقط تحلیل می‌شود؛ segment transfer و ساخت فایل MP4 در این نسخه پشتیبانی نمی‌شود.
+- انتقال ترتیبی HLS برای VOD ساده و بدون رمزگذاری با segmentهای MPEG-TS فعال است: حداکثر ۳۲ قطعه، ۵ دقیقه و ۱۲۸ MiB؛ خروجی `.ts` است، نه MP4.
+- HLS master playlist، live، encrypted/DRM، fMP4، byte-range، alternate audio/rendition، discontinuity و Low-Latency فعلاً قابل انتقال نیستند.
 - تست‌های پلتفرم با fixture کنترل‌شده هستند؛ تست زنده و end-to-end با YouTube/Instagram انجام نشده است.
 - این موتور جایگزین کامل yt-dlp نیست و از DRM، CAPTCHA، paywall، ورود یا کنترل دسترسی عبور نمی‌کند.
