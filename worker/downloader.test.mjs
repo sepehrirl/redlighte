@@ -56,11 +56,15 @@ test('rejects private, link-local and reserved DNS answers', () => {
 });
 
 class MemoryStorage {
-  constructor() { this.values = new Map(); }
+  constructor() { this.values = new Map(); this.tail = Promise.resolve(); }
   async get(key) { return structuredClone(this.values.get(key)); }
   async put(key, value) { this.values.set(key, structuredClone(value)); }
   async delete(key) { return this.values.delete(key); }
-  async transaction(callback) { return callback(this); }
+  transaction(callback) {
+    const run = this.tail.then(() => callback(this));
+    this.tail = run.catch(() => {});
+    return run;
+  }
 }
 async function callQueue(queue, path, body) {
   const request = new Request('https://queue.internal' + path, {
@@ -340,4 +344,47 @@ test('unauthenticated downloader floods are throttled by the IP edge limiter bef
   }
   assert.deepEqual(statuses, [401, 401, 401, 429]);
   assert.equal(sessionChecks, 3);
+});
+
+
+test('one account cannot reserve more than two pending downloads', async () => {
+  const queue = new DownloaderQueueDurableObject({ storage: new MemoryStorage() });
+  const results = await Promise.all(Array.from({ length: 100 }, (_, index) => callQueue(queue, '/enqueue', {
+    id: crypto.randomUUID(), username: 'burst-account', clientKey: 'ip-hash-1',
+    url: 'https://cdn.example.com/' + index + '.mp4', kind: 'video', filename: index + '.mp4', createdAt: Date.now() + index
+  })));
+  assert.equal(results.filter(result => result.status === 201).length, 2);
+  assert.equal(results.filter(result => result.status === 429).length, 98);
+});
+
+test('one source IP cannot reserve more than ten pending slots across accounts', async () => {
+  const queue = new DownloaderQueueDurableObject({ storage: new MemoryStorage() });
+  const results = await Promise.all(Array.from({ length: 100 }, (_, index) => callQueue(queue, '/enqueue', {
+    id: crypto.randomUUID(), username: 'account-' + index, clientKey: 'shared-ip-hash',
+    url: 'https://cdn.example.com/' + index + '.mp4', kind: 'video', filename: index + '.mp4', createdAt: Date.now() + index
+  })));
+  assert.equal(results.filter(result => result.status === 201).length, 10);
+  assert.equal(results.filter(result => result.status === 429).length, 90);
+});
+
+test('stale stream recovery accounts for uncheckpointed bytes conservatively', async () => {
+  const storage = new MemoryStorage();
+  const queue = new DownloaderQueueDurableObject({ storage });
+  const job = { id: crypto.randomUUID(), username: 'stale-user', clientKey: 'ip-hash', url: 'https://cdn.example.com/a.mp4', kind: 'video', filename: 'a.mp4', createdAt: Date.now() };
+  assert.equal((await callQueue(queue, '/enqueue', job)).status, 201);
+  assert.equal((await callQueue(queue, '/claim', { id: job.id, username: job.username })).status, 200);
+  const active = await storage.get('active');
+  active.startedAt = Date.now() - 16 * 60 * 1000;
+  active.transferredBytes = 32 * 1024 * 1024;
+  await storage.put('active', active);
+  await storage.put('dailyUsage:' + job.username, { day: new Date().toISOString().slice(0, 10), bytes: active.transferredBytes });
+  const recovered = await callQueue(queue, '/queue', { username: job.username });
+  assert.equal(recovered.data.jobs[0].status, 'interrupted');
+  assert.equal((await storage.get('active')), undefined);
+  assert.equal((await storage.get('dailyUsage:' + job.username)).bytes, 32 * 1024 * 1024);
+});
+
+test('stream checkpoint interval stays within the Free-plan subrequest budget', async () => {
+  const source = await import('node:fs/promises').then(fs => fs.readFile(new URL('./downloader.js', import.meta.url), 'utf8'));
+  assert.match(source, /STREAM_CHECKPOINT_BYTES\s*=\s*32\s*\*\s*1024\s*\*\s*1024/);
 });
