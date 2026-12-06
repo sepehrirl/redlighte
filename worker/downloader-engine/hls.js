@@ -1,6 +1,6 @@
 const MAX_MANIFEST_BYTES = 2 * 1024 * 1024;
 const MAX_MANIFEST_LINES = 20_000;
-const MAX_MEDIA_SEGMENTS = 10_000;
+const MAX_MEDIA_SEGMENTS = 9_000;
 
 function parseAttributeList(value) {
   const result = {};
@@ -50,7 +50,6 @@ export function parseHlsManifest(input, manifestUrl, isSafeUrl) {
   let endList = false;
   let encrypted = false;
   let independentSegments = false;
-  let hasDiscontinuities = false;
 
   for (const line of lines.slice(1)) {
     if (!line) continue;
@@ -102,7 +101,6 @@ export function parseHlsManifest(input, manifestUrl, isSafeUrl) {
       continue;
     }
     if (line === '#EXT-X-DISCONTINUITY') {
-      hasDiscontinuities = true;
       addFeature(unsupportedFeatures, 'discontinuities');
       continue;
     }
