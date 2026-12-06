@@ -272,3 +272,24 @@ test('the public Worker API throttles one account sending one hundred enqueue re
   assert.equal(statuses.filter(status => status === 201).length, 5);
   assert.equal(statuses.filter(status => status === 429).length, 95);
 });
+
+
+test('persists transfer checkpoints so a Worker restart cannot reset daily usage', async () => {
+  const storage = new MemoryStorage();
+  const queue = new DownloaderQueueDurableObject({ storage });
+  const first = { id: crypto.randomUUID(), username: 'checkpoint-user', url: 'https://cdn.example.com/a.mp4', kind: 'video', filename: 'a.mp4', createdAt: Date.now() };
+  const second = { id: crypto.randomUUID(), username: 'checkpoint-user', url: 'https://cdn.example.com/b.mp4', kind: 'video', filename: 'b.mp4', createdAt: Date.now() + 1 };
+  assert.equal((await callQueue(queue, '/enqueue', first)).status, 201);
+  assert.equal((await callQueue(queue, '/enqueue', second)).status, 201);
+  assert.equal((await callQueue(queue, '/claim', { id: first.id, username: first.username })).status, 200);
+  const checkpointBytes = 16 * 1024 * 1024;
+  assert.equal((await callQueue(queue, '/progress', { id: first.id, username: first.username, bytes: checkpointBytes })).status, 200);
+  const usageAfterCheckpoint = await storage.get('dailyUsage:' + first.username);
+  assert.equal(usageAfterCheckpoint.bytes, checkpointBytes);
+  assert.equal((await callQueue(queue, '/release', { id: first.id, username: first.username, status: 'interrupted', bytes: checkpointBytes + 1024 })).status, 200);
+  const usageAfterRelease = await storage.get('dailyUsage:' + first.username);
+  assert.equal(usageAfterRelease.bytes, checkpointBytes + 1024);
+  const secondClaim = await callQueue(queue, '/claim', { id: second.id, username: second.username });
+  assert.equal(secondClaim.status, 200);
+  assert.equal(secondClaim.data.maxBytes, 1024 * 1024 * 1024 - checkpointBytes - 1024);
+});
