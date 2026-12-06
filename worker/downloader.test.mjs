@@ -221,3 +221,26 @@ test('caps the global pending queue at one hundred jobs', async () => {
   const overflow = { id: crypto.randomUUID(), username: 'last-user', url: 'https://cdn.example.com/b.mp4', kind: 'video', filename: 'b.mp4', createdAt: Date.now() + 200 };
   assert.equal((await callQueue(queue, '/enqueue', overflow)).status, 429);
 });
+
+
+test('per-IP inspection limits apply across multiple signed-in accounts', async () => {
+  const queue = new DownloaderQueueDurableObject({ storage: new MemoryStorage() });
+  const results = [];
+  for (let i = 0; i < 20; i++) {
+    results.push(await callQueue(queue, '/rate-limit', { username: 'account-' + i, action: 'inspect', clientKey: 'shared-ip-hash' }));
+  }
+  assert.equal(results.filter(result => result.status === 200).length, 15);
+  assert.equal(results.filter(result => result.status === 429).length, 5);
+});
+
+test('abandons queued jobs after forty-eight hours and frees queue capacity', async () => {
+  const storage = new MemoryStorage();
+  const old = { id: crypto.randomUUID(), username: 'old-user', url: 'https://cdn.example.com/a.mp4', kind: 'video', filename: 'a.mp4', status: 'queued', createdAt: Date.now() - 49 * 60 * 60 * 1000 };
+  await storage.put('jobs', [old]);
+  const queue = new DownloaderQueueDurableObject({ storage });
+  const view = await callQueue(queue, '/queue', { username: 'old-user' });
+  assert.equal(view.data.jobs[0].status, 'expired');
+  assert.equal(view.data.queuedCount, 0);
+  const next = { id: crypto.randomUUID(), username: 'new-user', url: 'https://cdn.example.com/b.mp4', kind: 'video', filename: 'b.mp4', createdAt: Date.now() };
+  assert.equal((await callQueue(queue, '/enqueue', next)).status, 201);
+});
