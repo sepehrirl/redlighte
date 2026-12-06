@@ -1,6 +1,7 @@
 export { parseHlsManifest } from './hls.js';
 export { extractHtml5MediaCandidates } from './html5.js';
 export { extractYouTubeMediaCandidates } from './youtube.js';
+export { extractInstagramMediaCandidates } from './instagram.js';
 export { extractRegisteredMedia, listBuiltinExtractors } from './builtins.js';
 export { createExtractorRegistry, resolveExtractor } from './registry.js';
 
