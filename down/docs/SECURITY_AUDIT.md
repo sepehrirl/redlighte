@@ -43,7 +43,7 @@ Audit scope: /down and /api/downloader/* only. This is not a review of unrelated
 | Scenario | Expected control |
 |---|---|
 | 100 inspect requests from one account | Account/global rate limits plus 3-global/1-account inspection semaphore |
-| 100 enqueue requests from one account | 2 pending/account, 10 pending/IP, 10 enqueue/account/minute, edge limits |
+| 100 enqueue requests from one account | 2 pending/account, 5 pending/IP, 10 enqueue/account/minute, edge limits |
 | 100 requests from one IP across accounts | WAF/IP edge and strict IP limits; at most 5 pending jobs and 1 simultaneous inspection lease |
 | 100 simultaneous downloads | One global active lease; other claims receive conflict/queue responses |
 | Queue filled by one account | Account can occupy at most 2 pending slots; duplicate URLs are idempotent while pending |
