@@ -1,5 +1,6 @@
 export { parseHlsManifest } from './hls.js';
 export { extractHtml5MediaCandidates } from './html5.js';
+export { extractRegisteredMedia, listBuiltinExtractors } from './builtins.js';
 export { createExtractorRegistry, resolveExtractor } from './registry.js';
 
 export const DOWNLOADER_ENGINE_VERSION = '0.1.0';
