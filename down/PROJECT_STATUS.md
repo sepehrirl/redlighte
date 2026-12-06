@@ -18,18 +18,27 @@
 - Added focused route/auth/PWA tests.
 - Included `down/**` in the existing validation workflow path filters.
 
-### Not implemented yet
-- Media extraction engine.
-- SSRF-safe upstream fetch and redirect validation.
-- Global FIFO queue and single-active-stream Durable Object.
-- Direct media streaming and cancellation lifecycle.
-- Per-user download history.
+### Milestone 1 — Backend implementation in this branch
+- Added authenticated `/api/downloader/*` routes using the existing signed Redlighte session.
+- Added bounded HTML/metadata media discovery for directly accessible images and videos.
+- Added DNS A/AAAA checks that reject private/reserved destinations, reject IP literals, and disable automatic redirects.
+- Added a global FIFO Durable Object with one active stream lock.
+- Added direct response streaming, transfer timeout, cancellation/error release, and private per-account job history.
+- Connected the UI to inspect, enqueue, queue status, cancellation, download and history restoration.
+- Added unit tests for URL validation, IP classification, extraction and filenames.
+
+### Remaining before production
+- Validate runtime compatibility with Wrangler/Cloudflare Preview and real Durable Object storage transactions.
+- Verify DNS rebinding protection; DNS preflight is defense-in-depth and does not pin the resolved address to the outbound socket.
+- Browser end-to-end test of login, media discovery, FIFO contention, interrupted streams and mobile downloads.
+- Verify queue recovery if the Worker or DO is restarted mid-stream.
+- Confirm supported sites, media formats and size/timeout limits on the deployed Free plan.
 
 ### Validation
 - Repository diff reviewed through PR #51.
-- Automated GitHub Actions result: pending / not yet observed.
+- Automated GitHub Actions result: awaiting a run for the latest branch head.
 - Browser preview and real account-flow test: not run.
 - Cloudflare deployment: not run.
 
 ## Next milestone
-Implement and test the authenticated URL extraction API with strict SSRF protection, before connecting queue and streaming.
+Run CI and Cloudflare Preview validation, close the remaining DNS/stream lifecycle risks, then complete browser acceptance. No production deployment has been performed.
