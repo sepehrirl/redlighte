@@ -89,7 +89,8 @@
         downloading: 'در حال انتقال…',
         completed: 'دانلود تکمیل شد',
         cancelled: 'لغو شده',
-        interrupted: 'انتقال قطع شد'
+        interrupted: 'انتقال قطع شد',
+        expired: 'مهلت انتظار تمام شد'
       };
       status.textContent = labels[job.status] || job.status;
       const actions = document.createElement('div');
