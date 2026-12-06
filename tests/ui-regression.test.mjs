@@ -85,7 +85,7 @@ test('Messenger assets and Article PWA caches are refreshed', () => {
   const messengerSw = read('messenger/sw.js');
   assert.match(html, /messenger\/style\.css\?v=20261203-unified-theme-2/);
   assert.match(html, /messenger\/app\.js\?v=20261203-unified-theme-2/);
-  assert.match(articlesSw, /redlighte-articles-v8/);
+  assert.match(articlesSw, /redlighte-articles-v9/);
   assert.ok(articlesSw.includes('/articles/library/'));
   assert.ok(articlesSw.includes('/articles/library.js?v=1'));
   assert.ok(articlesSw.includes('/articles/library.css?v=1'));
