@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { isSafeDownloaderUrl, isPublicIPv4, isPublicIPv6, extractMediaCandidates, createDownloadFilename, DownloaderQueueDurableObject, handleDownloader } from './downloader.js';
+import { isSafeDownloaderUrl, isPublicIPv4, isPublicIPv6, extractMediaCandidates, createDownloadFilename, isValidContentLength, DownloaderQueueDurableObject, handleDownloader } from './downloader.js';
 
 test('rejects non-http protocols, credentials, local hosts and IP literals', () => {
   for (const value of [
@@ -451,4 +451,15 @@ test('rejects cross-site and origin-less mutation requests before session lookup
   assert.equal(noOrigin.status, 403);
   assert.equal(crossSite.status, 403);
   assert.equal(sessionChecks, 0);
+});
+
+
+test('validates Content-Length as bounded decimal bytes', () => {
+  assert.equal(isValidContentLength('123', 1000), true);
+  assert.equal(isValidContentLength('0', 1000), true);
+  assert.equal(isValidContentLength('1024', 1023), false);
+  assert.equal(isValidContentLength('-1', 1000), false);
+  assert.equal(isValidContentLength('1.5', 1000), false);
+  assert.equal(isValidContentLength('1e3', 2000), false);
+  assert.equal(isValidContentLength('999999999999999999999', Number.MAX_SAFE_INTEGER), false);
 });
