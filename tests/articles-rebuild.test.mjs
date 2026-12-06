@@ -11,8 +11,8 @@ test('Articles rebuild homepage exposes editorial feed, topic filters and search
     assert.ok(html.includes(selector), 'Missing homepage hook: ' + selector);
   }
   assert.match(html, /Redlighte Articles/);
-  assert.match(html, /articles\.css\?v=20261204-rebuild/);
-  assert.match(html, /articles\.js\?v=20261204-rebuild/);
+  assert.match(html, /articles\.css\?v=20261206-dock/);
+  assert.match(html, /articles\.js\?v=20261206-dock/);
 });
 
 test('Articles feed tolerates a failed registry and safely normalizes duplicate slugs', () => {
@@ -124,9 +124,10 @@ test('All registered current and future article detail pages have a real article
   }
 });
 
-test('Engagement controls render after article content instead of floating over the viewport', () => {
+test('Engagement controls stay fixed at the bottom of the viewport', () => {
   const source = read('articles/engagement.js');
   assert.ok(source.includes("article.insertAdjacentElement('afterend',mount)"));
-  assert.ok(source.includes('.rl-engagement{position:relative'));
+  assert.ok(source.includes('.rl-engagement{position:fixed'));
   assert.ok(source.includes('safe-area-inset-bottom,0px'));
+  assert.ok(source.includes("document.documentElement.classList.add('rl-has-engagement')"));
 });
