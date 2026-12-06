@@ -200,7 +200,7 @@ export function createHlsSegmentStream(manifest, fetchSegment, { maxBytes = 512 
             }
             const segment = manifest.segments[segmentIndex++];
             const response = await fetchSegment(segment.url);
-            if (!response || !response.ok || response.status >= 300 || !response.body) {
+            if (!response || response.status !== 200 || !response.body) {
               await response?.body?.cancel().catch(() => {});
               throw new Error('HLS segment request failed.');
             }
