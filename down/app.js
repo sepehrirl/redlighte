@@ -60,5 +60,6 @@
   });
 
   $('#source-url').addEventListener('input', (event) => event.target.setCustomValidity(''));
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('/down/sw.js', { scope: '/down/' }).catch(() => {});
   boot();
 })();
