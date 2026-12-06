@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - "worker/**"
+      - "down/**"
       - "agents/**"
       - "now/**"
       - "styles.css"
@@ -30,6 +31,7 @@ on:
     branches: [main]
     paths:
       - "worker/**"
+      - "down/**"
       - "agents/**"
       - "now/**"
       - "styles.css"
