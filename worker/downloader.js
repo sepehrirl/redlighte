@@ -52,7 +52,7 @@ export function extractMediaCandidates(html, pageUrl, ownHost = '') {
     const value = decodeHtml(raw.trim());
     if (/^(?:data:|blob:|javascript:)/i.test(value)) return;
     let url;
-    try { url = validatePublicMediaUrl(new URL(value, base).href, ownHost || base.hostname); } catch { return; }
+    try { url = validatePublicMediaUrl(new URL(value, base).href, ownHost); } catch { return; }
     const mediaType = type === 'video' ? 'video' : 'image';
     if (!found.has(url.href)) found.set(url.href, {
       url: url.href, type: mediaType,
