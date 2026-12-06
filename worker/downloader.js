@@ -8,6 +8,7 @@ const MAX_HISTORY_GLOBAL = 1000;
 const MAX_INSPECT_CONCURRENT = 3;
 const MAX_DOWNLOAD_BYTES = 512 * 1024 * 1024;
 const MAX_DAILY_USER_BYTES = 1024 * 1024 * 1024;
+const MAX_DAILY_IP_BYTES = 5 * 1024 * 1024 * 1024;
 const STREAM_TIMEOUT_MS = 15 * 60 * 1000;
 const STREAM_IDLE_TIMEOUT_MS = 30_000;
 const QUEUED_JOB_TTL_MS = 6 * 60 * 60 * 1000;
@@ -410,6 +411,12 @@ export class DownloaderQueueDurableObject {
             day,
             bytes: Math.min(MAX_DAILY_USER_BYTES, current + uncheckpointedAllowance)
           });
+          const ipUsage = await txn.get('dailyIpUsage:' + active.clientKey) || {};
+          const ipCurrent = ipUsage.day === day ? Number(ipUsage.bytes) || 0 : 0;
+          await txn.put('dailyIpUsage:' + active.clientKey, {
+            day,
+            bytes: Math.min(MAX_DAILY_IP_BYTES, ipCurrent + uncheckpointedAllowance)
+          });
         }
         active = null;
         await txn.delete('active');
@@ -521,10 +528,15 @@ export class DownloaderQueueDurableObject {
         const day = new Date(now).toISOString().slice(0, 10);
         const usage = await txn.get('dailyUsage:' + job.username) || {};
         const current = usage.day === day ? usage.bytes : 0;
-        const remaining = Math.max(0, MAX_DAILY_USER_BYTES - current);
-        if (!remaining) return json({ error: 'سهمیه روزانه انتقال این حساب به پایان رسیده است.' }, 429);
+        const userRemaining = Math.max(0, MAX_DAILY_USER_BYTES - current);
+        const clientKey = String(job.clientKey || 'unknown');
+        const ipUsage = await txn.get('dailyIpUsage:' + clientKey) || {};
+        const ipCurrent = ipUsage.day === day ? Number(ipUsage.bytes) || 0 : 0;
+        const ipRemaining = Math.max(0, MAX_DAILY_IP_BYTES - ipCurrent);
+        const remaining = Math.min(userRemaining, ipRemaining);
+        if (!remaining) return json({ error: userRemaining ? 'سهمیه روزانه این شبکه برای انتقال به پایان رسیده است.' : 'سهمیه روزانه انتقال این حساب به پایان رسیده است.' }, 429);
         job.status = 'downloading';
-        active = { id: job.id, username: job.username, startedAt: now, maxBytes: Math.min(MAX_DOWNLOAD_BYTES, remaining), transferredBytes: 0 };
+        active = { id: job.id, username: job.username, clientKey, startedAt: now, maxBytes: Math.min(MAX_DOWNLOAD_BYTES, remaining), transferredBytes: 0 };
         await txn.put('jobs', jobs);
         await txn.put('active', active);
         return json({ url: job.url, kind: job.kind, filename: job.filename, maxBytes: active.maxBytes });
@@ -539,8 +551,12 @@ export class DownloaderQueueDurableObject {
           const day = new Date(now).toISOString().slice(0, 10);
           const storedUsage = await txn.get('dailyUsage:' + job.username) || {};
           const current = storedUsage.day === day ? storedUsage.bytes : 0;
+          const storedIpUsage = await txn.get('dailyIpUsage:' + active.clientKey) || {};
+          const ipCurrent = storedIpUsage.day === day ? storedIpUsage.bytes : 0;
           if (current + delta > MAX_DAILY_USER_BYTES) return json({ error: 'سهمیه روزانه انتقال این حساب به پایان رسیده است.' }, 429);
+          if (ipCurrent + delta > MAX_DAILY_IP_BYTES) return json({ error: 'سهمیه روزانه انتقال این شبکه به پایان رسیده است.' }, 429);
           await txn.put('dailyUsage:' + job.username, { day, bytes: current + delta });
+          await txn.put('dailyIpUsage:' + active.clientKey, { day, bytes: ipCurrent + delta });
           active.transferredBytes = nextBytes;
           await txn.put('active', active);
         }
@@ -555,6 +571,9 @@ export class DownloaderQueueDurableObject {
             const storedUsage = await txn.get('dailyUsage:' + job.username) || {};
             const current = storedUsage.day === day ? storedUsage.bytes : 0;
             await txn.put('dailyUsage:' + job.username, { day, bytes: Math.min(MAX_DAILY_USER_BYTES, current + uncheckpointedBytes) });
+            const storedIpUsage = await txn.get('dailyIpUsage:' + active.clientKey) || {};
+            const ipCurrent = storedIpUsage.day === day ? storedIpUsage.bytes : 0;
+            await txn.put('dailyIpUsage:' + active.clientKey, { day, bytes: Math.min(MAX_DAILY_IP_BYTES, ipCurrent + uncheckpointedBytes) });
           }
           job.status = body.status === 'interrupted' ? 'interrupted' : 'completed';
           await txn.put('jobs', jobs);
