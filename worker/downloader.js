@@ -217,20 +217,32 @@ export async function handleDownloader(request, env, url, getSession) {
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers });
   const origin = request.headers.get('Origin');
   const fetchSite = request.headers.get('Sec-Fetch-Site');
-  if ((origin && !/^https:\/\/(?:www\.)?redlighte\.ir$/.test(origin)) || fetchSite === 'cross-site') return reply({ error: 'درخواست از مبدأ مجاز پذیرفته نمی‌شود.' }, 403, request);
+  if ((origin && !/^https:\/\/(?:www\.)?redlighte\.ir$/.test(origin)) || fetchSite === 'cross-site') {
+    return reply({ error: 'درخواست از مبدأ مجاز پذیرفته نمی‌شود.' }, 403, request);
+  }
   const session = await getSession(request, env);
   if (!session?.username) return reply({ error: 'برای استفاده از Downloader وارد حساب ردلایت شو.' }, 401, request);
+
+  const ip = request.headers.get('CF-Connecting-IP') || '';
+  const digest = ip ? await crypto.subtle.digest('SHA-256', new TextEncoder().encode(ip)) : null;
+  const clientKey = digest ? Array.from(new Uint8Array(digest).slice(0, 12), byte => byte.toString(16).padStart(2, '0')).join('') : null;
+  const rateLimit = async action => {
+    const response = await queueCall(env, '/rate-limit', { username: session.username, action, clientKey });
+    const data = await response.json();
+    return response.ok ? null : reply(data, response.status, request);
+  };
+
   try {
     if (url.pathname === '/api/downloader/inspect' && request.method === 'POST') {
-      const rate = await queueCall(env, '/rate-limit', { username: session.username, action: 'inspect' });
-      if (!rate.ok) return reply(await rate.json(), rate.status, request);
+      const limited = await rateLimit('inspect');
+      if (limited) return limited;
       const body = await readJsonBody(request, 4096);
       const sourceUrl = String(body.url || '').trim();
       if (!isSafeDownloaderUrl(sourceUrl)) return reply({ error: 'آدرس معتبر و عمومی HTTP یا HTTPS وارد کن.' }, 400, request);
       const leaseId = crypto.randomUUID();
-      const leaseResponse = await queueCall(env, '/inspect-claim', { username: session.username, id: leaseId });
-      const leaseData = await leaseResponse.json();
-      if (!leaseResponse.ok) return reply(leaseData, leaseResponse.status, request);
+      const lease = await queueCall(env, '/inspect-claim', { username: session.username, id: leaseId });
+      const leaseData = await lease.json();
+      if (!lease.ok) return reply(leaseData, lease.status, request);
       try {
         const media = await inspectPage(sourceUrl);
         return reply({ media, sourceUrl }, 200, request);
@@ -238,24 +250,32 @@ export async function handleDownloader(request, env, url, getSession) {
         await queueCall(env, '/inspect-release', { id: leaseId }).catch(() => {});
       }
     }
+
     if (url.pathname === '/api/downloader/jobs' && request.method === 'POST') {
       const limited = await rateLimit('enqueue');
       if (limited) return limited;
       const body = await readJsonBody(request, 4096);
       const mediaUrl = String(body.mediaUrl || '').trim();
       if (!isSafeDownloaderUrl(mediaUrl)) return reply({ error: 'آدرس رسانه معتبر نیست.' }, 400, request);
-      const kind = body.kind === 'image' ? 'image' : 'video';
-      const job = { id: crypto.randomUUID(), username: session.username, url: mediaUrl, kind, filename: createDownloadFilename(mediaUrl), createdAt: Date.now() };
+      const job = {
+        id: crypto.randomUUID(),
+        username: session.username,
+        url: mediaUrl,
+        kind: body.kind === 'image' ? 'image' : 'video',
+        filename: createDownloadFilename(mediaUrl),
+        createdAt: Date.now()
+      };
       const response = await queueCall(env, '/enqueue', job);
-      const result = await response.json();
-      return reply(result, response.status, request);
+      return reply(await response.json(), response.status, request);
     }
+
     if (url.pathname === '/api/downloader/queue' && request.method === 'GET') {
       const limited = await rateLimit('queue');
       if (limited) return limited;
       const response = await queueCall(env, '/queue', { username: session.username });
       return reply(await response.json(), response.status, request);
     }
+
     const match = url.pathname.match(/^\/api\/downloader\/jobs\/([0-9a-f-]{36})(?:\/(download|cancel))?$/i);
     if (match) {
       const [, id, action] = match;
@@ -272,44 +292,56 @@ export async function handleDownloader(request, env, url, getSession) {
         return reply(await response.json(), response.status, request);
       }
       if (action === 'download' && request.method === 'GET') {
-        const limited = await rateLimit('download');
+        const limited = await rateLimit('claim');
         if (limited) return limited;
         const response = await queueCall(env, '/claim', { id, username: session.username });
         const claim = await response.json();
         if (!response.ok) return reply(claim, response.status, request);
+
         let upstream;
+        let transferredBytes = 0;
+        let releaseSent = false;
+        const release = async status => {
+          if (releaseSent) return;
+          releaseSent = true;
+          await queueCall(env, '/release', { id, username: session.username, status, bytes: transferredBytes }).catch(() => {});
+        };
         try {
           await assertPublicDestination(claim.url);
-          upstream = await fetch(claim.url, { method: 'GET', redirect: 'manual', headers: { Accept: '*/*' }, signal: AbortSignal.timeout(STREAM_TIMEOUT_MS) });
+          upstream = await fetch(claim.url, {
+            method: 'GET',
+            redirect: 'manual',
+            headers: { Accept: '*/*' },
+            signal: AbortSignal.timeout(STREAM_TIMEOUT_MS)
+          });
           if (upstream.status >= 300 && upstream.status < 400) throw new Error('تغییرمسیر رسانه به دلایل امنیتی پشتیبانی نمی‌شود.');
           if (!upstream.ok || !upstream.body) throw new Error('دریافت رسانه ناموفق بود.');
+          const maxBytes = Math.min(Number(claim.maxBytes) || MAX_DOWNLOAD_BYTES, MAX_DOWNLOAD_BYTES);
           const declaredBytes = Number(upstream.headers.get('content-length') || 0);
-          if (declaredBytes > MAX_DOWNLOAD_BYTES) throw new Error('حجم این فایل از سقف ۵۱۲ مگابایت نسخه فعلی بیشتر است.');
+          if (declaredBytes > maxBytes) throw new Error('حجم این فایل از سقف مجاز دانلود بیشتر است.');
           const type = (upstream.headers.get('content-type') || 'application/octet-stream').split(';')[0].trim().toLowerCase();
-          if (!(type.startsWith('video/') || type.startsWith('image/') || type.startsWith('audio/') || type === 'application/octet-stream')) throw new Error('آدرس انتخاب‌شده فایل رسانه‌ای مستقیم برنگرداند.');
-          let transferredBytes = 0;
+          if (!(type.startsWith('video/') || type.startsWith('image/') || type.startsWith('audio/') || type === 'application/octet-stream')) {
+            throw new Error('آدرس انتخاب‌شده فایل رسانه‌ای مستقیم برنگرداند.');
+          }
           const stream = new TransformStream({
             transform(chunk, controller) {
               transferredBytes += chunk.byteLength;
-              if (transferredBytes > MAX_DOWNLOAD_BYTES) {
-                controller.error(new Error('حجم فایل از سقف ۵۱۲ مگابایت عبور کرد.'));
-                return;
-              }
+              if (transferredBytes > maxBytes) throw new Error('حجم فایل از سقف مجاز دانلود عبور کرد.');
               controller.enqueue(chunk);
             },
-            async flush() { await queueCall(env, '/release', { id, username: session.username, status: 'completed' }); }
+            async flush() { await release('completed'); }
           });
-          upstream.body.pipeTo(stream.writable).catch(() => queueCall(env, '/release', { id, username: session.username, status: 'interrupted' }).catch(() => {}));
+          upstream.body.pipeTo(stream.writable).catch(() => release('interrupted'));
           const outHeaders = new Headers(cors(request));
           outHeaders.set('Content-Type', type);
           outHeaders.set('Content-Disposition', `attachment; filename*=UTF-8''${encodeURIComponent(claim.filename)}`);
           outHeaders.set('Cache-Control', 'no-store');
           const length = upstream.headers.get('content-length');
-          if (length && /^\d+$/.test(length)) outHeaders.set('Content-Length', length);
+          if (length && /^\\d+$/.test(length) && Number(length) <= maxBytes) outHeaders.set('Content-Length', length);
           return new Response(stream.readable, { status: 200, headers: outHeaders });
         } catch (error) {
           await upstream?.body?.cancel().catch(() => {});
-          await queueCall(env, '/release', { id, username: session.username, status: 'interrupted', bytes: 0 }).catch(() => {});
+          await release('interrupted');
           return reply({ error: error.message || 'خطا در انتقال رسانه.' }, 502, request);
         }
       }
