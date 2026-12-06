@@ -17,12 +17,12 @@ Audit scope: /down and /api/downloader/* only. This is not a review of unrelated
   - Job status: 60/account, 240/IP, 1,200/global per minute.
   - Cancel: 20/account, 60/IP, 300/global per minute.
 - A Cloudflare WAF rate-limit rule is active and scoped to /api/downloader/*: 30 requests per 10 seconds per source IP and Cloudflare location, with a 10-second block.
-- Inspection concurrency is limited to 3 globally and 1 per account.
+- Inspection concurrency is limited to 3 globally, 1 per account, and 1 per source IP.
 
 ### Queue and storage bounds
-- Maximum 2 queued/active jobs per account, 10 pending/active jobs per source IP, and 100 pending/active jobs globally.
+- Maximum 2 queued/active jobs per account, 5 pending/active jobs per source IP, and 100 pending/active jobs globally. Repeated enqueue of the same URL by the same account returns the existing pending job instead of creating duplicates.
 - Terminal history is bounded to 50 jobs/account and 1,000 jobs globally.
-- Abandoned queued jobs expire after 48 hours.
+- Abandoned queued jobs expire after 6 hours.
 - Job IDs are random UUIDs; job reads, cancellation and claims are owner-scoped.
 - Queue and history responses do not expose source URLs or other users' jobs.
 
@@ -32,8 +32,8 @@ Audit scope: /down and /api/downloader/* only. This is not a review of unrelated
 - HTML inspection is capped at 1 MiB and 12 seconds; at most 30 media candidates are returned.
 - No Redlighte cookies or authorization headers are forwarded to third-party origins.
 - One global media stream can be active at a time.
-- Each transfer is capped at 512 MiB; each account is capped at 1 GiB/day.
-- Usage is checkpointed every 32 MiB so a Worker restart cannot reset most of the daily quota.
+- Each transfer is capped at 512 MiB; each account is capped at 1 GiB/day and each source IP at 5 GiB/day across accounts.
+- Usage is checkpointed every 32 MiB; stale-stream recovery conservatively accounts for up to one additional 32 MiB checkpoint window so an abrupt Worker restart cannot repeatedly reset uncheckpointed usage.
 - A transfer has a 15-minute absolute timeout and a 30-second idle timeout.
 - Direct streaming is used; media is not buffered in full or stored permanently in R2.
 - application/octet-stream is accepted only when the derived filename has a known media extension.
@@ -44,13 +44,13 @@ Audit scope: /down and /api/downloader/* only. This is not a review of unrelated
 |---|---|
 | 100 inspect requests from one account | Account/global rate limits plus 3-global/1-account inspection semaphore |
 | 100 enqueue requests from one account | 2 pending/account, 10 pending/IP, 10 enqueue/account/minute, edge limits |
-| 100 requests from one IP across accounts | WAF and IP edge/DO limits |
+| 100 requests from one IP across accounts | WAF/IP edge and strict IP limits; at most 5 pending jobs and 1 simultaneous inspection lease |
 | 100 simultaneous downloads | One global active lease; other claims receive conflict/queue responses |
-| Queue filled by one account | Account can occupy at most 2 pending slots |
+| Queue filled by one account | Account can occupy at most 2 pending slots; duplicate URLs are idempotent while pending |
 | Queue filled by many accounts | Global pending cap of 100; excess returns 429 |
 | Repeated history growth | 50/account and 1,000/global retention caps |
-| Abandoned queue entries | Expire after 48 hours |
-| Very large media | 512 MiB/file and 1 GiB/account/day limits |
+| Abandoned queue entries | Expire after 6 hours |
+| Very large media | 512 MiB/file, 1 GiB/account/day and 5 GiB/source-IP/day limits |
 | Slow/stalled upstream | 30-second idle timeout and 15-minute absolute timeout |
 | Cross-site request attempts | Origin and Fetch Metadata checks |
 | Private/reserved destination | URL and DNS A/AAAA validation; redirects rejected |
@@ -65,7 +65,7 @@ Audit scope: /down and /api/downloader/* only. This is not a review of unrelated
 
 ## CI evidence
 - GitHub Actions at branch head 6f691ee0e04f22039124df2c0f89a1d09f155d59: Worker Validation passed; Messenger Validation passed.
-- Downloader test suite: 27 tests are present in the current branch; CI for the newest head is pending, including a real Worker-handler burst test with 100 enqueue attempts, unauthenticated IP flood handling, rate limits, FIFO, queue caps, transfer quotas/checkpoints and expiry.
+- Downloader test suite: 30 tests are present in the current branch, including concurrent 100-request account/IP queue bursts, duplicate enqueue idempotency, cross-account per-IP inspection and transfer quotas. The newest branch head has not yet received a GitHub Actions run; the previous successful CI head predates these latest security changes.
 - No production deployment has been performed. The PR remains Draft.
 
 ## Release decision
