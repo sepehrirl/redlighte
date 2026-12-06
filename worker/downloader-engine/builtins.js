@@ -28,9 +28,11 @@ export function extractRegisteredMedia(html, pageUrl, isSafeUrl) {
   const extractor = resolveExtractor(pageUrl, BUILTIN_EXTRACTORS);
   if (!extractor || typeof extractor.extract !== 'function') return [];
   const media = extractor.extract(html, pageUrl, isSafeUrl);
-  if (media.length || extractor.id === 'html5-media') return media;
+  if (extractor.id === 'html5-media') return media;
+  if (media.some(item => item.downloadable !== false)) return media;
   const fallback = BUILTIN_EXTRACTORS.find(item => item.id === 'html5-media');
-  return fallback ? fallback.extract(html, pageUrl, isSafeUrl) : [];
+  const html5 = fallback ? fallback.extract(html, pageUrl, isSafeUrl) : [];
+  return html5.length ? html5 : media;
 }
 
 export function listBuiltinExtractors() {
