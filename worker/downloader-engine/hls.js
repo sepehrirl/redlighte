@@ -1,6 +1,7 @@
 const MAX_MANIFEST_BYTES = 2 * 1024 * 1024;
 const MAX_MANIFEST_LINES = 20_000;
 const MAX_MEDIA_SEGMENTS = 9_000;
+const MAX_MASTER_VARIANTS = 12;
 const MAX_TRANSFER_SEGMENTS = 32;
 const MAX_TRANSFER_DURATION_SECONDS = 5 * 60;
 
@@ -114,6 +115,9 @@ export function parseHlsManifest(input, manifestUrl, isSafeUrl) {
     const url = resolveHttpUrl(line, base.href, isSafeUrl);
     if (pendingVariant) {
       const resolution = /^(\d+)x(\d+)$/i.exec(pendingVariant.resolution || '');
+      if (variants.length >= MAX_MASTER_VARIANTS) {
+        throw new TypeError('HLS master playlist exceeds the variant limit.');
+      }
       variants.push({
         url,
         bandwidth: Number(pendingVariant.bandwidth) || null,
@@ -121,7 +125,9 @@ export function parseHlsManifest(input, manifestUrl, isSafeUrl) {
         width: resolution ? Number(resolution[1]) : null,
         height: resolution ? Number(resolution[2]) : null,
         codecs: pendingVariant.codecs || null,
-        frameRate: Number(pendingVariant['frame-rate']) || null
+        frameRate: Number(pendingVariant['frame-rate']) || null,
+        audioGroup: pendingVariant.audio || null,
+        subtitlesGroup: pendingVariant.subtitles || null
       });
       pendingVariant = null;
     } else {
@@ -237,4 +243,17 @@ export function createHlsSegmentStream(manifest, fetchSegment, { maxBytes = 512 
       await cancelCurrent(reason);
     }
   });
+}
+
+
+export function selectHlsVariant(manifest, selectedUrl) {
+  if (!manifest || manifest.type !== 'master' || manifest.encrypted ||
+      !Array.isArray(manifest.unsupportedFeatures) || manifest.unsupportedFeatures.length > 0 ||
+      !Array.isArray(manifest.variants) || manifest.variants.length === 0 ||
+      manifest.variants.length > MAX_MASTER_VARIANTS || typeof selectedUrl !== 'string') {
+    return null;
+  }
+  const variant = manifest.variants.find(item => item.url === selectedUrl);
+  if (!variant || variant.audioGroup || variant.subtitlesGroup) return null;
+  return { ...variant };
 }
