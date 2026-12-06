@@ -56,8 +56,9 @@ Cloudflare Free سقف ۱۰۰٬۰۰۰ درخواست روزانه را در سط
 
 - هسته ماژولار TypeScript و رجیستری انتخاب Extractor اضافه شده‌اند.
 - Extractor عمومی HTML5 اکنون از طریق رجیستری اجرا می‌شود و ترتیب attributeها، مسیرهای نسبی، src و data-src را بررسی می‌کند.
-- HLS از HTML شناسایی می‌شود، اما فعلاً فقط تشخیص داده می‌شود و دکمه دانلود برای manifest خام غیرفعال است؛ دریافت قطعه‌ها و تبدیل به فایل نهایی هنوز پیاده‌سازی نشده.
-- تست‌های HTML5، رجیستری، YouTube و Instagram به Worker Validation اضافه شده‌اند؛ اجرای CI برای آخرین تغییرات در حال بررسی است.
+- HLS parser اکنون master/media playlist را تحلیل می‌کند: کیفیت و bandwidth variantها، مدت و تعداد segmentها، VOD/live، کلیدهای رمزگذاری، initialization map، byte-range، alternate rendition، discontinuity و Low-Latency HLS را تشخیص می‌دهد. URL تمام resourceها با سیاست ایمنی caller بررسی می‌شود؛ manifest حداکثر ۲ MiB، ۲۰٬۰۰۰ خط و ۹٬۰۰۰ segment پذیرفته می‌شود.
+- این مرحله فقط تحلیل manifest است؛ دریافت segmentها، remux/merge به MP4 یا خروجی نهایی هنوز پیاده‌سازی نشده و HLS عمداً قابل افزودن به صف نیست.
+- تست‌های HTML5، رجیستری، YouTube و Instagram به Worker Validation اضافه شده‌اند؛ اجرای Worker Validation برای commit فعلی در حال اجراست؛ تا اعلام نتیجه، تست نهایی سبز محسوب نمی‌شود.
 - Extractor اولیه YouTube اضافه شده و فقط فرمت‌های ویدیویی مستقیم و muxed را که در پاسخ عمومی صفحه موجود باشند فهرست می‌کند؛ فرمت‌های cipher، adaptive-only، DRM یا نیازمند ورود عمداً پشتیبانی نمی‌شوند. تست‌ها از fixture کنترل‌شده استفاده می‌کنند و هنوز تست end-to-end با YouTube زنده انجام نشده است. این محدودیت به این معناست که بسیاری از ویدیوهای YouTube هنوز قابل دانلود نیستند.
-- Instagram هنوز Extractor عملیاتی ندارد؛ صفحه‌هایی که به اجرای JavaScript یا دسترسی اختصاصی نیاز دارند همچنان پشتیبانی نمی‌شوند.
+- Extractor اولیه Instagram اضافه شده و URLهای مستقیم عمومی در Open Graph/Twitter metadata و HTML5 source را می‌خواند؛ اگر لینک رسانه افشا نشود، پیام عدم پشتیبانی می‌دهد. صفحه‌های نیازمند JavaScript یا دسترسی اختصاصی همچنان پشتیبانی نمی‌شوند.
 - این پیاده‌سازی جایگزین کامل yt-dlp نیست و هیچ ادعای پشتیبانی از همه سایت‌ها ندارد.
