@@ -33,3 +33,14 @@ Cloudflare Workers Free سقف ۱۰۰٬۰۰۰ درخواست روزانه در �
 ## بررسی‌های پس از انتشار
 
 تست‌های عملی signed-in، صف چندکاربره، قطع اتصال، بازیابی Durable Object، سناریوهای DNS/private destination و نصب PWA روی موبایل همچنان باید در محیط واقعی تکمیل شوند.
+
+
+## هسته بومی در حال توسعه
+
+توسعه در PR #52 و شاخه `feat/downloader-native-engine` انجام می‌شود؛ این بخش هنوز در `main` ادغام نشده است.
+
+- Extractorهای TypeScript برای HTML5، YouTube محدود و Instagram محدود.
+- HLS master/media manifest analyzer با کنترل URL و شناسایی ساختارهای رمزگذاری‌شده و پیچیده.
+- HLS فعلاً فقط تحلیل می‌شود؛ segment transfer و ساخت فایل MP4 در این نسخه پشتیبانی نمی‌شود.
+- تست‌های پلتفرم با fixture کنترل‌شده هستند؛ تست زنده و end-to-end با YouTube/Instagram انجام نشده است.
+- این موتور جایگزین کامل yt-dlp نیست و از DRM، CAPTCHA، paywall، ورود یا کنترل دسترسی عبور نمی‌کند.
