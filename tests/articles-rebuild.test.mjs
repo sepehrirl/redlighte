@@ -15,7 +15,7 @@ test('Articles rebuild homepage exposes editorial feed, topic filters and search
   assert.ok(html.includes('/articles/library/'));
 
   assert.match(html, /articles\.css\?v=20261206-dock/);
-  assert.match(html, /articles\.js\?v=20261206-dock/);
+  assert.match(html, /articles\.js\?v=20261206-autopublish/);
 });
 
 test('Articles feed tolerates a failed registry and safely normalizes duplicate slugs', () => {
