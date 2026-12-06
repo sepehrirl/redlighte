@@ -342,11 +342,17 @@ export async function handleDownloader(request, env, url, getSession) {
           const resetIdleTimer = () => { clearTimeout(idleTimer); idleTimer = setTimeout(() => abortController.abort(), STREAM_IDLE_TIMEOUT_MS); };
           const maxTimer = setTimeout(() => abortController.abort(), STREAM_TIMEOUT_MS);
           resetIdleTimer();
+          let nextCheckpoint = 8 * 1024 * 1024;
           const stream = new TransformStream({
-            transform(chunk, controller) {
+            async transform(chunk, controller) {
               transferredBytes += chunk.byteLength;
               resetIdleTimer();
               if (transferredBytes > maxBytes) throw new Error('حجم فایل از سقف مجاز دانلود عبور کرد.');
+              if (transferredBytes >= nextCheckpoint) {
+                const checkpoint = await queueCall(env, '/progress', { id, username: session.username, bytes: transferredBytes });
+                if (!checkpoint.ok) throw new Error('ثبت سهمیه انتقال انجام نشد؛ دانلود متوقف شد.');
+                nextCheckpoint = (Math.floor(transferredBytes / (8 * 1024 * 1024)) + 1) * 8 * 1024 * 1024;
+              }
               controller.enqueue(chunk);
             },
             async flush() { clearTimeout(idleTimer); clearTimeout(maxTimer); await release('completed'); }
@@ -497,18 +503,38 @@ export class DownloaderQueueDurableObject {
         const remaining = Math.max(0, MAX_DAILY_USER_BYTES - current);
         if (!remaining) return json({ error: 'سهمیه روزانه انتقال این حساب به پایان رسیده است.' }, 429);
         job.status = 'downloading';
-        active = { id: job.id, username: job.username, startedAt: now, maxBytes: Math.min(MAX_DOWNLOAD_BYTES, remaining) };
+        active = { id: job.id, username: job.username, startedAt: now, maxBytes: Math.min(MAX_DOWNLOAD_BYTES, remaining), transferredBytes: 0 };
         await txn.put('jobs', jobs);
         await txn.put('active', active);
         return json({ url: job.url, kind: job.kind, filename: job.filename, maxBytes: active.maxBytes });
       }
-      if (url.pathname === '/release' && request.method === 'POST') {
-        if (active?.id === job.id && active.username === job.username) {
-          const bytes = Math.max(0, Math.min(Number(body.bytes) || 0, active.maxBytes));
+      if (url.pathname === '/progress' && request.method === 'POST') {
+        if (active?.id !== job.id || active.username !== job.username) return json({ error: 'قفل انتقال معتبر نیست.' }, 409);
+        const nextBytes = Math.max(0, Math.min(Number(body.bytes) || 0, active.maxBytes));
+        const previousBytes = Number(active.transferredBytes) || 0;
+        if (nextBytes < previousBytes) return json({ error: 'شمارنده انتقال معتبر نیست.' }, 409);
+        const delta = nextBytes - previousBytes;
+        if (delta > 0) {
           const day = new Date(now).toISOString().slice(0, 10);
           const storedUsage = await txn.get('dailyUsage:' + job.username) || {};
           const current = storedUsage.day === day ? storedUsage.bytes : 0;
-          await txn.put('dailyUsage:' + job.username, { day, bytes: Math.min(MAX_DAILY_USER_BYTES, current + bytes) });
+          if (current + delta > MAX_DAILY_USER_BYTES) return json({ error: 'سهمیه روزانه انتقال این حساب به پایان رسیده است.' }, 429);
+          await txn.put('dailyUsage:' + job.username, { day, bytes: current + delta });
+          active.transferredBytes = nextBytes;
+          await txn.put('active', active);
+        }
+        return json({ ok: true, accountedBytes: nextBytes });
+      }
+      if (url.pathname === '/release' && request.method === 'POST') {
+        if (active?.id === job.id && active.username === job.username) {
+          const totalBytes = Math.max(0, Math.min(Number(body.bytes) || 0, active.maxBytes));
+          const uncheckpointedBytes = Math.max(0, totalBytes - (Number(active.transferredBytes) || 0));
+          if (uncheckpointedBytes > 0) {
+            const day = new Date(now).toISOString().slice(0, 10);
+            const storedUsage = await txn.get('dailyUsage:' + job.username) || {};
+            const current = storedUsage.day === day ? storedUsage.bytes : 0;
+            await txn.put('dailyUsage:' + job.username, { day, bytes: Math.min(MAX_DAILY_USER_BYTES, current + uncheckpointedBytes) });
+          }
           job.status = body.status === 'interrupted' ? 'interrupted' : 'completed';
           await txn.put('jobs', jobs);
           await txn.delete('active');
