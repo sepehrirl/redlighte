@@ -1,0 +1,13 @@
+{
+  "name": "Redlighte Downloader",
+  "short_name": "Downloader",
+  "description": "دریافت رسانه‌های تصویری و ویدیویی مجاز با Redlighte",
+  "lang": "fa",
+  "dir": "rtl",
+  "start_url": "/down/",
+  "scope": "/down/",
+  "display": "standalone",
+  "background_color": "#09090c",
+  "theme_color": "#09090c",
+  "icons": [{"src": "/down/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable"}]
+}
