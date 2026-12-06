@@ -128,19 +128,18 @@ test('rejects downloader URLs longer than the configured bound', () => {
 
 test('inspection admission limits concurrent upstream fetches globally and per account', async () => {
   const queue = new DownloaderQueueDurableObject({ storage: new MemoryStorage() });
-  const a1 = await callQueue(queue, '/inspect-acquire', { username: 'alpha' });
-  const a2 = await callQueue(queue, '/inspect-acquire', { username: 'alpha' });
+  const a1 = await callQueue(queue, '/inspect-claim', { username: 'alpha', id: 'alpha-lease' });
+  const a2 = await callQueue(queue, '/inspect-claim', { username: 'alpha', id: 'alpha-lease-2' });
   assert.equal(a1.status, 200);
-  assert.equal(a2.status, 200);
-  assert.equal((await callQueue(queue, '/inspect-acquire', { username: 'alpha' })).status, 429);
-  const b1 = await callQueue(queue, '/inspect-acquire', { username: 'beta' });
-  const b2 = await callQueue(queue, '/inspect-acquire', { username: 'gamma' });
-  const b3 = await callQueue(queue, '/inspect-acquire', { username: 'delta' });
+  assert.equal(a2.status, 429);
+  const b1 = await callQueue(queue, '/inspect-claim', { username: 'beta', id: 'beta-lease' });
+  const b2 = await callQueue(queue, '/inspect-claim', { username: 'gamma', id: 'gamma-lease' });
+  const b3 = await callQueue(queue, '/inspect-claim', { username: 'delta', id: 'delta-lease' });
   assert.equal(b1.status, 200);
   assert.equal(b2.status, 200);
   assert.equal(b3.status, 429);
-  assert.equal((await callQueue(queue, '/inspect-release', { username: 'alpha', token: a1.data.token })).status, 200);
-  assert.equal((await callQueue(queue, '/inspect-acquire', { username: 'delta' })).status, 200);
+  assert.equal((await callQueue(queue, '/inspect-release', { id: 'alpha-lease' })).status, 200);
+  assert.equal((await callQueue(queue, '/inspect-claim', { username: 'delta', id: 'delta-lease' })).status, 200);
 });
 
 
