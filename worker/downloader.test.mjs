@@ -427,3 +427,28 @@ test('daily transfer quota is shared across accounts using the same source IP', 
   assert.equal((await callQueue(queue, '/release', { id: first.id, username: first.username, status: 'completed', bytes: 100 })).status, 200);
   assert.equal((await callQueue(queue, '/claim', { id: second.id, username: second.username })).status, 429);
 });
+
+
+test('rejects cross-site and origin-less mutation requests before session lookup', async () => {
+  let sessionChecks = 0;
+  const makeRequest = headers => new Request('https://redlighte.ir/api/downloader/jobs', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...headers },
+    body: JSON.stringify({ mediaUrl: 'https://cdn.example.com/file.mp4' })
+  });
+  const noOrigin = await handleDownloader(
+    makeRequest({ 'Sec-Fetch-Site': 'same-origin' }),
+    {},
+    new URL('https://redlighte.ir/api/downloader/jobs'),
+    async () => { sessionChecks++; return { username: 'csrf-user' }; }
+  );
+  const crossSite = await handleDownloader(
+    makeRequest({ Origin: 'https://redlighte.ir', 'Sec-Fetch-Site': 'cross-site' }),
+    {},
+    new URL('https://redlighte.ir/api/downloader/jobs'),
+    async () => { sessionChecks++; return { username: 'csrf-user' }; }
+  );
+  assert.equal(noOrigin.status, 403);
+  assert.equal(crossSite.status, 403);
+  assert.equal(sessionChecks, 0);
+});
