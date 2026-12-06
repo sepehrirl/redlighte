@@ -218,12 +218,16 @@ export async function handleDownloader(request, env, url, getSession) {
   if ((origin && !/^https:\/\/(?:www\.)?redlighte\.ir$/.test(origin)) || fetchSite === 'cross-site') {
     return reply({ error: 'درخواست از مبدأ مجاز پذیرفته نمی‌شود.' }, 403, request);
   }
-  const session = await getSession(request, env);
-  if (!session?.username) return reply({ error: 'برای استفاده از Downloader وارد حساب ردلایت شو.' }, 401, request);
-
   const ip = request.headers.get('CF-Connecting-IP') || '';
   const digest = ip ? await crypto.subtle.digest('SHA-256', new TextEncoder().encode(ip)) : null;
   const clientKey = digest ? Array.from(new Uint8Array(digest).slice(0, 12), byte => byte.toString(16).padStart(2, '0')).join('') : null;
+  if (!env.DOWNLOADER_IP_EDGE_LIMITER?.limit) return reply({ error: 'سامانه محدودسازی شبکه در دسترس نیست.' }, 503, request);
+  const ipEdge = await env.DOWNLOADER_IP_EDGE_LIMITER.limit({ key: clientKey || 'unknown' });
+  if (!ipEdge.success) return reply({ error: 'درخواست‌های زیادی از این شبکه دریافت شده؛ کمی بعد دوباره تلاش کن.' }, 429, request);
+
+  const session = await getSession(request, env);
+  if (!session?.username) return reply({ error: 'برای استفاده از Downloader وارد حساب ردلایت شو.' }, 401, request);
+
   const rateLimit = async action => {
     const response = await queueCall(env, '/rate-limit', { username: session.username, action, clientKey });
     const data = await response.json();
@@ -232,14 +236,9 @@ export async function handleDownloader(request, env, url, getSession) {
 
   try {
     if (!env.DOWNLOADER_USER_EDGE_LIMITER?.limit) return reply({ error: 'سامانه محدودسازی درخواست در دسترس نیست.' }, 503, request);
-    const edgeChecks = await Promise.all([
-      env.DOWNLOADER_USER_EDGE_LIMITER.limit({ key: session.username }),
-      clientKey && env.DOWNLOADER_IP_EDGE_LIMITER?.limit
-        ? env.DOWNLOADER_IP_EDGE_LIMITER.limit({ key: clientKey })
-        : Promise.resolve({ success: true })
-    ]);
-    if (edgeChecks.some(result => !result.success)) {
-      return reply({ error: 'درخواست‌های زیادی از این حساب یا شبکه دریافت شده؛ کمی بعد دوباره تلاش کن.' }, 429, request);
+    const userEdge = await env.DOWNLOADER_USER_EDGE_LIMITER.limit({ key: session.username });
+    if (!userEdge.success) {
+      return reply({ error: 'درخواست‌های زیادی از این حساب دریافت شده؛ کمی بعد دوباره تلاش کن.' }, 429, request);
     }
     if (url.pathname === '/api/downloader/inspect' && request.method === 'POST') {
       const limited = await rateLimit('inspect');
