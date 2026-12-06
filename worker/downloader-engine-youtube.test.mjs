@@ -57,3 +57,9 @@ test('does not match lookalike or unrelated hosts', () => {
   const html = player({ streamingData: { formats: [{ url: 'https://cdn.example.test/video.mp4', mimeType: 'video/mp4' }] } });
   assert.deepEqual(extractYouTubeMediaCandidates(html, 'https://youtube.com.evil.invalid/watch?v=x', safe), []);
 });
+
+test('falls back to HTML5 sources when a YouTube player response is absent', () => {
+  const result = extractRegisteredMedia('<video src="https://cdn.example.test/public.mp4"></video>', page, safe);
+  assert.equal(result.length, 1);
+  assert.equal(result[0].source, 'html5');
+});
