@@ -340,6 +340,11 @@ export class DownloaderQueueDurableObject {
   constructor(state, env) { this.state = state; this.env = env; }
 
   async fetch(request) {
+    if (this.state.blockConcurrencyWhile) return this.state.blockConcurrencyWhile(() => this.handleRequest(request));
+    return this.handleRequest(request);
+  }
+
+  async handleRequest(request) {
     const url = new URL(request.url);
     const method = request.method;
     const body = method === 'POST' ? await request.json().catch(() => null) : null;
@@ -347,6 +352,10 @@ export class DownloaderQueueDurableObject {
     await this.expireLease(state);
 
     if (url.pathname === '/enqueue' && method === 'POST') {
+      const cutoff = Date.now() - 14 * 24 * 60 * 60 * 1000;
+      for (const [jobId, oldJob] of Object.entries(state.jobs)) {
+        if (oldJob.finishedAt && Date.parse(oldJob.finishedAt) < cutoff && oldJob.id !== state.active?.id) delete state.jobs[jobId];
+      }
       const owner = normalizeOwner(body?.owner);
       const media = Array.isArray(body?.media) ? body.media.slice(0, 40) : [];
       if (!owner || !media.length) return json({ error: 'Invalid job.' }, 400);
