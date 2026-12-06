@@ -126,3 +126,18 @@ test('bounds media playlist segment count', () => {
   for (let index = 0; index < 9001; index++) lines.push('#EXTINF:1,', `seg-${index}.ts`);
   assert.throws(() => parseHlsManifest(lines.join('\n'), 'https://cdn.example.test/v/index.m3u8'), /segment limit/);
 });
+
+
+test('validates key resource URLs even though key material is never downloaded', () => {
+  const manifest = `#EXTM3U
+#EXT-X-KEY:METHOD=AES-128,URI="https://private.example.test/key"
+#EXTINF:4,
+seg-1.ts
+#EXT-X-ENDLIST
+`;
+  assert.throws(() => parseHlsManifest(
+    manifest,
+    'https://cdn.example.test/v/index.m3u8',
+    value => !value.includes('private.example.test')
+  ), /allowed/);
+});
