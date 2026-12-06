@@ -124,5 +124,11 @@
   ],
   "compatibility_flags": [
     "enable_request_signal"
+  ],
+  "services": [
+    {
+      "binding": "DOWNLOADER_EGRESS",
+      "service": "redlighte-downloader-egress"
+    }
   ]
 }
