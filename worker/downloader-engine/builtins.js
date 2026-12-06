@@ -20,7 +20,10 @@ const BUILTIN_EXTRACTORS = createExtractorRegistry([
 export function extractRegisteredMedia(html, pageUrl, isSafeUrl) {
   const extractor = resolveExtractor(pageUrl, BUILTIN_EXTRACTORS);
   if (!extractor || typeof extractor.extract !== 'function') return [];
-  return extractor.extract(html, pageUrl, isSafeUrl);
+  const media = extractor.extract(html, pageUrl, isSafeUrl);
+  if (media.length || extractor.id === 'html5-media') return media;
+  const fallback = BUILTIN_EXTRACTORS.find(item => item.id === 'html5-media');
+  return fallback ? fallback.extract(html, pageUrl, isSafeUrl) : [];
 }
 
 export function listBuiltinExtractors() {
