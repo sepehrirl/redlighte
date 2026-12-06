@@ -18,10 +18,11 @@ test('Downloader has a standalone folder and same-origin Redlighte auth gate', (
   const app = read('down/app.js');
   assert.match(html, /Redlighte Downloader/);
   assert.match(html, /manifest\.webmanifest/);
-  assert.ok(app.includes("fetch('/api/auth/me'"));
+  assert.ok(app.includes("'/api/auth/me'"));
   assert.match(app, /credentials: 'include'/);
   assert.match(app, /\/account\/\?next=/);
-  assert.match(app, /موتور استخراج رسانه و صف جهانی هنوز پیاده‌سازی نشده‌اند/);
+  assert.match(app, /api\/downloader\/inspect/);
+  assert.match(app, /api\/downloader\/jobs/);
 });
 
 test('Downloader manifest is scoped to /down', () => {
@@ -30,4 +31,15 @@ test('Downloader manifest is scoped to /down', () => {
   assert.equal(manifest.scope, '/down/');
   assert.ok(read('down/app.js').includes("navigator.serviceWorker.register('/down/sw.js'"));
   assert.ok(read('down/sw.js').includes("startsWith('/down/')"));
+});
+
+test('Downloader API and global queue are mounted with a dedicated Durable Object', () => {
+  const worker = read('worker/index.js');
+  const downloader = read('worker/downloader.js');
+  const config = JSON.parse(read('wrangler.jsonc'));
+  assert.ok(worker.includes("url.pathname.startsWith('/api/downloader/')"));
+  assert.ok(worker.includes('handleDownloader'));
+  assert.ok(downloader.includes('export class DownloaderQueueDurableObject'));
+  assert.ok(config.durable_objects.bindings.some(item => item.name === 'DOWNLOAD_QUEUE' && item.class_name === 'DownloaderQueueDurableObject'));
+  assert.ok(config.migrations.some(item => item.new_sqlite_classes?.includes('DownloaderQueueDurableObject')));
 });
