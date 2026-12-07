@@ -1,4 +1,4 @@
-import { appendTranscript, isSupportedAudioMime } from './voice-input-core.mjs?v=20261207-voice-1';
+import { appendTranscript, isSupportedAudioMime } from './voice-input-core.mjs?v=20261207-voice-2';
 
 const MAX_RECORDING_MS = 60_000;
 const MAX_AUDIO_BYTES = 8 * 1024 * 1024;
@@ -84,6 +84,15 @@ function initializeVoiceButton(button) {
   let cancelRequested = false;
   let durationTimer = null;
   let keyboardHeld = false;
+
+  const visualizer = document.createElement('span');
+  visualizer.className = 'voice-visualizer';
+  visualizer.setAttribute('aria-hidden', 'true');
+  for (let index = 0; index < 5; index++) {
+    const bar = document.createElement('i');
+    visualizer.append(bar);
+  }
+  button.append(visualizer);
 
   const updateState = next => {
     state = next;
