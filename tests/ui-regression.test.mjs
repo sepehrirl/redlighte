@@ -397,6 +397,6 @@ test('AI chat Pulse middleware clones the request before rebuilding it', () => {
   const end = source.indexOf('let response=await withEcosystemTheme', start);
   assert.ok(start >= 0 && end > start, 'Pulse middleware block must exist');
   const block = source.slice(start, end);
-  assert.equal((block.match(/new Request\\(request\\.clone\\(\\),/g) || []).length, 3);
-  assert.doesNotMatch(block, /new Request\\(request,/);
+  assert.equal(block.split('new Request(request.clone(),').length - 1, 3);
+  assert.equal(block.includes('new Request(request,'), false);
 });
