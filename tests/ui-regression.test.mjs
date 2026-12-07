@@ -334,3 +334,29 @@ test('Worker HTML rewriting removes stale transport and digest headers', () => {
     assert.ok(wrapper.includes("headers.delete('" + header + "')"), 'missing invalidated ' + header + ' header');
   }
 });
+
+
+test('Explore Redlighte is a full-page directory using the central theme and service logos', () => {
+  const html = read('index.html');
+  const css = read('ecosystem-explore.css');
+  assert.match(html, /ecosystem-explore\.css\?v=20261207-1/);
+  assert.match(html, /id="ecosystemModal"[^>]*aria-modal="true"/);
+  for (const href of ['/','/articles/','/game/','/agents/','/room/index.html','/now/']) {
+    assert.ok(html.includes('href="' + href + '"'), 'Explore is missing ' + href);
+  }
+  for (const logo of [
+    '/assets/icon-192.svg',
+    '/articles/articles-icon.svg',
+    '/game/redlighte-game-icon.svg',
+    '/assets/redlighte-agents-icon.svg',
+    '/assets/redlighte-room-icon.svg',
+    '/assets/redlighte-now-icon.svg'
+  ]) {
+    assert.ok(html.includes(logo), 'Explore is missing service logo ' + logo);
+  }
+  assert.match(css, /var\(--bg\)/);
+  assert.match(css, /var\(--surface\)/);
+  assert.match(css, /var\(--red\)/);
+  assert.match(css, /prefers-reduced-motion/);
+  assert.doesNotMatch(css, /#(?:ff3045|ff2b3d|e11d48)/i);
+});
