@@ -14,10 +14,10 @@ test('unverified scores cannot change leaderboard XP, coins, or wins', () => {
   assert.match(api, /rewardedRunsToday/);
   assert.match(api, /rewardDay/);
   assert.match(api, /rewardGranted/);
-  assert.match(api, /g\.xp\s*\+=\s*rewardGranted\s*\?\s*10\s*:\s*0/);
-  assert.match(api, /g\.coins\s*\+=\s*rewardGranted\s*\?\s*5\s*:\s*0/);
+  assert.match(api, /g\.xp=Math\.max\(0,Number\(g\.xp\)\|\|0\)\+\(rewardGranted\?10:0\)/);
+  assert.match(api, /g\.coins=Math\.max\(0,Number\(g\.coins\)\|\|0\)\+\(rewardGranted\?5:0\)/);
   assert.doesNotMatch(api, /g\.xp\s*\+=\s*10\s*\+\s*Math\.min\(30,score\)/);
-  assert.doesNotMatch(api, /g\.wins\s*=\s*Math\.max\([^;]*won\s*\?\s*1/);
+  assert.doesNotMatch(api, /g\.wins\s*=/);
 });
 
 test('challenge scores require a server-verified run', () => {
