@@ -58,7 +58,7 @@ Important limitation: encrypting the current repository snapshot does not remove
 
 Redlighte Now is documented as exposing public project signals only. It must not reveal private user content, account records, chat content, memory, Vault items, credentials, or internal operational secrets.
 
-## 8. Changes to data handling
+## 9. Changes to data handling
 
 Any new data category or collection behavior should have:
 1. a documented product purpose;
