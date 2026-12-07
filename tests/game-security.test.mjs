@@ -31,3 +31,8 @@ test('daily play quests progress independently without trusting score thresholds
   assert.doesNotMatch(api, /applyQuestProgress\(q,'win',1\)/);
   assert.doesNotMatch(api, /applyQuestProgress\(q,'score20',1\)/);
 });
+
+test('client SDK does not submit unverified challenge scores', () => {
+  const sdk = fs.readFileSync(new URL('../game/game-sdk.js', import.meta.url), 'utf8');
+  assert.match(sdk, /if\(id&&j\.verified===true\)/);
+});
