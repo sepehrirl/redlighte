@@ -1,21 +1,45 @@
 .voice-button{
-  position:relative;z-index:2;
+  position:relative;z-index:2;isolation:isolate;overflow:visible;
   width:43px;height:43px;flex:0 0 43px;
   display:grid;place-items:center;
   padding:0;border:0;border-radius:15px;
   background:var(--red);color:#fff;
   cursor:pointer;touch-action:none;
   -webkit-user-select:none;user-select:none;
-  transition:background .2s var(--ease),box-shadow .2s var(--ease),transform .2s var(--ease),opacity .2s var(--ease);
+  transition:background .24s var(--ease),box-shadow .28s var(--ease),transform .24s var(--ease),opacity .24s var(--ease),border-radius .28s var(--ease);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 7px 22px rgba(var(--accent-rgb),.16);
 }
-.voice-button svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.voice-button svg{position:relative;z-index:2;width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;pointer-events:none;transition:opacity .2s ease,transform .28s cubic-bezier(.2,.8,.2,1)}
 .voice-button:hover{background:var(--red2);transform:translateY(-1px);box-shadow:0 8px 25px rgba(var(--accent-rgb),.2)}
 .voice-button:active{transform:scale(.96)}
 .voice-button:focus-visible{outline:2px solid var(--red);outline-offset:3px}
-.voice-button[data-state="recording"]{background:var(--red2);box-shadow:0 0 0 4px rgba(var(--accent-rgb),.15),0 0 24px rgba(var(--accent-rgb),.32)}
-.voice-button[data-state="recording"]::after{content:"";position:absolute;inset:-5px;border:1px solid rgba(var(--accent-rgb),.55);border-radius:18px;animation:rl-voice-pulse 1.25s ease-out infinite;pointer-events:none}
-.voice-button[data-state="processing"],.voice-button[data-state="requesting"]{opacity:.72;cursor:wait}
-.voice-button[data-state="canceling"]{opacity:.5}
-@keyframes rl-voice-pulse{0%{transform:scale(.92);opacity:.8}100%{transform:scale(1.28);opacity:0}}
-@media(prefers-reduced-motion:reduce){.voice-button{transition:none}.voice-button[data-state="recording"]::after{animation:none;opacity:.55}}
+.voice-button::before,.voice-button::after{content:"";position:absolute;pointer-events:none;border-radius:inherit;opacity:0}
+.voice-button::before{inset:-5px;border:1px solid rgba(var(--accent-rgb),.55)}
+.voice-button::after{inset:-10px;border:1px solid rgba(var(--accent-rgb),.25)}
+.voice-visualizer{position:absolute;z-index:3;inset:0;display:flex;align-items:center;justify-content:center;gap:3px;opacity:0;pointer-events:none;transition:opacity .18s ease}
+.voice-visualizer i{display:block;width:2.5px;height:8px;border-radius:8px;background:currentColor;transform:scaleY(.35);transform-origin:center;opacity:.95}
+.voice-button[data-state="recording"]{border-radius:17px;background:var(--red2);transform:scale(1.035);box-shadow:0 0 0 4px rgba(var(--accent-rgb),.12),0 0 18px rgba(var(--accent-rgb),.38),0 0 38px rgba(var(--accent-rgb),.2)}
+.voice-button[data-state="recording"]::before{opacity:1;animation:rl-voice-ripple 1.45s cubic-bezier(.15,.65,.3,1) infinite}
+.voice-button[data-state="recording"]::after{opacity:1;animation:rl-voice-ripple 1.45s cubic-bezier(.15,.65,.3,1) .7s infinite}
+.voice-button[data-state="recording"] svg{opacity:.16;transform:scale(.78)}
+.voice-button[data-state="recording"] .voice-visualizer{opacity:1}
+.voice-button[data-state="recording"] .voice-visualizer i{animation:rl-voice-wave .72s ease-in-out infinite alternate}
+.voice-button[data-state="recording"] .voice-visualizer i:nth-child(2){animation-delay:-.52s}
+.voice-button[data-state="recording"] .voice-visualizer i:nth-child(3){animation-delay:-.18s}
+.voice-button[data-state="recording"] .voice-visualizer i:nth-child(4){animation-delay:-.4s}
+.voice-button[data-state="recording"] .voice-visualizer i:nth-child(5){animation-delay:-.62s}
+.voice-button[data-state="processing"],.voice-button[data-state="requesting"]{cursor:wait;box-shadow:0 0 0 4px rgba(var(--accent-rgb),.1),0 0 24px rgba(var(--accent-rgb),.28)}
+.voice-button[data-state="processing"]::before,.voice-button[data-state="requesting"]::before{inset:-5px;border:2px solid rgba(var(--accent-rgb),.18);border-top-color:var(--red);border-right-color:var(--red2);opacity:1;animation:rl-voice-spin .85s linear infinite}
+.voice-button[data-state="processing"]::after,.voice-button[data-state="requesting"]::after{inset:-9px;border:1px solid rgba(var(--accent-rgb),.2);opacity:1;animation:rl-voice-processing-glow 1.8s ease-in-out infinite}
+.voice-button[data-state="processing"] svg{opacity:.72;transform:scale(.76)}
+.voice-button[data-state="processing"] .voice-visualizer,.voice-button[data-state="requesting"] .voice-visualizer{opacity:0}
+.voice-button[data-state="canceling"]{opacity:.5;transform:scale(.94)}
+@keyframes rl-voice-wave{0%{transform:scaleY(.35)}100%{transform:scaleY(1.9)}}
+@keyframes rl-voice-ripple{0%{transform:scale(.82);opacity:.8}100%{transform:scale(1.42);opacity:0}}
+@keyframes rl-voice-spin{to{transform:rotate(360deg)}}
+@keyframes rl-voice-processing-glow{0%,100%{transform:scale(.96);opacity:.25}50%{transform:scale(1.08);opacity:.7}}
+@media(prefers-reduced-motion:reduce){
+  .voice-button,.voice-button svg,.voice-visualizer{transition:none}
+  .voice-button[data-state="recording"]::before,.voice-button[data-state="recording"]::after,.voice-button[data-state="processing"]::before,.voice-button[data-state="processing"]::after,.voice-button[data-state="requesting"]::before,.voice-button[data-state="requesting"]::after,.voice-button[data-state="recording"] .voice-visualizer i{animation:none}
+  .voice-button[data-state="recording"] .voice-visualizer i{transform:scaleY(1)}
+}
