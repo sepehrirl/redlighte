@@ -139,3 +139,23 @@ test('an accepted invitation authorizes reconnects until the user explicitly lea
   }));
   assert.equal((await authorize()).status, 403);
 });
+
+test('an existing member can rejoin internal room services without reusing an invitation', async () => {
+  const room = makeRoom();
+  const owner = { id: 'owner-id', username: 'room-owner', name: 'Owner' };
+  const member = { id: 'member-id', username: 'invited-member', name: 'Member' };
+  await createRoom(room, owner);
+  const admitted = await room.fetch(new Request('https://room/join', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ user: member, invitationAccepted: true })
+  }));
+  assert.equal(admitted.status, 200);
+
+  const reconnect = await room.fetch(new Request('https://room/join', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ user: member })
+  }));
+  assert.equal(reconnect.status, 200);
+});
