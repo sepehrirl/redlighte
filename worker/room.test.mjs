@@ -96,7 +96,7 @@ test('the room owner can join without an invitation', async () => {
   assert.equal(response.status, 200);
 });
 
-test('only an accepted, unexpired invitation can authorize a room join, and it is single-use', async () => {
+test('an accepted invitation authorizes reconnects until the user explicitly leaves', async () => {
   const { PresenceDurableObject } = await import('./room.js');
   const values = new Map();
   const presence = new PresenceDurableObject({
@@ -131,5 +131,11 @@ test('only an accepted, unexpired invitation can authorize a room join, and it i
     body: JSON.stringify({ id: 'invite-1', decision: 'accept' })
   }));
   assert.equal((await authorize()).status, 200);
+  assert.equal((await authorize()).status, 200);
+  await presence.fetch(new Request('https://presence/revoke-room', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ roomId: 'security-test-room' })
+  }));
   assert.equal((await authorize()).status, 403);
 });
