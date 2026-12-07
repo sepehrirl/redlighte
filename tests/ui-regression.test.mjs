@@ -71,7 +71,7 @@ test('PWA caches point at the repaired AI and shared UI assets', () => {
   assert.ok(html.includes('/styles.css?v=20261203-unified-theme-1'));
   assert.ok(sw.includes('/styles.css?v=20261203-unified-theme-1'));
   assert.ok(html.includes('/app.js?v=20261203-appearance-1'));
-  assert.ok(sw.includes('redlighte-shell-v11'));
+  assert.ok(sw.includes('redlighte-shell-v13'));
   assert.ok(sw.includes('/app.js?v=20261203-appearance-1'));
   assert.ok(sw.includes('/ecosystem-theme.js?v=3'));
   assert.ok(sw.includes('/ecosystem-font.css?v=20261203-5'));
