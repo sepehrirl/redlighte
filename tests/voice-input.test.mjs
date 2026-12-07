@@ -94,6 +94,23 @@ test('unsupported audio types receive a dedicated user-facing message', () => {
   assert.match(source, /AUDIO_TYPE_UNSUPPORTED/);
 });
 
+test('voice input adds an accessible five-bar visualizer to each voice button', () => {
+  const source = read('voice-input.js');
+  assert.match(source, /className = 'voice-visualizer'/);
+  assert.match(source, /setAttribute\('aria-hidden', 'true'\)/);
+  assert.match(source, /index < 5/);
+  assert.match(source, /button\.append\(visualizer\)/);
+});
+
+test('voice button has distinct recording and transcription animations with reduced-motion support', () => {
+  const css = read('voice-input.css');
+  assert.match(css, /data-state="recording"/);
+  assert.match(css, /data-state="processing"/);
+  assert.match(css, /rl-voice-wave/);
+  assert.match(css, /rl-voice-spin/);
+  assert.match(css, /prefers-reduced-motion:reduce/);
+});
+
 test('voice input browser module parses as JavaScript', () => {
   const source = read('voice-input.js').replace(/^import[^;]+;\s*/, '');
   assert.doesNotThrow(() => new vm.Script(source));

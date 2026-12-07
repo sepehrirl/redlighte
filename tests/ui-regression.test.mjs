@@ -71,12 +71,12 @@ test('PWA caches point at the repaired AI and shared UI assets', () => {
   assert.ok(html.includes('/styles.css?v=20261203-unified-theme-1'));
   assert.ok(sw.includes('/styles.css?v=20261203-unified-theme-1'));
   assert.ok(html.includes('/app.js?v=20261203-appearance-1'));
-  assert.ok(sw.includes('redlighte-shell-v14'));
+  assert.ok(sw.includes('redlighte-shell-v15'));
   assert.ok(sw.includes('/app.js?v=20261203-appearance-1'));
   assert.ok(sw.includes('/ecosystem-theme.js?v=3'));
-  assert.ok(sw.includes('/voice-input.js?v=20261207-voice-1'));
-  assert.ok(sw.includes('/voice-input-core.mjs?v=20261207-voice-1'));
-  assert.ok(sw.includes('/voice-input.css?v=20261207-voice-1'));
+  assert.ok(sw.includes('/voice-input.js?v=20261207-voice-2'));
+  assert.ok(sw.includes('/voice-input-core.mjs?v=20261207-voice-2'));
+  assert.ok(sw.includes('/voice-input.css?v=20261207-voice-2'));
   assert.ok(sw.includes('/ecosystem-font.css?v=20261203-5'));
   assert.ok(sw.includes('glisse-theme.css?v=20261203-appearance-1'));
   assert.ok(font.includes('glisse-theme.css?v=20261203-appearance-1'));
