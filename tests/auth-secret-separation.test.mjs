@@ -9,10 +9,11 @@ const pulse = read('worker/pulse-auth.js');
 const vault = read('worker/vault.js');
 const game = read('worker/game-api.js');
 const articles = read('worker/article-engagement.js');
+const line = (source, prefix) => source.split('\n').find(value => value.startsWith(prefix)) || '';
 
 test('core issues and verifies account sessions only with AUTH_SECRET', () => {
   assert.match(core, /sign\(payload,env\.AUTH_SECRET\)/);
-  const verifier = core.match(/export async function readSession\([\s\S]*?\n\}/)?.[0] || '';
+  const verifier = line(core, 'export async function readSession');
   assert.match(verifier, /sign\(payload,env\.AUTH_SECRET\)/);
   assert.doesNotMatch(verifier, /GITHUB_TOKEN/);
 });
@@ -22,7 +23,7 @@ test('Google OAuth state, pending state, and sessions use AUTH_SECRET', () => {
   assert.match(google, /verifyPayload\(stateCookie,env\.AUTH_SECRET\)/);
   assert.match(google, /verifyPayload\(raw,env\.AUTH_SECRET\)/);
   assert.match(google, /sign\(payload,env\.AUTH_SECRET\)/);
-  const verifier = google.match(/async function readSession\([\s\S]*?\n\}/)?.[0] || '';
+  const verifier = line(google, 'async function readSession');
   assert.match(verifier, /sign\(payload,env\.AUTH_SECRET\)/);
   assert.doesNotMatch(verifier, /GITHUB_TOKEN/);
 });
@@ -34,13 +35,13 @@ test('Pulse accepts only sessions signed with AUTH_SECRET', () => {
 });
 
 test('Vault accepts only sessions signed with AUTH_SECRET', () => {
-  const verifier = vault.match(/async function readSession\([\s\S]*?\}\n/ )?.[0] || '';
+  const verifier = line(vault, 'async function readSession');
   assert.match(verifier, /sign\(payload,env\.AUTH_SECRET\)/);
   assert.doesNotMatch(verifier, /GITHUB_TOKEN/);
 });
 
 test('Game accepts only sessions signed with AUTH_SECRET', () => {
-  const verifier = game.match(/async function readSession\([\s\S]*?\}\n/ )?.[0] || '';
+  const verifier = line(game, 'async function readSession');
   assert.match(verifier, /sign\(p,env\.AUTH_SECRET\)/);
   assert.doesNotMatch(verifier, /GITHUB_TOKEN/);
 });
