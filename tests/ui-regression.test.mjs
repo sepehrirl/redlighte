@@ -389,3 +389,14 @@ test('Worker injects the Explore launcher styles from shared theme tokens', () =
   assert.match(source, /var\(--accent-rgb\)/);
   assert.match(source, /new RegExp\('<\/head>'/);
 });
+
+
+test('AI chat Pulse middleware clones the request before rebuilding it', () => {
+  const source = read('worker/index.js');
+  const start = source.indexOf('let pulseResult=null,pulseSession=null,coreRequest=request;');
+  const end = source.indexOf('let response=await withEcosystemTheme', start);
+  assert.ok(start >= 0 && end > start, 'Pulse middleware block must exist');
+  const block = source.slice(start, end);
+  assert.equal((block.match(/new Request\\(request\\.clone\\(\\),/g) || []).length, 3);
+  assert.doesNotMatch(block, /new Request\\(request,/);
+});
