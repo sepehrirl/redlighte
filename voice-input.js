@@ -118,6 +118,11 @@ function initializeVoiceButton(button) {
       cleanup();
       return;
     }
+    if (!isSupportedAudioMime(blob.type)) {
+      notify(copy.unsupported);
+      cleanup();
+      return;
+    }
     updateState('processing');
     const data = new FormData();
     data.append('audio', blob, 'redlighte-voice.' + extensionForMime(blob.type));

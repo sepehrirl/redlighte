@@ -52,3 +52,11 @@ test('voice input never submits the composer automatically', () => {
   assert.doesNotMatch(source, /requestSubmit\s*\(/);
   assert.doesNotMatch(source, /\.submit\s*\(/);
 });
+
+test('voice button styling follows the account accent and matches the send control size', () => {
+  const css = read('voice-input.css');
+  assert.match(css, /background:var\(--red\)/);
+  assert.match(css, /width:43px;height:43px;flex:0 0 43px/);
+  assert.match(css, /border-radius:15px/);
+  assert.doesNotMatch(css, /#(?:ff3045|ff2b3d|e11d48)/i);
+});
