@@ -47,14 +47,20 @@ async function withEcosystemTheme(response){
   if(!response||!response.ok||!contentType.includes('text/html'))return response;
   try{
     const html=await response.clone().text();
-    if(!/<\/head>/i.test(html)||html.includes('/ecosystem-theme.js'))return response;
+    if(!new RegExp('</head>','i').test(html))return response;
+    const additions=[];
+    if(!html.includes('/ecosystem-theme.js'))additions.push('<script src="/ecosystem-theme.js?v=3" defer></script>');
+    if(html.includes('/ecosystem-explore.css')&&!html.includes('id="rl-explore-launcher-styles"')){
+      const style="/* Explore launcher — styled with the shared Redlighte theme */\n.ecosystem-launch{display:flex;justify-content:center;margin:28px auto 8px;padding:0 16px}\n.ecosystem-launch>button{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:48px;padding:0 21px;border:1px solid var(--rl-accent-border);border-radius:999px;background:linear-gradient(135deg,var(--surface2),var(--surface));color:var(--text);font:inherit;font-size:13px;font-weight:800;letter-spacing:.01em;cursor:pointer;isolation:isolate;overflow:hidden;box-shadow:0 8px 26px rgba(0,0,0,.13),inset 0 1px 0 rgba(255,255,255,.055);transition:transform .22s cubic-bezier(.2,.8,.2,1),border-color .22s,background .22s,box-shadow .22s}\n.ecosystem-launch>button::before{content:\"\";position:absolute;inset:0;z-index:-1;background:linear-gradient(110deg,transparent 15%,rgba(var(--accent-rgb),.12) 50%,transparent 85%);transform:translateX(110%);transition:transform .55s cubic-bezier(.2,.8,.2,1)}\n.ecosystem-launch>button:hover{transform:translateY(-2px);border-color:var(--red);background:linear-gradient(135deg,var(--surface2),var(--rl-accent-wash));box-shadow:0 12px 34px rgba(0,0,0,.2),0 0 24px rgba(var(--accent-rgb),.12)}\n.ecosystem-launch>button:hover::before{transform:translateX(-110%)}\n.ecosystem-launch>button:active{transform:translateY(0) scale(.98);box-shadow:0 4px 14px rgba(0,0,0,.16)}\n.ecosystem-launch>button:focus-visible{outline:2px solid var(--red);outline-offset:4px}\n.ecosystem-launch .spark{display:grid;width:25px;height:25px;place-items:center;border:1px solid var(--rl-accent-border);border-radius:50%;background:var(--rl-accent-wash);color:var(--red);font-size:14px;line-height:1}\n.ecosystem-launch>button>span:last-child{color:var(--red);font-size:18px;line-height:1;transition:transform .2s}\n.ecosystem-launch>button:hover>span:last-child{transform:translateX(-3px)}\n@media(max-width:560px){.ecosystem-launch{margin-top:22px}.ecosystem-launch>button{min-height:46px;padding:0 18px;font-size:12px}}\n@media(prefers-reduced-motion:reduce){.ecosystem-launch>button,.ecosystem-launch>button::before,.ecosystem-launch>button>span:last-child{transition:none!important}}\n";
+      additions.push('<style id="rl-explore-launcher-styles">'+style+'</style>');
+    }
+    if(!additions.length)return response;
     const headers=new Headers(response.headers);
     headers.delete('content-length');
     headers.delete('content-encoding');
     headers.delete('content-md5');
     headers.delete('etag');
-    const script='<script src="/ecosystem-theme.js?v=3" defer></script>';
-    return new Response(html.replace(/<\/head>/i,script+'</head>'),{status:response.status,statusText:response.statusText,headers});
+    return new Response(html.replace(new RegExp('</head>','i'),additions.join('')+'</head>'),{status:response.status,statusText:response.statusText,headers});
   }catch(error){
     console.error('ECOSYSTEM_THEME_INJECTION_ERROR',error);
     return response;
