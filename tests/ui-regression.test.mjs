@@ -360,3 +360,18 @@ test('Explore Redlighte is a full-page directory using the central theme and ser
   assert.match(css, /prefers-reduced-motion/);
   assert.doesNotMatch(css, /#(?:ff3045|ff2b3d|e11d48)/i);
 });
+
+
+test('Explore Redlighte launcher button has polished states and follows the shared theme', () => {
+  const html = read('index.html');
+  const css = read('ecosystem-explore.css');
+  assert.match(html, /ecosystem-explore\.css\?v=20261207-2/);
+  assert.match(css, /\.ecosystem-launch>button\{/);
+  assert.match(css, /\.ecosystem-launch>button:hover/);
+  assert.match(css, /\.ecosystem-launch>button:active/);
+  assert.match(css, /\.ecosystem-launch>button:focus-visible/);
+  assert.match(css, /var\(--rl-accent-border\)/);
+  assert.match(css, /var\(--rl-accent-wash\)/);
+  assert.match(css, /rgba\(var\(--accent-rgb\)/);
+  assert.match(css, /prefers-reduced-motion/);
+});
