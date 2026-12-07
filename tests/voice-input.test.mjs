@@ -98,3 +98,12 @@ test('voice input browser module parses as JavaScript', () => {
   const source = read('voice-input.js').replace(/^import[^;]+;\s*/, '');
   assert.doesNotThrow(() => new vm.Script(source));
 });
+
+test('recording time limit finalizes the recording without a pointer-release race', () => {
+  const source = read('voice-input.js');
+  const timer = source.match(/durationTimer = setTimeout\(\(\) => \{([\s\S]*?)\}, MAX_RECORDING_MS\)/)?.[1] || '';
+  assert.match(timer, /pointerId = null/);
+  assert.match(timer, /updateState\('processing'\)/);
+  assert.match(timer, /recorder\.stop\(\)/);
+  assert.match(timer, /copy\.limit/);
+});
