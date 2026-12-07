@@ -60,3 +60,35 @@ test('voice button styling follows the account accent and matches the send contr
   assert.match(css, /border-radius:15px/);
   assert.doesNotMatch(css, /#(?:ff3045|ff2b3d|e11d48)/i);
 });
+
+test('voice recording uses press-and-hold with release and cancellation handling', () => {
+  const source = read('voice-input.js');
+  assert.match(source, /getUserMedia/);
+  assert.match(source, /new MediaRecorder/);
+  assert.match(source, /setPointerCapture/);
+  assert.match(source, /addEventListener\('pointerup'/);
+  assert.match(source, /addEventListener\('pointercancel'/);
+  assert.match(source, /MAX_RECORDING_MS = 60_000/);
+});
+
+test('speech upload uses the authenticated transcription endpoint and does not persist audio', () => {
+  const source = read('voice-input.js');
+  const worker = read('worker/index-core.js');
+  const start = worker.indexOf('async function handleSpeechTranscription');
+  const end = worker.indexOf('async function handleChat', start);
+  const handler = worker.slice(start, end);
+  assert.match(source, /fetch\('\/api\/speech\/transcribe'/);
+  assert.match(source, /credentials: 'include'/);
+  assert.match(handler, /readSession\(request,env\)/);
+  assert.match(handler, /MAX_SPEECH_BYTES/);
+  assert.match(handler, /RATE_LIMITED/);
+  assert.match(handler, /env\.AI\.run\(SPEECH_MODEL/);
+  assert.match(handler, /task:'transcribe'/);
+  assert.doesNotMatch(handler, /githubWrite|githubDelete|\.put\(/);
+  assert.doesNotMatch(handler, /language:/);
+});
+
+test('unsupported audio types receive a dedicated user-facing message', () => {
+  const source = read('voice-input.js');
+  assert.match(source, /AUDIO_TYPE_UNSUPPORTED/);
+});
