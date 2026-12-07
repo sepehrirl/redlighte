@@ -341,7 +341,7 @@ test('Explore Redlighte is a full-page directory using the central theme and ser
   const css = read('ecosystem-explore.css');
   assert.match(html, /ecosystem-explore\.css\?v=20261207-2/);
   assert.match(html, /id="ecosystemModal"[^>]*aria-modal="true"/);
-  for (const href of ['/','/articles/','/game/','/agents/','/room/index.html','/now/']) {
+  assert.equal((html.match(/<a class="ecosystem-item(?: ecosystem-item-current)?"/g)||[]).length,8);\n  for (const href of ['/','/articles/','/game/','/agents/','/room/index.html','/messenger/','/account/','/now/']) {
     assert.ok(html.includes('href="' + href + '"'), 'Explore is missing ' + href);
   }
   for (const logo of [
