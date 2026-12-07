@@ -9,8 +9,7 @@ export async function getPulseSession(request, env) {
   const signature = raw.slice(dot + 1);
   try {
     const expected = await sign(payload, env.AUTH_SECRET);
-    const legacy = await sign(payload, env.GITHUB_TOKEN);
-    if (!timingSafeEqual(signature, expected) && !timingSafeEqual(signature, legacy)) return null;
+    if (!timingSafeEqual(signature, expected)) return null;
     const data = JSON.parse(fromBase64(payload));
     if (!data?.exp || data.exp < Date.now() || !data?.username) return null;
     return data;
