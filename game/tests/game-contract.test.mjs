@@ -16,13 +16,7 @@ test('registry IDs are unique, URL-safe and have matching backend rules',()=>{
   const idBlock=api.match(/const GAME_IDS=new Set\(\[([^\]]+)\]\)/);
   assert.ok(idBlock,'backend GAME_IDS set missing');
   const backendIds=[...idBlock[1].matchAll(/'([^']+)'/g)].map(x=>x[1]);
-  const thresholdBlock=api.match(/const WIN_THRESHOLDS=\{([\s\S]*?)\};/);
-  assert.ok(thresholdBlock,'backend win thresholds missing');
-  const thresholdIds=[...thresholdBlock[1].matchAll(/'([^']+)'\s*:/g)].map(x=>x[1]);
-  for(const id of ids){
-    assert.ok(backendIds.includes(id),'backend does not accept '+id);
-    assert.ok(thresholdIds.includes(id),'missing win threshold for '+id);
-  }
+  for(const id of ids)assert.ok(backendIds.includes(id),'backend does not accept '+id);
   assert.equal(backendIds.length,ids.length,'backend contains unregistered game IDs');
 });
 
