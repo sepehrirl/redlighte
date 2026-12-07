@@ -14,7 +14,8 @@ const messages = {
     permission: 'دسترسی میکروفون داده نشد. مجوز مرورگر را بررسی کن.',
     failed: 'تبدیل صدا به متن انجام نشد. دوباره تلاش کن.',
     empty: 'صدایی برای تبدیل ثبت نشد.',
-    tooLarge: 'ضبط طولانی است؛ لطفاً کوتاه‌تر صحبت کن.',
+    tooLarge: 'حجم فایل ضبط‌شده بیش از حد مجاز است.',
+    limit: 'حداکثر زمان ضبط رسید؛ در حال تبدیل صدا به متن…',
     noSpeech: 'متنی از صدا تشخیص داده نشد.',
     ready: 'متن به کادر پیام اضافه شد؛ قبل از ارسال بررسی‌اش کن.',
     login: 'برای استفاده از ورودی صوتی ابتدا وارد حساب ردلایت شو.',
@@ -30,7 +31,8 @@ const messages = {
     permission: 'Microphone permission was denied. Check your browser settings.',
     failed: 'Speech transcription failed. Please try again.',
     empty: 'No audio was recorded.',
-    tooLarge: 'Recording is too large. Please speak for a shorter time.',
+    tooLarge: 'The recorded audio file exceeds the allowed size.',
+    limit: 'Recording time limit reached; transcribing audio…',
     noSpeech: 'No speech was recognized.',
     ready: 'Text added to the message box. Review it before sending.',
     login: 'Sign in to Redlighte to use voice input.',
@@ -207,8 +209,15 @@ function initializeVoiceButton(button) {
       updateState('recording');
       durationTimer = setTimeout(() => {
         pointerHeld = false;
-        if (recorder?.state === 'recording') recorder.stop();
-        notify(copy.tooLarge);
+        pointerId = null;
+        keyboardHeld = false;
+        if (recorder?.state === 'recording') {
+          updateState('processing');
+          recorder.stop();
+          notify(copy.limit);
+        } else {
+          cleanup();
+        }
       }, MAX_RECORDING_MS);
     } catch (error) {
       cleanup();
