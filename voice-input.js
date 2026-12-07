@@ -156,6 +156,7 @@ function initializeVoiceButton(button) {
       if (error.message === 'UNAUTHORIZED') notify(copy.login);
       else if (error.message === 'RATE_LIMITED') notify(copy.rate);
       else if (error.message === 'AUDIO_TOO_LARGE') notify(copy.tooLarge);
+      else if (error.message === 'AUDIO_TYPE_UNSUPPORTED') notify(copy.unsupported);
       else notify(copy.failed);
     } finally {
       cleanup();
