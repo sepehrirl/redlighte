@@ -95,6 +95,6 @@ test('unsupported audio types receive a dedicated user-facing message', () => {
 });
 
 test('voice input browser module parses as JavaScript', () => {
-  const source = read('voice-input.js').replace(/^import[^;]+;\\s*/, '');
+  const source = read('voice-input.js').replace(/^import[^;]+;\s*/, '');
   assert.doesNotThrow(() => new vm.Script(source));
 });
