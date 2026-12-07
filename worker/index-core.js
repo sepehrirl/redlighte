@@ -3,6 +3,10 @@ import { advanceConversationSummary, CONVERSATION_LIMITS } from './conversation-
 
 const MODEL='@cf/zai-org/glm-4.7-flash';
 const MAX_MESSAGE_LENGTH=12000;
+const SPEECH_MODEL='@cf/openai/whisper-large-v3-turbo';
+const MAX_SPEECH_BYTES=8*1024*1024;
+const SPEECH_AUDIO_TYPES=new Set(['audio/webm','audio/ogg','audio/mp4','audio/wav','audio/x-wav','audio/mpeg','audio/mp3','audio/aac','audio/m4a','audio/x-m4a']);
+const speechRequestWindows=new Map();
 const MAX_CONTEXT_MESSAGES=CONVERSATION_LIMITS.maxRecentMessages;
 const PBKDF2_ITERATIONS=100000;
 const DATA_REPO='amirsepehr2020/redlighte-data';
@@ -79,7 +83,7 @@ MEMORY
 FINAL CHECK
 Before answering, silently verify that you understood the intent, used the correct language, preserved context, wrote natural Iranian Persian when applicable, answered directly, and did not invent information or expose secrets.`;
 
-export default{async fetch(request,env){const url=new URL(request.url);if(url.pathname.startsWith('/api/auth/'))return handleAuth(request,env,url.pathname);if(url.pathname==='/api/account/data'||url.pathname==='/api/account/profile'||url.pathname==='/api/account/password'||url.pathname==='/api/account/username')return handleAccountData(request,env,url.pathname);if(url.pathname==='/api/memory'||url.pathname.startsWith('/api/memory/'))return handleMemory(request,env,url.pathname);if(url.pathname.startsWith('/api/chat/context/'))return handleConversationContext(request,env,url.pathname);if(url.pathname==='/api/chat'||url.pathname.startsWith('/api/chat/'))return handleChat(request,env,url.pathname);return env.ASSETS.fetch(request)}};
+export default{async fetch(request,env){const url=new URL(request.url);if(url.pathname.startsWith('/api/auth/'))return handleAuth(request,env,url.pathname);if(url.pathname==='/api/account/data'||url.pathname==='/api/account/profile'||url.pathname==='/api/account/password'||url.pathname==='/api/account/username')return handleAccountData(request,env,url.pathname);if(url.pathname==='/api/memory'||url.pathname.startsWith('/api/memory/'))return handleMemory(request,env,url.pathname);if(url.pathname==='/api/speech/transcribe')return handleSpeechTranscription(request,env);if(url.pathname.startsWith('/api/chat/context/'))return handleConversationContext(request,env,url.pathname);if(url.pathname==='/api/chat'||url.pathname.startsWith('/api/chat/'))return handleChat(request,env,url.pathname);return env.ASSETS.fetch(request)}};
 
 async function handleAuth(request,env,path){const cors=corsHeaders(request);if(request.method==='OPTIONS')return new Response(null,{status:204,headers:cors});try{if(path==='/api/auth/me'&&request.method==='GET'){const session=await readSession(request,env);if(session){await logDeviceInput(request,env,session);return json({authenticated:true,user:{id:session.id,name:session.name,username:session.username}},200,cors)}return json({authenticated:false},200,cors)}if(path==='/api/auth/logout'&&request.method==='POST')return new Response(null,{status:204,headers:{...cors,'Set-Cookie':clearCookie(request)}});if(path==='/api/auth/signup'&&request.method==='POST')return signup(request,env,cors);if(path==='/api/auth/login'&&request.method==='POST')return login(request,env,cors);return json({error:'Not found.'},404,cors)}catch(e){console.error('AUTH_ERROR',e);return json({error:'Authentication service is temporarily unavailable.'},500,cors)}}
 
@@ -196,6 +200,45 @@ async function writeConversationState(env,accountId,conversationId,state){
   });
   if(!response.ok)throw new Error('Conversation context could not be saved.');
   return await response.json();
+}
+
+
+async function handleSpeechTranscription(request,env){
+  const cors=corsHeaders(request);
+  if(request.method==='OPTIONS')return new Response(null,{status:204,headers:cors});
+  if(request.method!=='POST')return json({error:'Method not allowed.',code:'METHOD_NOT_ALLOWED'},405,{...cors,Allow:'POST,OPTIONS'});
+  const session=await readSession(request,env);
+  if(!session)return json({error:'Authentication required.',code:'UNAUTHORIZED'},401,cors);
+  if(!env.AI)return json({error:'Speech recognition is not configured.',code:'AI_NOT_CONFIGURED'},503,cors);
+  const declaredLength=Number(request.headers.get('Content-Length')||0);
+  if(Number.isFinite(declaredLength)&&declaredLength>MAX_SPEECH_BYTES+65536)return json({error:'Audio file is too large.',code:'AUDIO_TOO_LARGE'},413,cors);
+  const contentType=request.headers.get('Content-Type')||'';
+  if(!contentType.toLowerCase().startsWith('multipart/form-data;'))return json({error:'Expected multipart audio upload.',code:'INVALID_CONTENT_TYPE'},415,cors);
+  let form;
+  try{form=await request.formData()}catch{return json({error:'Invalid audio upload.',code:'INVALID_AUDIO_UPLOAD'},400,cors)}
+  const audio=form.get('audio');
+  if(!audio||typeof audio.arrayBuffer!=='function')return json({error:'Audio file is required.',code:'AUDIO_REQUIRED'},400,cors);
+  if(!audio.size)return json({error:'Audio recording is empty.',code:'AUDIO_EMPTY'},400,cors);
+  if(audio.size>MAX_SPEECH_BYTES)return json({error:'Audio file is too large.',code:'AUDIO_TOO_LARGE'},413,cors);
+  const mime=String(audio.type||'').split(';')[0].trim().toLowerCase();
+  if(!SPEECH_AUDIO_TYPES.has(mime))return json({error:'This audio format is not supported.',code:'AUDIO_TYPE_UNSUPPORTED'},415,cors);
+  const now=Date.now(),userKey=String(session.id||session.username||'unknown');
+  let window=speechRequestWindows.get(userKey);
+  if(!window||now-window.startedAt>=60000){window={startedAt:now,count:0};speechRequestWindows.set(userKey,window)}
+  if(window.count>=6)return json({error:'Too many transcription requests. Please wait a moment.',code:'RATE_LIMITED'},429,cors);
+  window.count++;
+  if(speechRequestWindows.size>500){for(const [key,value] of speechRequestWindows){if(now-value.startedAt>=60000)speechRequestWindows.delete(key)}}
+  try{
+    const bytes=new Uint8Array(await audio.arrayBuffer());
+    let binary='';
+    for(let offset=0;offset<bytes.length;offset+=0x8000)binary+=String.fromCharCode(...bytes.subarray(offset,offset+0x8000));
+    const result=await env.AI.run(SPEECH_MODEL,{audio:btoa(binary),task:'transcribe'});
+    const text=typeof result?.text==='string'?result.text.trim():'';
+    return json({success:true,text},200,cors);
+  }catch(error){
+    console.error('SPEECH_TRANSCRIPTION_ERROR');
+    return json({error:'Speech transcription failed. Please try again.',code:'TRANSCRIPTION_FAILED'},502,cors);
+  }
 }
 
 async function handleChat(request,env){
