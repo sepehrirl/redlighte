@@ -375,3 +375,13 @@ test('Explore Redlighte launcher button has polished states and follows the shar
   assert.match(css, /rgba\(var\(--accent-rgb\)/);
   assert.match(css, /prefers-reduced-motion/);
 });
+
+
+test('Worker injects the Explore launcher styles from shared theme tokens', () => {
+  const source = read('worker/index.js');
+  assert.match(source, /rl-explore-launcher-styles/);
+  assert.match(source, /html\.includes\('\/ecosystem-explore\.css'\)/);
+  assert.match(source, /var\(--rl-accent-border\)/);
+  assert.match(source, /var\(--accent-rgb\)/);
+  assert.match(source, /new RegExp\('<\/head>'/);
+});
