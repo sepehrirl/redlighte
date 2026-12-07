@@ -339,7 +339,7 @@ test('Worker HTML rewriting removes stale transport and digest headers', () => {
 test('Explore Redlighte is a full-page directory using the central theme and service logos', () => {
   const html = read('index.html');
   const css = read('ecosystem-explore.css');
-  assert.match(html, /ecosystem-explore\.css\?v=20261207-1/);
+  assert.match(html, /ecosystem-explore\.css\?v=20261207-2/);
   assert.match(html, /id="ecosystemModal"[^>]*aria-modal="true"/);
   for (const href of ['/','/articles/','/game/','/agents/','/room/index.html','/now/']) {
     assert.ok(html.includes('href="' + href + '"'), 'Explore is missing ' + href);
