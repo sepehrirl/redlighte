@@ -110,6 +110,8 @@ jobs:
         run: node --experimental-default-type=module --test worker/article-engagement.test.mjs
       - name: Test Articles personal library APIs
         run: node --experimental-default-type=module --test worker/article-library.test.mjs
+      - name: Test Vault API input validation and limits
+        run: node --experimental-default-type=module --test worker/vault.test.mjs
       - name: Run cross-service UI regression tests
         run: node --test tests/*.test.mjs
       - name: Test autonomous Articles publisher safeguards
