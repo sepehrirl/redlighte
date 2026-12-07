@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import vm from 'node:vm';
 import { appendTranscript, isSupportedAudioMime } from '../voice-input-core.mjs';
 
 const read = file => fs.readFileSync(file, 'utf8');
@@ -91,4 +92,9 @@ test('speech upload uses the authenticated transcription endpoint and does not p
 test('unsupported audio types receive a dedicated user-facing message', () => {
   const source = read('voice-input.js');
   assert.match(source, /AUDIO_TYPE_UNSUPPORTED/);
+});
+
+test('voice input browser module parses as JavaScript', () => {
+  const source = read('voice-input.js').replace(/^import[^;]+;\\s*/, '');
+  assert.doesNotThrow(() => new vm.Script(source));
 });
