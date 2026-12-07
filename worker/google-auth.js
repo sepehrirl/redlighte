@@ -29,7 +29,7 @@ async function startGoogle(request,env){
   const redirectUri=googleRedirectUri(url);
   const state=randomToken(32);
   const nonce=randomToken(32);
-  const returnTo=safeReturnTo(url.searchParams.get('next'));const statePayload=await signPayload({state,nonce,returnTo,exp:Date.now()+600000},env.GITHUB_TOKEN);
+  const returnTo=safeReturnTo(url.searchParams.get('next'));const statePayload=await signPayload({state,nonce,returnTo,exp:Date.now()+600000},env.AUTH_SECRET);
   const googleUrl=new URL(GOOGLE_AUTH);
   googleUrl.searchParams.set('client_id',env.GOOGLE_CLIENT_ID);
   googleUrl.searchParams.set('redirect_uri',redirectUri);
@@ -46,7 +46,7 @@ async function googleCallback(request,env){
   const code=url.searchParams.get('code');
   const returnedState=url.searchParams.get('state');
   const stateCookie=readCookie(request,STATE_COOKIE);
-  const statePayload=stateCookie?await verifyPayload(stateCookie,env.GITHUB_TOKEN):null;
+  const statePayload=stateCookie?await verifyPayload(stateCookie,env.AUTH_SECRET):null;
   const returnTo=safeReturnTo(statePayload?.returnTo||'/');
   if(url.searchParams.get('error'))return redirect(url,accountAuthPath(returnTo,'access_denied'));
   if(!code||!returnedState)return redirect(url,accountAuthPath(returnTo,'invalid_request'));
@@ -86,7 +86,7 @@ async function completeGoogle(request,env,cors){
   const body=await request.json().catch(()=>({}));
   const mode=body?.mode==='link'?'link':'create';
   const raw=readCookie(request,PENDING_COOKIE);
-  const pending=raw?await verifyPayload(raw,env.GITHUB_TOKEN):null;
+  const pending=raw?await verifyPayload(raw,env.AUTH_SECRET):null;
   if(!pending||pending.exp<Date.now())return json({error:'Google verification has expired. Please try again.'},401,cors);
   const mappingPath=`google-accounts/${await hashKey(pending.sub)}.json`;
   const existingMapping=await githubFile(env,mappingPath);
@@ -153,11 +153,11 @@ function googleRedirectUri(){return 'https://redlighte.ir/api/auth/google/callba
 function randomToken(bytes){const a=crypto.getRandomValues(new Uint8Array(bytes));return [...a].map(x=>x.toString(16).padStart(2,'0')).join('')}
 async function hashKey(value){const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value));return [...new Uint8Array(digest)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 async function signPayload(payload,secret){const raw=toBase64(JSON.stringify(payload));const sig=await sign(raw,secret);return `${raw}.${sig}`}
-async function verifyPayload(value,secret){try{const dot=value.lastIndexOf('.');if(dot<1)return null;const raw=value.slice(0,dot),sig=value.slice(dot+1);const expected=await sign(raw,secret);if(!timingSafeEqual(sig,expected))return null;return JSON.parse(fromBase64(raw))}catch{return null}}
+async function verifyPayload(value,secret){try{const dot=value.lastIndexOf('.');if(dot<1)return null;const raw=value.slice(0,dot),sig=value.slice(dot+1),expected=await sign(raw,secret);if(!timingSafeEqual(sig,expected))return null;return JSON.parse(fromBase64(raw))}catch{return null}}
 async function sign(value,secret){const key=await crypto.subtle.importKey('raw',new TextEncoder().encode(secret),{name:'HMAC',hash:'SHA-256'},false,['sign']);const sig=await crypto.subtle.sign('HMAC',key,new TextEncoder().encode(value));return hex(new Uint8Array(sig))}
 function timingSafeEqual(a,b){if(a.length!==b.length)return false;let x=0;for(let i=0;i<a.length;i++)x|=a.charCodeAt(i)^b.charCodeAt(i);return x===0}
-async function makeSessionCookie(url,env,user){const payload=toBase64(JSON.stringify({id:user.id,name:user.name,username:user.username,exp:Date.now()+2592000000}));const sig=await sign(payload,env.GITHUB_TOKEN);return `redlighte_session=${payload}.${sig}; Path=/; Domain=redlighte.ir; HttpOnly; Secure; SameSite=Lax; Max-Age=2592000`}
-async function readSession(request,env){const raw=readCookie(request,'redlighte_session');if(!raw)return null;const dot=raw.lastIndexOf('.');if(dot<1)return null;const payload=raw.slice(0,dot),sig=raw.slice(dot+1);try{const expected=await sign(payload,env.GITHUB_TOKEN);if(!timingSafeEqual(sig,expected))return null;const data=JSON.parse(fromBase64(payload));return data?.exp&&data.exp>Date.now()?data:null}catch{return null}}
+async function makeSessionCookie(url,env,user){const payload=toBase64(JSON.stringify({id:user.id,name:user.name,username:user.username,exp:Date.now()+2592000000}));const sig=await sign(payload,env.AUTH_SECRET);return `redlighte_session=${payload}.${sig}; Path=/; Domain=redlighte.ir; HttpOnly; Secure; SameSite=Lax; Max-Age=2592000`}
+async function readSession(request,env){const raw=readCookie(request,'redlighte_session');if(!raw)return null;const dot=raw.lastIndexOf('.');if(dot<1)return null;const payload=raw.slice(0,dot),sig=raw.slice(dot+1);try{const expected=await sign(payload,env.AUTH_SECRET);if(!timingSafeEqual(sig,expected))return null;const data=JSON.parse(fromBase64(payload));return data?.exp&&data.exp>Date.now()?data:null}catch{return null}}
 function cookie(name,value,maxAge){return `${name}=${value}; Path=/; Domain=redlighte.ir; HttpOnly; Secure; SameSite=Lax; Max-Age=${maxAge}`}
 function clearCookie(name){return `${name}=; Path=/; Domain=redlighte.ir; HttpOnly; Secure; SameSite=Lax; Max-Age=0`}
 function readCookie(request,name){const cookies=request.headers.get('Cookie')||'';const match=cookies.match(new RegExp(`(?:^|;\\s*)${name}=([^;]+)`));return match?match[1]:''}

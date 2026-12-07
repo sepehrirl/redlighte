@@ -93,7 +93,7 @@ function request(path, { method = 'GET', body, cookie } = {}) {
 }
 
 function environment(db) {
-  return { ARTICLES_DB: db, GITHUB_TOKEN: 'test-secret' };
+  return { ARTICLES_DB: db, AUTH_SECRET: 'test-secret', GITHUB_TOKEN: 'test-github-token' };
 }
 
 test('D1 GET preserves the legacy response shape and returns the latest 100 comments', async () => {

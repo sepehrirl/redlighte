@@ -129,7 +129,7 @@ export async function readArticleSession(request,env){
   if(dot<1)return null;
   const payload=raw.slice(0,dot),sig=raw.slice(dot+1);
   try{
-    const expected=await sign(payload,env.GITHUB_TOKEN);
+    const expected=await sign(payload,env.AUTH_SECRET);
     if(!timingSafeEqual(sig,expected))return null;
     const data=JSON.parse(fromBase64(payload));
     return data?.exp&&data.exp>Date.now()?data:null;
