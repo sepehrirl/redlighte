@@ -99,7 +99,7 @@ function request(path, { method = 'GET', body, cookie } = {}) {
 }
 
 function env(db) {
-  return { ARTICLES_DB: db, GITHUB_TOKEN: 'test-secret' };
+  return { ARTICLES_DB: db, AUTH_SECRET: 'test-secret', GITHUB_TOKEN: 'test-github-token' };
 }
 
 test('library endpoints require the existing Redlighte session', async () => {
