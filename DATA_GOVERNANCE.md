@@ -46,11 +46,19 @@ Do not invent retention periods. Document a retention period only after confirmi
 
 Before changing data schemas or deletion behavior, assess all affected products and migration/recovery requirements.
 
-## 7. Public information
+## 7. Vault encryption at rest
+
+Vault records are stored in the private data repository as AES-256-GCM ciphertext. The encryption key is held separately as a Cloudflare Worker secret and is never sent to the browser. The Worker decrypts Vault data only after validating the account session and binds ciphertext to the owning username with authenticated additional data.
+
+Legacy plaintext Vault records are migrated to the encrypted format on the authenticated owner's next Vault read. A missing or invalid encryption key must fail closed rather than overwrite unreadable data. Key rotation requires a controlled decrypt-and-reencrypt migration; replacing the key directly would make existing encrypted Vault data unreadable.
+
+Important limitation: encrypting the current repository snapshot does not remove older plaintext versions from Git history. Historical cleanup is a separate, potentially disruptive repository operation and must be planned with a verified backup and coordinated access.
+
+## 8. Public information
 
 Redlighte Now is documented as exposing public project signals only. It must not reveal private user content, account records, chat content, memory, Vault items, credentials, or internal operational secrets.
 
-## 8. Changes to data handling
+## 9. Changes to data handling
 
 Any new data category or collection behavior should have:
 1. a documented product purpose;
