@@ -3,7 +3,7 @@ export function appendTranscript(currentValue, transcriptValue) {
   const transcript = String(transcriptValue ?? '').trim();
   if (!transcript) return current;
   if (!current) return transcript;
-  return current + (/\\s$/.test(current) ? '' : ' ') + transcript;
+  return current + (/\s$/.test(current) ? '' : ' ') + transcript;
 }
 
 const SUPPORTED_AUDIO_TYPES = new Set([
