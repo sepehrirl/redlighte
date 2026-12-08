@@ -34,9 +34,9 @@
 
 ## شواهد تست
 
-آخرین اجرای CI پس از افزودن timeout:
-- GitHub Actions — [Redlighte Worker Validation](https://github.com/sepehrirl/redlighte/actions/runs/48120218986): موفق
-- GitHub Actions — [Redlighte Messenger Validation](https://github.com/sepehrirl/redlighte/actions/runs/48120219008): موفق
+آخرین اجرای CI پس از افزودن timeout و بررسی syntax رابط:
+- GitHub Actions — [Redlighte Worker Validation](https://github.com/sepehrirl/redlighte/actions/runs/48120438977): موفق
+- GitHub Actions — [Redlighte Messenger Validation](https://github.com/sepehrirl/redlighte/actions/runs/48120438865): موفق
 - تست‌های اختصاصی BUTY: 11 مورد، همگی موفق
 - تست‌های رگرسیون UI موجود: 87 مورد، همگی موفق
 - سایر تست‌های Worker و سرویس‌های موجود: همگی موفق
