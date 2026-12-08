@@ -77,6 +77,7 @@
   const studioForm = $('#butyStudioForm');
   const studioDetails = $('#butyStudioDetails');
   const productComparePanel = $('#butyProductComparePanel');
+  const makeupPanel = $('#butyMakeupPanel');
   const productA = $('#butyProductA');
   const productB = $('#butyProductB');
   const studioSubmit = $('#butyStudioSubmit');
@@ -168,6 +169,11 @@
     studioDetails.value = '';
     productA.value = '';
     productB.value = '';
+    makeupPanel.hidden = true;
+    $('#butyMakeupOccasion').value = '';
+    $('#butyMakeupMood').value = '';
+    $('#butyMakeupPalette').value = '';
+    $('#butyMakeupProducts').value = '';
     studioDetailsLabel.hidden = false;
     studioDetails.hidden = false;
     productComparePanel.hidden = true;
@@ -426,10 +432,12 @@
     studioDetailsLabel.textContent = studio.label;
     studioDetails.placeholder = studio.placeholder;
     const productMode = mode === 'products';
+    const makeupMode = mode === 'makeup';
     productComparePanel.hidden = mode !== 'products';
-    studioDetailsLabel.hidden = productMode;
-    studioDetails.hidden = productMode;
-    studioSubmit.firstChild.textContent = productMode ? 'مقایسه ترکیبات ' : 'ساخت راهنما ';
+    makeupPanel.hidden = mode !== 'makeup';
+    studioDetailsLabel.hidden = productMode || makeupMode;
+    studioDetails.hidden = productMode || makeupMode;
+    studioSubmit.firstChild.textContent = productMode ? 'مقایسه ترکیبات ' : (makeupMode ? 'ساخت ایده آرایش ' : 'ساخت راهنما ');
     chatMode.textContent = studio.title;
     chatTitle.textContent = mode === 'general' ? 'از چی شروع کنیم؟' : studio.title;
     studioPanel.hidden = mode === 'general';
@@ -534,6 +542,29 @@
     requestAnswer(pending, state.mode);
   }
 
+  function buildMakeupStudioPrompt(preferences) {
+    const occasionLabels = {
+      everyday: 'روزمره',
+      event: 'مهمانی یا دورهمی',
+      formal: 'موقعیت رسمی',
+      creative: 'ایده هنری و خلاقانه'
+    };
+    const moodLabels = {
+      simple: 'ساده و ملایم',
+      classic: 'کلاسیک',
+      colorful: 'رنگی و شاد',
+      creative: 'خلاقانه'
+    };
+    const details = [];
+    if (occasionLabels[preferences.occasion]) details.push('موقعیت: ' + occasionLabels[preferences.occasion]);
+    if (moodLabels[preferences.mood]) details.push('حال‌وهوا: ' + moodLabels[preferences.mood]);
+    if (preferences.palette) details.push('رنگ‌های دلخواه: ' + preferences.palette);
+    if (preferences.products) details.push('محصولات در دسترس: ' + preferences.products);
+    const context = details.length ? details.join('؛ ') : 'یک ایده ساده و قابل شروع پیشنهاد بده.';
+    return buildStudioPrompt('makeup', context) +
+      '\nراهنمایی را بدون قضاوت یا تحمیل معیار زیبایی ارائه بده؛ گزینه‌های ساده و اختیاری را توضیح بده و نکات بهداشت ابزار و پاک‌کردن آرایش را هم یادآوری کن.';
+  }
+
   function buildProductComparisonPrompt(first, second) {
     const firstList = String(first || '').trim().slice(0, 2500);
     const secondList = String(second || '').trim().slice(0, 2500);
@@ -574,6 +605,20 @@
 
   studioForm.addEventListener('submit', event => {
     event.preventDefault();
+    if (state.mode === 'makeup') {
+      const preferences = {
+        occasion: $('#butyMakeupOccasion').value,
+        mood: $('#butyMakeupMood').value,
+        palette: $('#butyMakeupPalette').value.trim().slice(0, 120),
+        products: $('#butyMakeupProducts').value.trim().slice(0, 250)
+      };
+      sendMessage(buildMakeupStudioPrompt(preferences), 'درخواست ایده آرایش شخصی');
+      $('#butyMakeupOccasion').value = '';
+      $('#butyMakeupMood').value = '';
+      $('#butyMakeupPalette').value = '';
+      $('#butyMakeupProducts').value = '';
+      return;
+    }
     if (state.mode === 'products') {
       const first = productA.value;
       const second = productB.value;
