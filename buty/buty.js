@@ -171,7 +171,7 @@
     studioDetailsLabel.hidden = false;
     studioDetails.hidden = false;
     productComparePanel.hidden = true;
-    studioSubmit.textContent = 'ساخت راهنما';
+    studioSubmit.firstChild.textContent = 'ساخت راهنما ';
     chatMode.textContent = 'حالت عمومی';
     chatTitle.textContent = 'از چی شروع کنیم؟';
     document.querySelectorAll('.buty-tool-card[data-buty-mode]').forEach(button => button.setAttribute('aria-pressed', 'false'));
@@ -429,7 +429,7 @@
     productComparePanel.hidden = !productMode;
     studioDetailsLabel.hidden = productMode;
     studioDetails.hidden = productMode;
-    studioSubmit.textContent = productMode ? 'مقایسه ترکیبات' : 'ساخت راهنما';
+    studioSubmit.firstChild.textContent = productMode ? 'مقایسه ترکیبات ' : 'ساخت راهنما ';
     chatMode.textContent = studio.title;
     chatTitle.textContent = mode === 'general' ? 'از چی شروع کنیم؟' : studio.title;
     studioPanel.hidden = mode === 'general';
@@ -537,10 +537,10 @@
   function buildProductComparisonPrompt(first, second) {
     const firstList = String(first || '').trim().slice(0, 2500);
     const secondList = String(second || '').trim().slice(0, 2500);
-    const details = 'فهرست ترکیبات واردشده توسط خود کاربر:\\nمحصول اول:\\n' + firstList +
-      (secondList ? '\\nمحصول دوم:\\n' + secondList : '\\nفقط فهرست محصول اول ارائه شده است؛ آن را به زبان ساده توضیح بده.');
+    const details = 'فهرست ترکیبات واردشده توسط خود کاربر:\nمحصول اول:\n' + firstList +
+      (secondList ? '\nمحصول دوم:\n' + secondList : '\nفقط فهرست محصول اول ارائه شده است؛ آن را به زبان ساده توضیح بده.');
     return buildStudioPrompt('products', details) +
-      '\\nفقط درباره مواردی که در متن دیده می‌شوند توضیح بده؛ درباره ایمنی قطعی یا اثربخشی پزشکی نتیجه‌گیری نکن.';
+      '\nفقط درباره مواردی که در متن دیده می‌شوند توضیح بده؛ درباره ایمنی قطعی یا اثربخشی پزشکی نتیجه‌گیری نکن.';
   }
 
   function buildStudioPrompt(mode, details) {
