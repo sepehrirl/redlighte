@@ -12,6 +12,12 @@ export const updateManualMemory = core.updateManualMemory;
 export const deleteMemory = core.deleteMemory;
 export const clearMemories = core.clearMemories;
 export const setMemoryEnabled = core.setMemoryEnabled;
+export const getMemoryCategories = core.getMemoryCategories;
+export const searchMemories = core.searchMemories;
+export const archiveMemory = core.archiveMemory;
+export const restoreMemory = core.restoreMemory;
+export const mergeMemories = core.mergeMemories;
+export const resolveMemoryConflict = core.resolveMemoryConflict;
 
 // Second-pass memory engine. It always analyzes the user input independently from the answer pass.
 export async function extractAndMergeMemory(env, username, userMessage, recentMessages = [], conversationId = null) {
@@ -24,11 +30,11 @@ export async function extractAndMergeMemory(env, username, userMessage, recentMe
   if (!data.enabled) return null;
 
   const existing = data.memories.filter(m => m.status === 'active').slice(0, 120).map(m => ({
-    id: m.id, key: m.key, type: m.type, content: m.content, evidence: m.evidence || '',
+    id: m.id, key: m.key, type: m.type, category: m.category, content: m.content, evidence: m.evidence || '',
     confidence: m.confidence, importance: m.importance
   }));
 
-  const prompt = `You are Redlighte's dedicated long-term MEMORY ANALYZER.\n\nThis is PASS 2. Another AI already answered the user. Your job is completely separate: inspect EVERY latest user input and decide whether it contains durable user-specific information worth remembering for future conversations.\n\nRemember explicit or clearly expressed: name, family name, stable background; favorites, likes, dislikes and preferences; communication/tone/language/format preferences; skills and experience; long-term goals; ongoing projects; other durable user-specific facts.\n\nExamples that MUST be remembered:\n- اسمم سپهره -> profile\n- اسم و فامیلیم سپهر احمدیه -> profile\n- رنگ مورد علاقه‌م سبزه -> preference\n- ریاضی رو دوست دارم -> preference\n- غذای مورد علاقه‌م قیمه‌ست -> preference\n- با من خودمونی حرف بزن -> communication\n- جواب‌هات رو کوتاه بده -> communication\n- من Python بلدم -> skill\n- هدفم انتشار Redlighte است -> goal\n- دارم روی Redlighte کار می‌کنم -> project\n\nDo NOT remember greetings, questions, one-off requests, temporary states, jokes, or current-turn-only information. Never infer a fact the user did not state. Never store passwords, API keys, tokens, private keys, financial credentials, exact IP addresses, device identifiers, medical or sexual information.\n\nTypes: profile, preference, communication, skill, goal, project, fact.\nIf a previous memory is corrected or superseded, use update and its exact existingId. If it is genuinely new, use create. Never duplicate an unchanged memory.\n\nReturn ONLY JSON. Confidence and importance are required numeric fields. Explicit user statements normally deserve confidence >= 0.95. Long-term identity, preferences, communication preferences, goals and projects normally deserve importance >= 0.85.\nIf nothing is worth saving: {"remember":false}\nIf worth saving: {"remember":true,"action":"create|update","existingId":null,"key":"stable.semantic.key","type":"preference","content":"short durable statement in the user's language","evidence":"exact contiguous quote copied from the latest user input","confidence":0.98,"importance":0.90}. The evidence must be an exact substring of the latest user input. If you cannot quote it exactly, return remember:false.\n\nEXISTING MEMORIES:\n${JSON.stringify(existing)}\n\nLATEST USER INPUT:\n${input}\n\nRECENT CONTEXT:\n${JSON.stringify(recentMessages.slice(-8))}`;
+  const prompt = `You are Redlighte's dedicated long-term MEMORY ANALYZER.\n\nThis is PASS 2. Another AI already answered the user. Your job is completely separate: inspect EVERY latest user input and decide whether it contains durable user-specific information worth remembering for future conversations.\n\nRemember explicit or clearly expressed: name, family name, stable background; favorites, likes, dislikes and preferences; communication/tone/language/format preferences; skills and experience; long-term goals; ongoing projects; other durable user-specific facts.\n\nExamples that MUST be remembered:\n- اسمم سپهره -> profile\n- اسم و فامیلیم سپهر احمدیه -> profile\n- رنگ مورد علاقه‌م سبزه -> preference\n- ریاضی رو دوست دارم -> preference\n- غذای مورد علاقه‌م قیمه‌ست -> preference\n- با من خودمونی حرف بزن -> communication\n- جواب‌هات رو کوتاه بده -> communication\n- من Python بلدم -> skill\n- هدفم انتشار Redlighte است -> goal\n- دارم روی Redlighte کار می‌کنم -> project\n\nDo NOT remember greetings, questions, one-off requests, temporary states, jokes, or current-turn-only information. Never infer a fact the user did not state. Never store passwords, API keys, tokens, private keys, financial credentials, exact IP addresses, device identifiers, medical or sexual information.\n\nTypes: profile, preference, communication, skill, goal, project, fact.\nCategories are hierarchical paths: identity, personal, education, career, technology, projects, goals, preferences, knowledge, events, custom. Choose the most specific fitting category.\nIf a previous memory is clearly corrected or superseded, use update and its exact existingId. If the new statement merely differs without a clear correction, do not overwrite the old fact; propose it for user review. Never duplicate an unchanged memory.\n\nReturn ONLY JSON. Confidence and importance are required numeric fields. Explicit user statements normally deserve confidence >= 0.95. Long-term identity, preferences, communication preferences, goals and projects normally deserve importance >= 0.85.\nIf nothing is worth saving: {"remember":false}\nIf worth saving: {"remember":true,"action":"create|update","existingId":null,"key":"stable.semantic.key","type":"preference","category":"preferences","content":"short durable statement in the user's language","evidence":"exact contiguous quote copied from the latest user input","confidence":0.98,"importance":0.90}. The evidence must be an exact substring of the latest user input. If you cannot quote it exactly, return remember:false.\n\nEXISTING MEMORIES:\n${JSON.stringify(existing)}\n\nLATEST USER INPUT:\n${input}\n\nRECENT CONTEXT:\n${JSON.stringify(recentMessages.slice(-8))}`;
 
   let candidate = null;
   if (env?.AI) {
@@ -77,16 +83,25 @@ export async function extractAndMergeMemory(env, username, userMessage, recentMe
 
   try {
     let memory;
+    const source = { automatic: true, kind: 'conversation', conversationId: String(conversationId || '') };
+    const sameMemory = targetId ? existing.find(item => item.id === targetId) : null;
+    if (targetId && sameMemory && sameMemory.content !== content && !isClearCorrection(input)) {
+      memory = await core.proposeMemoryConflict(env, username, targetId, {
+        content, evidence, confidence, importance
+      });
+      return memory ? { memory, action: 'review' } : null;
+    }
     if (targetId) {
-      memory = await core.updateManualMemory(env, username, targetId, { key, type, content, evidence });
+      memory = await core.updateManualMemory(env, username, targetId, {
+        key, type, category: normalizeCategory(candidate.category, type, key), content, evidence, confidence, importance, source, confirmed: isClearCorrection(input)
+      });
       if (!memory) {
-        // Stale/malformed model ID: safely create/update through the normal dedupe path.
-        memory = await core.addManualMemory(env, username, { key, type, content, evidence });
+        memory = await core.addManualMemory(env, username, { key, type, category: normalizeCategory(candidate.category, type, key), content, evidence, confidence, importance, source });
         return memory ? { memory, action: 'created' } : null;
       }
       return { memory, action: 'updated' };
     }
-    memory = await core.addManualMemory(env, username, { key, type, content, evidence });
+    memory = await core.addManualMemory(env, username, { key, type, category: normalizeCategory(candidate.category, type, key), content, evidence, confidence, importance, source });
     return memory ? { memory, action: 'created' } : null;
   } catch (error) {
     console.error('MEMORY_SECOND_PASS_SAVE_ERROR', error);
@@ -95,6 +110,7 @@ export async function extractAndMergeMemory(env, username, userMessage, recentMe
 }
 
 function deterministicFallback(text) {
+  text = String(text || '').replace(/^(?:اشتباه گفتم|اصلاح می‌کنم|اصلاحش می‌کنم|در واقع|نه)[،,:]?/u, '').trimStart();
   let m;
   m = text.match(/^(?:اسمم|اسم من|نامم|نام من)\s*(?:این(?:ه|ه که)|:)?\s*(.+)$/u);
   if (m) return make('profile.name', 'profile', `User's name is ${clean(m[1])}.`);
@@ -122,6 +138,8 @@ function deterministicFallback(text) {
 }
 
 function make(key, type, content) { return { remember: true, action: 'create', existingId: null, key, type, content, confidence: 0.99, importance: defaultImportance(type) }; }
+function normalizeCategory(value, type, key) { const candidate = String(value || '').trim().toLowerCase(); if (/^[\p{L}\p{N}._-]{1,100}$/u.test(candidate)) return candidate; if (String(key || '').startsWith('profile.')) return 'identity'; if (String(key || '').startsWith('project.')) return 'projects'; if (String(key || '').startsWith('goal.')) return 'goals'; if (String(key || '').startsWith('skill.')) return 'education.skills'; if (String(key || '').startsWith('communication.')) return 'preferences.communication'; if (String(key || '').startsWith('preference.')) return 'preferences'; return ({ profile: 'identity', preference: 'preferences', skill: 'education.skills', goal: 'goals', project: 'projects', communication: 'preferences.communication', fact: 'knowledge' }[type] || 'knowledge'); }
+function isClearCorrection(text) { return /اشتباه گفتم|اصلاح می‌کنم|اصلاحش می‌کنم|در واقع|منظورم این بود|از این به بعد|دیگه .* نیست|نه،|نه |actually|correction|i meant|i was wrong|instead of/iu.test(String(text || '')); }
 function explicitStatement(text) { return !!deterministicFallback(text); }
 function defaultImportance(type) { return ({ profile: 0.98, communication: 0.95, preference: 0.90, goal: 0.94, project: 0.90, skill: 0.84, fact: 0.78 }[type] || 0.78); }
 function parseObject(raw) { const text = String(raw || '').replace(/<think>[\s\S]*?<\/think>/gi, '').trim(); try { return JSON.parse(text); } catch {} const match = text.match(/\{[\s\S]*\}/); if (!match) return null; try { return JSON.parse(match[0]); } catch { return null; } }

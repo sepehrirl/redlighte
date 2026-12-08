@@ -40,17 +40,31 @@ The README documents memory features such as extraction, retrieval, manual creat
 
 Memory should be relevant, limited, and handled separately from ordinary transient conversation context. Sensitive information should not be stored unless the product has a clear, disclosed, and appropriate basis for doing so.
 
-## 6. Retention and deletion
+Explicit Memory V2 records a hierarchical category, source/provenance, account/project/conversation scope, tags, relations, timestamps, optional expiry, and a bounded version history. Legacy v1–v4 records are normalized to v5 when read and written on the next update; their existing user-based file path is retained. Automatic updates that conflict with an existing fact are stored as pending review and excluded from model retrieval until the user accepts or rejects them. Archive/restore and merge operations are authenticated and scoped to the current session username. The existing memory panel exposes category selection, version history, and accept/reject controls for pending updates. The My Intelligence dashboard additionally exposes memory search, category/status filters, archive browsing and restore, edit, and delete controls. These controls are authenticated and scoped to the current session username.
+
+## 6. Adaptive profile
+
+The adaptive profile is distinct from explicit Memory 2.0 and per-chat continuity context.
+
+- Each profile is stored under the authenticated account's immutable account ID in the private data repository; it is not keyed only by a changeable username.
+- New accounts begin with an empty profile.
+- The analyzer may record short-lived, non-sensitive observations, but communication patterns, interests, and knowledge signals are exposed to model context only after repetition across at least three distinct conversations.
+- Interest and knowledge signals are retrieved only when they are relevant to the current request. A one-off mention of an app or topic must not be treated as proof that the user uses or prefers it.
+- Do not infer or store sensitive personal attributes, credentials, contact details, exact location, device identifiers, or health, political, religious, sexual, racial, or ethnic information.
+- The profile can be disabled or cleared through its authenticated API. The My Intelligence dashboard exposes these controls and explains that adaptive learning is separate from explicit memories. This engineering document is not a legal privacy notice; the public privacy notice should be reviewed before broad public rollout.
+- Pending observations expire from the active profile after 180 days unless they are observed again.
+
+## 7. Retention and deletion
 
 Do not invent retention periods. Document a retention period only after confirming the implementation and product policy. Deletion workflows should define whether data is soft-deleted, recoverable, permanently deleted, or replicated in backups.
 
 Before changing data schemas or deletion behavior, assess all affected products and migration/recovery requirements.
 
-## 7. Public information
+## 8. Public information
 
 Redlighte Now is documented as exposing public project signals only. It must not reveal private user content, account records, chat content, memory, Vault items, credentials, or internal operational secrets.
 
-## 8. Changes to data handling
+## 9. Changes to data handling
 
 Any new data category or collection behavior should have:
 1. a documented product purpose;

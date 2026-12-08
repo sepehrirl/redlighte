@@ -30,6 +30,20 @@ This file is a concise index of important project-level decisions. Add a dated r
 **Reason:** The ecosystem contains multiple connected products, and broad incidental changes create regressions.  
 **Consequences:** Review diffs carefully and explain any unavoidable cross-product impact before proceeding.
 
+## ADR-005 — Separate account-scoped adaptive profile
+
+**Status:** Accepted  
+**Decision:** Keep adaptive communication/style signals, established interests, and broad non-sensitive knowledge signals in a profile separate from explicit Memory 2.0 and per-chat continuity. Store it by immutable account ID.  
+**Reason:** Personalization should evolve automatically per account without leaking into unrelated topics or becoming mixed with facts the user explicitly manages.  
+**Consequences:** New accounts start blank; repeated signals require at least three distinct conversations; interest and knowledge context is relevance-filtered; sensitive attributes are excluded; authenticated disable and clear controls are required. The My Intelligence dashboard provides the user-facing pause and clear controls. The public privacy notice remains a separate release requirement and must not be inferred from this engineering documentation.
+
+## ADR-006 — Explicit Memory V2 lifecycle and conflict safety
+
+**Status:** Accepted  
+**Decision:** Upgrade the explicit-memory record schema to v5 with nested categories, provenance, scope, tags, relations, bounded version history, archive/restore, search, merge, and explicit review of conflicting automatic updates. Preserve the existing username-based storage path while normalizing legacy records in place on their next write.  
+**Reason:** Long-term personal knowledge needs traceability and safe correction without silently replacing facts or moving existing user data.  
+**Consequences:** Conflicting automatic updates remain pending and are excluded from model context until accepted. User-confirmed edits retain prior versions. No bulk migration or production deployment is part of this change.
+
 ## Adding a decision
 
 Use this format:

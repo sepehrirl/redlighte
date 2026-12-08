@@ -108,6 +108,10 @@ jobs:
         run: node --experimental-default-type=module --test worker/room.test.mjs
       - name: Test Memory 2.0 retrieval and migration compatibility
         run: node --experimental-default-type=module --test worker/memory.test.mjs
+      - name: Test Explicit Memory V2 categories, history, and review lifecycle
+        run: node --experimental-default-type=module --test worker/memory-v2.test.mjs
+      - name: Test account-scoped adaptive profile and relevance safeguards
+        run: node --experimental-default-type=module --test worker/adaptive-profile.test.mjs
       - name: Test Articles engagement D1 compatibility
         run: node --experimental-default-type=module --test worker/article-engagement.test.mjs
       - name: Test Articles personal library APIs
