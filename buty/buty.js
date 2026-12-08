@@ -721,7 +721,10 @@
     const previous = step.completedOn;
     step.completedOn = checked ? getRoutineDateKey() : '';
     if (persistLocalData()) renderRoutines();
-    else step.completedOn = previous;
+    else {
+      step.completedOn = previous;
+      renderRoutines();
+    }
   }
 
   function removeRoutineStep(routineId, stepId) {
@@ -1066,7 +1069,7 @@
   }
 
   function deleteLocalData() {
-    if (!window.confirm('همه ترجیحات، مجموعه‌ها، ایده‌ها و گفتگوهای ذخیره‌شده BUTY از این دستگاه پاک شوند؟')) return;
+    if (!window.confirm('همه ترجیحات، مجموعه‌ها، برنامه‌ها، ایده‌ها و گفتگوهای ذخیره‌شده BUTY از این دستگاه پاک شوند؟')) return;
     if (!clearLocalStorage()) return;
     localState.enabled = false;
     Object.assign(localState, emptyLocalData());
