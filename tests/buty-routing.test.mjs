@@ -423,3 +423,20 @@ test('BUTY Discover guides can be bookmarked into My BUTY local collections', ()
   assert.match(source, /button\.closest\('\[data-buty-lesson\]'\)/);
   assert.match(source, /initLearnBookmarks\(\)/);
 });
+
+
+test('BUTY Help & Trust explains service limits and creates a privacy-safe manual issue report', () => {
+  const html = read('buty/index.html');
+  const source = read('buty/buty.js');
+  assert.match(html, /id="butyHelp"/);
+  assert.match(html, /id="butySupportIssue"/);
+  assert.match(html, /id="butySupportReport"/);
+  assert.match(html, /id="butySupportCopy"/);
+  assert.match(html, /گزارش به‌صورت خودکار ارسال نمی‌شود/);
+  assert.match(html, /Vision AI/);
+  assert.match(html, /Color Lab/);
+  assert.match(source, /function buildSupportReport\(\)/);
+  assert.match(source, /function copySupportReport\(\)/);
+  assert.match(source, /navigator\.clipboard\.writeText/);
+  assert.doesNotMatch(source, /\/api\/buty\/support/);
+});
