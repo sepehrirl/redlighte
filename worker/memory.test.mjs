@@ -28,6 +28,41 @@ test('explicit Persian fact saves without an AI model and upgrades schema to v4'
  assert.equal(result.action,'created');assert.equal(saved.version,5);assert.equal(saved.memories.length,1);
  assert.equal(saved.memories[0].key,'preference.favorite_color');assert.equal(saved.memories[0].evidence,'رنگ مورد علاقه‌م سبزه');
 });
+test('clear Persian correction updates the canonical memory and retains its prior version',async t=>{
+ const original=globalThis.fetch;let saved;
+ const legacy={version:4,enabled:true,memories:[{id:'old-color',key:'preference.favorite_color',type:'preference',category:'preferences',content:'رنگ مورد علاقه کاربر سبز است',confidence:.98,importance:.9,status:'active',source:{},createdAt:'2026-01-01T00:00:00.000Z',updatedAt:'2026-01-01T00:00:00.000Z'}]};
+ t.after(()=>{globalThis.fetch=original});
+ globalThis.fetch=async(url,options={})=>{
+  if(options.method==='PUT'){const p=JSON.parse(options.body);saved=JSON.parse(Buffer.from(p.content,'base64').toString('utf8'));return new Response('{}',{status:200})}
+  return new Response(JSON.stringify({sha:'old-sha',content:Buffer.from(JSON.stringify(legacy)).toString('base64')}),{status:200,headers:{'Content-Type':'application/json'}});
+ };
+ const result=await extractAndMergeMemory({GITHUB_TOKEN:'test'},'tester','اشتباه گفتم، رنگ مورد علاقه‌م آبیه');
+ assert.equal(result.action,'updated');
+ assert.equal(saved.memories.length,1);
+ assert.match(saved.memories[0].content,/آبیه/);
+ assert.equal(saved.memories[0].versions[0].content,'رنگ مورد علاقه کاربر سبز است');
+ assert.equal(saved.memories[0].category,'preferences');
+});
+
+test('automatic extraction stores its selected nested category and provenance',async t=>{
+ const original=globalThis.fetch;let saved;
+ t.after(()=>{globalThis.fetch=original});
+ globalThis.fetch=async(url,options={})=>{
+  if(options.method==='PUT'){const p=JSON.parse(options.body);saved=JSON.parse(Buffer.from(p.content,'base64').toString('utf8'));return new Response('{}',{status:201})}
+  return new Response('{}',{status:404});
+ };
+ const env={GITHUB_TOKEN:'test',AI:{run:async()=>({response:JSON.stringify({
+  remember:true,key:'project.redlighte',type:'project',category:'projects.redlighte',
+  content:'The user is rebuilding Redlighte.',evidence:'I am rebuilding Redlighte.',
+  confidence:.97,importance:.92
+ })})}};
+ const result=await extractAndMergeMemory(env,'tester','I am rebuilding Redlighte.',['previous context'],'conversation-42');
+ assert.equal(result.action,'created');
+ assert.equal(saved.memories[0].category,'projects.redlighte');
+ assert.equal(saved.memories[0].source.automatic,true);
+ assert.equal(saved.memories[0].source.conversationId,'conversation-42');
+});
+
 test('AI extraction without exact evidence is rejected',async t=>{
  const original=globalThis.fetch;let writes=0;
  t.after(()=>{globalThis.fetch=original});
