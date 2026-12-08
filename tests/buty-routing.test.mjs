@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import vm from 'node:vm';
 
 const read = path => fs.readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 
@@ -23,6 +24,7 @@ test('BUTY frontend verifies the shared Redlighte session and uses its namespace
   assert.match(source, /new AbortController\(\)/);
   assert.match(source, /setTimeout\(/);
   assert.match(source, /AbortError/);
+  assert.doesNotThrow(() => new vm.Script(source));
 });
 
 test('BUTY styles are namespaced and responsive', () => {
