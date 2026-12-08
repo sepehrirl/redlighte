@@ -1,0 +1,65 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+
+const read = path => fs.readFileSync(new URL('../' + path, import.meta.url), 'utf8');
+
+test('BUTY has a dedicated static page and namespaced assets', () => {
+  const html = read('buty/index.html');
+  assert.match(html, /href="\/buty\/buty\.css(?:\?[^"]*)?"/);
+  assert.match(html, /src="\/buty\/buty\.js(?:\?[^"]*)?"/);
+  assert.match(html, /id="butyComposer"/);
+  assert.match(html, /id="butyMessages"/);
+  assert.match(html, /lang="fa"/);
+});
+
+test('BUTY frontend verifies the shared Redlighte session and uses its namespaced API', () => {
+  const source = read('buty/buty.js');
+  assert.match(source, /fetch\('\/api\/auth\/me'/);
+  assert.match(source, /credentials:\s*'include'/);
+  assert.match(source, /\/api\/buty\/chat/);
+  assert.match(read('buty/index.html'), /href="\/account\//);
+  assert.doesNotMatch(source, /localStorage|sessionStorage/);
+  assert.match(source, /new AbortController\(\)/);
+  assert.match(source, /setTimeout\(/);
+  assert.match(source, /AbortError/);
+  assert.doesNotThrow(() => new vm.Script(source));
+});
+
+test('BUTY styles are namespaced and responsive', () => {
+  const css = read('buty/buty.css');
+  assert.match(css, /\.buty-/);
+  assert.match(css, /@media\s*\(max-width:/);
+  assert.match(css, /prefers-reduced-motion/);
+});
+
+test('BUTY app shell exposes accessible desktop and mobile navigation', () => {
+  const html = read('buty/index.html');
+  assert.match(html, /class="buty-skip-link"/);
+  assert.match(html, /aria-label="ناوبری اصلی"/);
+  assert.match(html, /class="buty-bottom-nav"/);
+  assert.match(html, /aria-current="page"/);
+  assert.match(html, /aria-disabled="true"/);
+  assert.match(html, /class="[^"]*buty-app-shell[^"]*"/);
+});
+
+test('BUTY design tokens and controls include responsive, focus, and dark-mode foundations', () => {
+  const css = read('buty/buty.css');
+  for (const token of ['--buty-brand-700', '--buty-brand-600', '--buty-bg', '--buty-surface', '--buty-text', '--buty-border', '--buty-focus', '--buty-space-4']) {
+    assert.ok(css.includes(token), `missing design token: ${token}`);
+  }
+  assert.match(css, /:focus-visible/);
+  assert.match(css, /@media\s*\(max-width:\s*320px\)/);
+  assert.match(css, /prefers-color-scheme:\s*dark/);
+  assert.match(css, /prefers-reduced-motion/);
+});
+
+test('Worker routes only BUTY paths to the dedicated page and handler', () => {
+  const worker = read('worker/index.js');
+  assert.match(worker, /import\s+\{\s*handleButy\s*\}\s+from\s+'\.\/buty\.mjs'/);
+  assert.match(worker, /import\s+core,\s*\{\s*readSession\s*\}\s+from\s+'\.\/index-core\.js'/);
+  assert.match(worker, /url\.pathname===['"]\/buty['"]\s*\|\|\s*url\.pathname===['"]\/buty\/['"]/);
+  assert.match(worker, /url\.pathname\.startsWith\(['"]\/api\/buty\/['"]\)/);
+  assert.match(worker, /handleButy\(request,env,readSession\)/);
+});
