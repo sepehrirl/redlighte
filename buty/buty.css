@@ -157,6 +157,11 @@
 .buty-studio-form input::placeholder{color:var(--buty-text-muted)}
 .buty-studio-submit{min-height:43px;padding:8px 12px;border:0;border-radius:11px;background:linear-gradient(130deg,#b96da7,#8065bd);color:#fff;font-size:11px;font-weight:800;white-space:nowrap;cursor:pointer}
 .buty-studio-submit:disabled{opacity:.55;cursor:not-allowed}
+.buty-product-compare{grid-column:1/-1;display:grid;grid-template-columns:1fr;gap:7px;padding:12px;border:1px solid var(--buty-border);border-radius:13px;background:var(--buty-surface-muted)}
+.buty-product-compare label{font-size:11px;font-weight:800;color:var(--buty-text)}
+.buty-product-compare textarea{width:100%;min-width:0;min-height:96px;padding:9px 11px;border:1px solid var(--buty-border);border-radius:10px;background:var(--buty-surface);color:var(--buty-text);font:inherit;font-size:12px;line-height:1.8;resize:vertical}
+.buty-product-compare textarea:focus-visible{outline:2px solid var(--buty-focus);outline-offset:2px}
+
 .buty-privacy-note{grid-column:1/-1;margin:0;color:var(--buty-text-muted);font-size:10px}
 .buty-message-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
 .buty-message-actions button{min-height:29px;padding:5px 9px;border:1px solid var(--buty-border);border-radius:9px;background:var(--buty-surface);color:var(--buty-text-muted);font-size:10px;cursor:pointer}
