@@ -893,6 +893,8 @@
       if (!card.hidden) visible++;
     });
     $('#butyLearnEmpty').hidden = visible > 0;
+    const count = $('#butyLearnCount');
+    if (count) count.textContent = visible.toLocaleString('fa-IR') + ' راهنما';
   }
 
   $('#butyLearnSearch').addEventListener('input', filterLearnCards);
