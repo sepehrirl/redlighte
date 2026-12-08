@@ -357,3 +357,20 @@ test('BUTY chat history is opt-in, local-only, and supports full conversation ma
   assert.match(source, /history: localState\.historyEnabled \? localState\.history/);
   assert.doesNotMatch(source, /\/api\/buty\/history/);
 });
+
+
+test('BUTY My Space supports local collections for organizing saved ideas', () => {
+  const html = read('buty/index.html');
+  const source = read('buty/buty.js');
+  assert.match(html, /id="butyCollectionForm"/);
+  assert.match(html, /id="butyCollectionName"/);
+  assert.match(html, /id="butyCollectionFilter"/);
+  assert.match(html, /id="butyCollectionList"/);
+  for (const fn of ['createCollection', 'renderCollections', 'renameCollection', 'deleteCollection']) {
+    assert.match(source, new RegExp('function ' + fn + '\\('));
+  }
+  assert.match(source, /collections: localState\.collections/);
+  assert.match(source, /collectionId/);
+  assert.match(source, /localState\.collections\.slice\(0, 20\)/);
+  assert.match(source, /ایده‌ها فقط روی همین دستگاه/);
+});
