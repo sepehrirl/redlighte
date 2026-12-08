@@ -62,12 +62,13 @@
     }
   };
 
-  const state = { sending: false, authenticated: false, mode: 'general', conversation: [], activeHistoryId: null };
+  const state = { sending: false, authenticated: false, mode: 'general', conversation: [], activeHistoryId: null, activeController: null, stopRequested: false };
   const localState = { enabled: false, historyEnabled: false, history: [], collections: [], routines: [], preferences: { colors: '', style: '', fragrance: '' }, saved: [] };
   const form = $('#butyComposer');
   const input = $('#butyInput');
   const messages = $('#butyMessages');
   const sendButton = $('#butySendButton');
+  const stopButton = $('#butyStopButton');
   const count = $('#butyCharCount');
   const chatCard = $('#butyChatCard');
   const loginNotice = $('#butyLoginNotice');
@@ -180,6 +181,8 @@
     sendButton.disabled = value;
     sendButton.textContent = value ? '…' : '↑';
     sendButton.setAttribute('aria-label', value ? 'در حال ارسال' : 'ارسال پیام');
+    stopButton.hidden = !value;
+    stopButton.disabled = !value;
     if (newChatButton) newChatButton.disabled = value;
     if (studioForm) {
       const submit = studioForm.querySelector('button[type="submit"]');
@@ -1190,6 +1193,8 @@
     pending.querySelector('.buty-message-actions')?.remove();
 
     const controller = new AbortController();
+    state.activeController = controller;
+    state.stopRequested = false;
     const timeout = setTimeout(() => controller.abort(), 90000);
     try {
       const response = await fetch('/api/buty/chat', {
@@ -1218,16 +1223,24 @@
       addMessageActions(pending, { copy: true, save: true });
     } catch (error) {
       pending.querySelector('p').textContent = error?.name === 'AbortError'
-        ? 'زمان پاسخ‌گویی تمام شد. می‌تونی دوباره تلاش کنی.'
+        ? (state.stopRequested ? 'پاسخ را متوقف کردی. می‌تونی دوباره تلاش کنی.' : 'زمان پاسخ‌گویی تمام شد. می‌تونی دوباره تلاش کنی.')
         : (error.message || 'ارتباط با BUTY برقرار نشد. دوباره تلاش کن.');
       pending.classList.remove('buty-message-pending');
       pending.classList.add('buty-message-error');
+      if (state.stopRequested) saveCurrentConversation();
       addMessageActions(pending, { retry: () => requestAnswer(pending, mode) });
     } finally {
       clearTimeout(timeout);
+      state.activeController = null;
       setSending(false);
       if (state.authenticated) input.focus();
     }
+  }
+
+  function stopAnswer() {
+    if (!state.sending || !state.activeController) return;
+    state.stopRequested = true;
+    state.activeController.abort();
   }
 
   function sendMessage(value, displayValue) {
@@ -1400,6 +1413,7 @@
       '\nپاسخ را به فارسی روان، مرحله‌ای و بدون قضاوت ارائه بده؛ گزینه‌های ساده و ملایم را در اولویت بگذار.';
   }
 
+  stopButton.addEventListener('click', stopAnswer);
   form.addEventListener('submit', event => {
     event.preventDefault();
     sendMessage(input.value);
