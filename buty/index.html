@@ -8,7 +8,7 @@
   <title>REDLIGHTE BUTY — زیبایی با سلیقه تو</title>
   <link rel="stylesheet" href="/ecosystem-font.css?v=20261203-5">
   <link rel="stylesheet" href="/buty/buty.css?v=20261209-stop1">
-  <script src="/buty/buty.js?v=20261209-stop1" defer></script>
+  <script src="/buty/buty.js?v=20261209-reminders1" defer></script>
   <script type="module" src="/buty/color-lab.mjs?v=20261208-colorlab1"></script>
 </head>
 <body class="buty-page">
@@ -435,7 +435,11 @@
               </select>
               <button type="submit">ساخت برنامه</button>
             </form>
-            <p class="buty-privacy-note">برنامه‌ها کاملاً انتخابی و عمومی‌اند؛ هیچ روتین اجباری یا توصیه درمانی ساخته نمی‌شود. این نسخه یادآور اعلان‌دار ندارد و وضعیت چک‌لیست فقط روی همین دستگاه ذخیره می‌شود.</p>
+            <div class="buty-routine-notifications">
+              <button id="butyRoutineNotifications" type="button">فعال‌کردن اعلان‌های یادآور</button>
+              <p id="butyRoutineReminderStatus" role="status" aria-live="polite">اعلان‌ها خاموش‌اند.</p>
+            </div>
+            <p class="buty-privacy-note">برنامه‌ها کاملاً انتخابی و عمومی‌اند؛ هیچ روتین اجباری یا توصیه درمانی ساخته نمی‌شود. اعلان‌ها فقط وقتی BUTY در مرورگر باز است بررسی می‌شوند؛ با بستن صفحه یا مرورگر، یادآوری اجرا نمی‌شود.</p>
             <div id="butyRoutineList" class="buty-routine-list" aria-live="polite">
               <p class="buty-local-empty">هنوز برنامه‌ای نساخته‌ای.</p>
             </div>
