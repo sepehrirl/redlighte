@@ -192,3 +192,19 @@ test('BUTY Product Guide accepts two separate user-provided ingredient lists for
   assert.match(source, /sendMessage\(buildProductComparisonPrompt\(first, second\)/);
   assert.match(source, /درباره ایمنی قطعی یا اثربخشی پزشکی نتیجه‌گیری نکن/);
 });
+
+
+test('BUTY Makeup Studio collects structured preferences before creating a tailored guide', () => {
+  const html = read('buty/index.html');
+  const source = read('buty/buty.js');
+  assert.match(html, /id="butyMakeupPanel" hidden/);
+  assert.match(html, /id="butyMakeupOccasion"/);
+  assert.match(html, /id="butyMakeupMood"/);
+  assert.match(html, /id="butyMakeupPalette"/);
+  assert.match(html, /id="butyMakeupProducts"/);
+  assert.match(source, /function buildMakeupStudioPrompt\(preferences\)/);
+  assert.match(source, /makeupPanel\.hidden = mode !== 'makeup'/);
+  assert.match(source, /if \(state\.mode === 'makeup'\)/);
+  assert.match(source, /buildMakeupStudioPrompt\(/);
+  assert.match(source, /بدون قضاوت یا تحمیل معیار زیبایی/);
+});
