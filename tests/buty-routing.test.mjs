@@ -89,10 +89,11 @@ test('BUTY client sends in-memory multi-turn context and supports studio switchi
   assert.doesNotMatch(source, /sessionStorage/);
 });
 
-test('BUTY makes text-only image and privacy limits clear', () => {
+test('BUTY distinguishes text AI from local color extraction and discloses privacy limits', () => {
   const html = read('buty/index.html');
-  assert.match(html, /گفت‌وگوی متنی فعال است/);
-  assert.match(html, /تصویر.*مرحله بعد/);
+  assert.match(html, /گفت‌وگوی هوشمند فعلاً متنی است/);
+  assert.match(html, /Color Lab فقط رنگ‌های غالب تصویر را روی دستگاه استخراج می‌کند/);
+  assert.match(html, /تصویر فقط در همین دستگاه پردازش می‌شود/);
   assert.match(html, /فقط برای همین گفت‌وگو/);
 });
 
