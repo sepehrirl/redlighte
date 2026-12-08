@@ -386,7 +386,7 @@ test('BUTY My Space supports user-defined local routines with daily checklist st
   assert.match(html, /id="butyRoutineName"/);
   assert.match(html, /id="butyRoutineTiming"/);
   assert.match(html, /id="butyRoutineList"/);
-  assert.match(html, /یادآور اعلان‌دار در این نسخه فعال نیست/);
+  assert.match(html, /این نسخه یادآور اعلان‌دار ندارد/);
   for (const fn of ['createRoutine', 'renderRoutines', 'addRoutineStep', 'toggleRoutineStep', 'deleteRoutine']) {
     assert.match(source, new RegExp('function ' + fn + '\\('));
   }
@@ -395,4 +395,6 @@ test('BUTY My Space supports user-defined local routines with daily checklist st
   assert.match(source, /steps\.slice\(0, 20\)/);
   assert.match(source, /completedOn/);
   assert.match(source, /getRoutineDateKey\(\)/);
+  assert.match(source, /version: 4/);
+  assert.match(source, /completedOn = checked \? getRoutineDateKey\(\)/);
 });
