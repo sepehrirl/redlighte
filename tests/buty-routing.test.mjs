@@ -161,3 +161,18 @@ test('BUTY Product Guide explains cosmetic labels without diagnosing or claiming
   assert.match(source, /diagnos|تشخیص/i);
   assert.match(source, /qualified health professional/);
 });
+
+
+test('BUTY memory preferences enter the composer only after explicit user action', () => {
+  const html = read('buty/index.html');
+  const source = read('buty/buty.js');
+  assert.match(html, /id="butyUsePreferences"/);
+  assert.match(html, /ترجیحات[\s\S]*?به‌صورت خودکار ارسال نمی‌شود/);
+  assert.match(source, /function buildPreferenceContext\(preferences\)/);
+  assert.match(source, /function applyPreferencesToComposer\(\)/);
+  const apply = source.match(/function applyPreferencesToComposer\(\) \{([\s\S]*?)\n  \}/)?.[1] || '';
+  assert.match(apply, /input\.value\s*=/);
+  assert.match(apply, /input\.dispatchEvent\(new Event\('input'\)\)/);
+  assert.doesNotMatch(apply, /sendMessage|requestAnswer|fetch\(/);
+  assert.match(source, /butyUsePreferences'\)\.addEventListener\('click', applyPreferencesToComposer/);
+});
