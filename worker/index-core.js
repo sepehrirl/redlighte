@@ -439,7 +439,7 @@ async function handleChat(request,env){
       catch(error){console.error(`[${requestId}] MEMORY_SAVE_ERROR`,error)}
     }
     const finalMessage=memoryEvent?.memory?.content
-      ? `${answer.trim()}\n\n🧠 ${memoryEvent.action==='updated'?'Memory updated':'Saved to Memory'} — ${memoryEvent.memory.content}`
+      ? `${answer.trim()}\n\n🧠 ${memoryEvent.action==='review'?'Memory update suggested — awaiting review':memoryEvent.action==='updated'?'Memory updated':'Saved to Memory'} — ${memoryEvent.memory.content}`
       : answer.trim();
 
     const completedMessages=[...history,{role:'assistant',content:finalMessage}];
