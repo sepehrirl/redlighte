@@ -276,7 +276,7 @@
               .slice(0, 20).map(step => ({
                 id: step.id.slice(0, 80),
                 title: step.title.trim().slice(0, 120),
-                completedOn: typeof step.completedOn === 'string' && /^\\d{4}-\\d{2}-\\d{2}$/.test(step.completedOn) ? step.completedOn : ''
+                completedOn: typeof step.completedOn === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(step.completedOn) ? step.completedOn : ''
               })).filter(step => step.title.length > 0) : []
           })).filter(item => item.name.length > 0)
         : [];
@@ -1031,8 +1031,10 @@
     historyPanel.hidden = true;
     localWorkspace.hidden = true;
     renderPreferences();
+    renderCollections();
     renderSavedIdeas();
     renderHistory();
+    renderRoutines();
     showToast('ذخیره‌سازی محلی غیرفعال شد.');
   }
 
