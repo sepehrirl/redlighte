@@ -110,7 +110,7 @@ export async function extractAndMergeMemory(env, username, userMessage, recentMe
 }
 
 function deterministicFallback(text) {
-  text = String(text || '').replace(/^(?:اشتباه گفتم|اصلاح می‌کنم|اصلاحش می‌کنم|در واقع|نه)[،,:\\s]+/u, '').trimStart();
+  text = String(text || '').replace(/^(?:اشتباه گفتم|اصلاح می‌کنم|اصلاحش می‌کنم|در واقع|نه)[،,:]?/u, '').trimStart();
   let m;
   m = text.match(/^(?:اسمم|اسم من|نامم|نام من)\s*(?:این(?:ه|ه که)|:)?\s*(.+)$/u);
   if (m) return make('profile.name', 'profile', `User's name is ${clean(m[1])}.`);
