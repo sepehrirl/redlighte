@@ -43,7 +43,7 @@ export function normalizeAdaptiveProfile(value, now = Date.now()) {
   const observations = Array.isArray(value?.observations)
     ? value.observations.filter(item => {
         if (!item || !PROFILE_KINDS.has(item.kind)) return false;
-        if (!safeKey(item.key) || !safeValue(item.value)) return false;
+        if (!safeKey(item.key) || (item.kind === 'style' && !STYLE_KEYS.has(item.key)) || !safeValue(item.value)) return false;
         if (!Number.isFinite(Number(item.confidence)) || Number(item.confidence) < 0.65) return false;
         if (typeof item.conversationId !== 'string' || !item.conversationId) return false;
         const observedAt = Date.parse(item.observedAt || '');
