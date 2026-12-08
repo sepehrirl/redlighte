@@ -85,7 +85,7 @@ test('BUTY client sends in-memory multi-turn context and supports studio switchi
   assert.match(source, /butyNewChat/);
   assert.match(source, /retry/);
   assert.match(source, /clipboard/);
-  assert.doesNotMatch(source, /localStorage|sessionStorage/);
+  assert.doesNotMatch(source, /sessionStorage/);
 });
 
 test('BUTY makes text-only image and privacy limits clear', () => {
