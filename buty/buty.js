@@ -314,7 +314,7 @@
             id: item.id.slice(0, 80),
             name: item.name.trim().replace(/\s+/g, ' ').slice(0, 40),
             timing: ['morning', 'evening', 'event', 'anytime'].includes(item.timing) ? item.timing : 'anytime',
-            reminderTime: typeof item.reminderTime === 'string' && /^\\d{2}:\\d{2}$/.test(item.reminderTime) ? item.reminderTime : '',
+            reminderTime: typeof item.reminderTime === 'string' && /^\d{2}:\d{2}$/.test(item.reminderTime) ? item.reminderTime : '',
             lastNotifiedOn: typeof item.lastNotifiedOn === 'string' ? item.lastNotifiedOn : '',
             createdAt: typeof item.createdAt === 'string' ? item.createdAt : '',
             steps: Array.isArray(item.steps) ? item.steps.filter(step => step && typeof step.id === 'string' && typeof step.title === 'string')
@@ -794,7 +794,7 @@
     const routine = localState.routines.find(item => item.id === id);
     if (!routine) return;
     const previous = routine.reminderTime || '';
-    routine.reminderTime = /^\\d{2}:\\d{2}$/.test(time) ? time : '';
+    routine.reminderTime = /^\d{2}:\d{2}$/.test(time) ? time : '';
     if (persistLocalData()) {
       renderRoutines();
       scheduleRoutineReminders();
