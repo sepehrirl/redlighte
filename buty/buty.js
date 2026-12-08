@@ -63,7 +63,7 @@
   };
 
   const state = { sending: false, authenticated: false, mode: 'general', conversation: [], activeHistoryId: null };
-  const localState = { enabled: false, historyEnabled: false, history: [], preferences: { colors: '', style: '', fragrance: '' }, saved: [] };
+  const localState = { enabled: false, historyEnabled: false, history: [], collections: [], preferences: { colors: '', style: '', fragrance: '' }, saved: [] };
   const form = $('#butyComposer');
   const input = $('#butyInput');
   const messages = $('#butyMessages');
@@ -103,6 +103,10 @@
   const historyFilter = $('#butyHistoryFilter');
   const historyList = $('#butyHistoryList');
   const historyCount = $('#butyHistoryCount');
+  const collectionForm = $('#butyCollectionForm');
+  const collectionName = $('#butyCollectionName');
+  const collectionFilter = $('#butyCollectionFilter');
+  const collectionList = $('#butyCollectionList');
 
   function showToast(message) {
     toast.textContent = message;
@@ -236,7 +240,7 @@
   }
 
   function emptyLocalData() {
-    return { preferences: { colors: '', style: '', fragrance: '' }, saved: [], historyEnabled: false, history: [] };
+    return { preferences: { colors: '', style: '', fragrance: '' }, saved: [], historyEnabled: false, history: [], collections: [] };
   }
 
   function loadLocalData() {
@@ -249,11 +253,21 @@
         style: typeof preferences.style === 'string' ? preferences.style.slice(0, 40) : '',
         fragrance: typeof preferences.fragrance === 'string' ? preferences.fragrance.slice(0, 40) : ''
       };
+      localState.collections = Array.isArray(parsed.collections)
+        ? parsed.collections.filter(item => item && typeof item.id === 'string' && typeof item.name === 'string')
+          .slice(0, 20).map(item => ({
+            id: item.id.slice(0, 80),
+            name: item.name.trim().replace(/\s+/g, ' ').slice(0, 32),
+            createdAt: typeof item.createdAt === 'string' ? item.createdAt : ''
+          })).filter(item => item.name.length > 0)
+        : [];
+      const collectionIds = new Set(localState.collections.map(item => item.id));
       localState.saved = Array.isArray(parsed.saved)
         ? parsed.saved.filter(item => item && typeof item.content === 'string').slice(0, 50).map(item => ({
           id: String(item.id || Date.now()),
           content: item.content.slice(0, 4000),
-          savedAt: typeof item.savedAt === 'string' ? item.savedAt : ''
+          savedAt: typeof item.savedAt === 'string' ? item.savedAt : '',
+          collectionId: typeof item.collectionId === 'string' && collectionIds.has(item.collectionId) ? item.collectionId : ''
         }))
         : [];
       localState.historyEnabled = parsed.historyEnabled === true;
@@ -279,9 +293,10 @@
     if (!localState.enabled) return false;
     try {
       localStorage.setItem(LOCAL_DATA_KEY, JSON.stringify({
-        version: 2,
+        version: 3,
         preferences: localState.preferences,
         saved: localState.saved.slice(0, 50),
+        collections: localState.collections.slice(0, 20),
         historyEnabled: localState.historyEnabled,
         history: localState.historyEnabled ? localState.history.slice(0, 30) : []
       }));
@@ -475,31 +490,197 @@
 
   function renderSavedIdeas() {
     savedIdeas.replaceChildren();
-    savedCount.textContent = localState.saved.length.toLocaleString('fa-IR') + ' مورد';
-    if (!localState.saved.length) {
+    const filter = collectionFilter.value || 'all';
+    const visibleItems = localState.saved.filter(item =>
+      filter === 'all' || (filter === 'none' ? !item.collectionId : item.collectionId === filter)
+    );
+    savedCount.textContent = (filter === 'all'
+      ? localState.saved.length
+      : visibleItems.length).toLocaleString('fa-IR') + ' مورد';
+    if (!visibleItems.length) {
       const empty = document.createElement('p');
       empty.className = 'buty-local-empty';
-      empty.textContent = 'هنوز ایده‌ای ذخیره نکرده‌ای. می‌توانی پاسخ‌های BUTY را به این بخش اضافه کنی.';
+      empty.textContent = localState.saved.length
+        ? 'در این مجموعه هنوز ایده‌ای نیست.'
+        : 'هنوز ایده‌ای ذخیره نکرده‌ای. می‌توانی پاسخ‌های BUTY را به این بخش اضافه کنی.';
       savedIdeas.append(empty);
       return;
     }
-    localState.saved.forEach(item => {
+    visibleItems.forEach(item => {
       const card = document.createElement('article');
       card.className = 'buty-saved-item';
       const paragraph = document.createElement('p');
       paragraph.textContent = item.content;
+      const move = document.createElement('select');
+      move.setAttribute('aria-label', 'انتقال ایده به مجموعه');
+      const noCollection = document.createElement('option');
+      noCollection.value = '';
+      noCollection.textContent = 'بدون مجموعه';
+      move.append(noCollection);
+      localState.collections.forEach(collection => {
+        const option = document.createElement('option');
+        option.value = collection.id;
+        option.textContent = collection.name;
+        move.append(option);
+      });
+      move.value = item.collectionId || '';
+      move.addEventListener('change', () => {
+        const previous = item.collectionId || '';
+        item.collectionId = move.value;
+        if (persistLocalData()) {
+          renderCollections();
+          renderSavedIdeas();
+        } else {
+          item.collectionId = previous;
+          move.value = previous;
+        }
+      });
       const remove = document.createElement('button');
       remove.type = 'button';
       remove.textContent = 'حذف';
       remove.setAttribute('aria-label', 'حذف ایده ذخیره‌شده');
       remove.addEventListener('click', () => {
+        const previous = localState.saved;
         localState.saved = localState.saved.filter(saved => saved.id !== item.id);
-        persistLocalData();
-        renderSavedIdeas();
+        if (persistLocalData()) {
+          renderCollections();
+          renderSavedIdeas();
+        } else {
+          localState.saved = previous;
+        }
       });
-      card.append(paragraph, remove);
+      card.append(paragraph, move, remove);
       savedIdeas.append(card);
     });
+  }
+
+  function renderCollections() {
+    const selected = collectionFilter.value || 'all';
+    collectionFilter.replaceChildren();
+    const options = [
+      { value: 'all', label: 'همه ایده‌ها' },
+      { value: 'none', label: 'بدون مجموعه' },
+      ...localState.collections.map(item => ({ value: item.id, label: item.name }))
+    ];
+    options.forEach(item => {
+      const option = document.createElement('option');
+      option.value = item.value;
+      option.textContent = item.label;
+      collectionFilter.append(option);
+    });
+    collectionFilter.value = options.some(item => item.value === selected) ? selected : 'all';
+
+    collectionList.replaceChildren();
+    if (!localState.collections.length) {
+      const empty = document.createElement('p');
+      empty.className = 'buty-local-empty';
+      empty.textContent = 'هنوز مجموعه‌ای نساخته‌ای.';
+      collectionList.append(empty);
+      return;
+    }
+    localState.collections.forEach(collection => {
+      const card = document.createElement('article');
+      card.className = 'buty-collection-item';
+      const title = document.createElement('strong');
+      title.textContent = collection.name;
+      const count = document.createElement('span');
+      count.textContent = localState.saved.filter(item => item.collectionId === collection.id).length.toLocaleString('fa-IR') + ' ایده';
+      const actions = document.createElement('div');
+      actions.className = 'buty-collection-actions';
+      const show = document.createElement('button');
+      show.type = 'button';
+      show.textContent = 'نمایش';
+      show.addEventListener('click', () => {
+        collectionFilter.value = collection.id;
+        renderSavedIdeas();
+        savedIdeas.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      });
+      const rename = document.createElement('button');
+      rename.type = 'button';
+      rename.textContent = 'تغییر نام';
+      rename.addEventListener('click', () => renameCollection(collection.id));
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.textContent = 'حذف';
+      remove.addEventListener('click', () => deleteCollection(collection.id));
+      actions.append(show, rename, remove);
+      card.append(title, count, actions);
+      collectionList.append(card);
+    });
+  }
+
+  function createCollection(event) {
+    event.preventDefault();
+    if (!localState.enabled) return;
+    const name = collectionName.value.trim().replace(/\s+/g, ' ').slice(0, 32);
+    if (name.length < 2) {
+      showToast('نام مجموعه باید دست‌کم دو نویسه باشد.');
+      return;
+    }
+    if (localState.collections.length >= 20) {
+      showToast('حداکثر ۲۰ مجموعه می‌توانی بسازی.');
+      return;
+    }
+    if (localState.collections.some(item => item.name.toLocaleLowerCase('fa-IR') === name.toLocaleLowerCase('fa-IR'))) {
+      showToast('مجموعه‌ای با این نام وجود دارد.');
+      return;
+    }
+    const previous = localState.collections;
+    const collection = {
+      id: (typeof crypto !== 'undefined' && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now()),
+      name,
+      createdAt: new Date().toISOString()
+    };
+    localState.collections = [...localState.collections, collection];
+    if (persistLocalData()) {
+      collectionName.value = '';
+      renderCollections();
+      collectionFilter.value = collection.id;
+      renderSavedIdeas();
+      showToast('مجموعه تازه ساخته شد.');
+    } else {
+      localState.collections = previous;
+    }
+  }
+
+  function renameCollection(id) {
+    const collection = localState.collections.find(item => item.id === id);
+    if (!collection) return;
+    const nextName = window.prompt('نام تازه مجموعه را وارد کن:', collection.name);
+    if (typeof nextName !== 'string') return;
+    const name = nextName.trim().replace(/\s+/g, ' ').slice(0, 32);
+    if (name.length < 2) {
+      showToast('نام مجموعه باید دست‌کم دو نویسه باشد.');
+      return;
+    }
+    if (localState.collections.some(item => item.id !== id && item.name.toLocaleLowerCase('fa-IR') === name.toLocaleLowerCase('fa-IR'))) {
+      showToast('مجموعه‌ای با این نام وجود دارد.');
+      return;
+    }
+    const previous = collection.name;
+    collection.name = name;
+    if (persistLocalData()) renderCollections();
+    else collection.name = previous;
+  }
+
+  function deleteCollection(id) {
+    const collection = localState.collections.find(item => item.id === id);
+    if (!collection || !window.confirm('مجموعه «' + collection.name + '» حذف شود؟ ایده‌های داخل آن به «بدون مجموعه» منتقل می‌شوند.')) return;
+    const previousCollections = localState.collections;
+    const previousSaved = localState.saved;
+    localState.collections = localState.collections.filter(item => item.id !== id);
+    localState.saved = localState.saved.map(item => item.collectionId === id ? { ...item, collectionId: '' } : item);
+    if (collectionFilter.value === id) collectionFilter.value = 'all';
+    if (persistLocalData()) {
+      renderCollections();
+      renderSavedIdeas();
+      showToast('مجموعه حذف شد؛ ایده‌ها باقی ماندند.');
+    } else {
+      localState.collections = previousCollections;
+      localState.saved = previousSaved;
+      renderCollections();
+      renderSavedIdeas();
+    }
   }
 
   function renderPreferences() {
@@ -574,13 +755,16 @@
     const idea = String(value || '').trim().slice(0, 4000);
     if (!idea) return;
     const previous = localState.saved.slice();
+    const selectedCollection = collectionFilter.value;
     localState.saved.unshift({
       id: (typeof crypto !== 'undefined' && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now()),
       content: idea,
-      savedAt: new Date().toISOString()
+      savedAt: new Date().toISOString(),
+      collectionId: localState.collections.some(item => item.id === selectedCollection) ? selectedCollection : ''
     });
     localState.saved = localState.saved.slice(0, 50);
     if (persistLocalData()) {
+      renderCollections();
       renderSavedIdeas();
       showToast('ایده به فضای شخصی اضافه شد.');
     } else {
@@ -647,6 +831,7 @@
         exportedAt: new Date().toISOString(),
         preferences: localState.preferences,
         saved: localState.saved,
+        collections: localState.collections,
         historyEnabled: localState.historyEnabled,
         history: localState.historyEnabled ? localState.history : []
       }, null, 2)], { type: 'application/json' });
@@ -688,6 +873,7 @@
       historyConsent.checked = localState.historyEnabled;
       historyPanel.hidden = !localState.historyEnabled;
       renderPreferences();
+      renderCollections();
       renderSavedIdeas();
       renderHistory();
     } catch {
@@ -1140,6 +1326,8 @@
   historySearch.addEventListener('input', renderHistory);
   historyFilter.addEventListener('change', renderHistory);
   preferencesForm.addEventListener('submit', saveLocalPreferences);
+  collectionForm.addEventListener('submit', createCollection);
+  collectionFilter.addEventListener('change', renderSavedIdeas);
   $('#butyExportLocalData').addEventListener('click', exportLocalData);
   $('#butyDeleteLocalData').addEventListener('click', deleteLocalData);
   $('#butyUsePreferences').addEventListener('click', applyPreferencesToComposer);
