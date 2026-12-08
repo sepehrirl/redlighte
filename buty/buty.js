@@ -184,6 +184,20 @@
     loginNotice.hidden = state.authenticated;
   }
 
+  function getConversationContext() {
+    const recent = state.conversation.slice(-16);
+    const context = [];
+    let total = 0;
+    for (let index = recent.length - 1; index >= 0; index--) {
+      const item = recent[index];
+      if (total + item.content.length > 18000) break;
+      context.unshift(item);
+      total += item.content.length;
+    }
+    while (context.length && context[0].role !== 'user') context.shift();
+    return context;
+  }
+
   async function requestAnswer(pending, mode) {
     if (!state.authenticated || state.sending) return;
     setSending(true);
@@ -199,7 +213,7 @@
         method: 'POST',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ messages: state.conversation.slice(-16), mode }),
+        body: JSON.stringify({ messages: getConversationContext(), mode }),
         signal: controller.signal
       });
       const payload = await response.json().catch(() => ({}));
