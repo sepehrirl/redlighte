@@ -51,7 +51,7 @@ body.buty-page{margin:0;min-height:100vh;background:radial-gradient(ellipse at 8
 .buty-message-label{font:800 9px/1.4 Inter,Arial,sans-serif;letter-spacing:.1em;color:#b184c0}
 .buty-message-user .buty-message-label{color:#a87fae}
 .buty-prompts{display:flex;flex-wrap:wrap;gap:8px;padding:0 0 17px}
-.buty-prompts button{padding:8px 12px;border:1px solid rgba(184,151,206,.22);border-radius:99px;background:#fff9ff;color:#927ba1;font:700 10px/1.5 inherit;cursor:pointer;transition:transform .2s,border-color .2s}
+.buty-prompts button{padding:8px 12px;border:1px solid rgba(184,151,206,.22);border-radius:99px;background:#fff9ff;color:#927ba1;font:inherit;font-size:10px;font-weight:700;line-height:1.5;cursor:pointer;transition:transform .2s,border-color .2s}
 .buty-prompts button:hover{transform:translateY(-2px);border-color:#d6a8d7}
 .buty-composer{display:flex;align-items:end;gap:10px;padding:10px;border:1px solid rgba(190,157,211,.25);border-radius:18px;background:rgba(255,255,255,.9);box-shadow:0 8px 25px rgba(150,112,171,.07)}
 .buty-composer textarea{flex:1;min-width:0;max-height:150px;resize:vertical;border:0;outline:0;background:transparent;color:var(--buty-ink);font:inherit;font-size:13px;line-height:1.8}
