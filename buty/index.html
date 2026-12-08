@@ -7,8 +7,8 @@
   <meta name="description" content="REDLIGHTE BUTY — راهنمای هوشمند زیبایی، آرایش، ناخن و مو">
   <title>REDLIGHTE BUTY — زیبایی با سلیقه تو</title>
   <link rel="stylesheet" href="/ecosystem-font.css?v=20261203-5">
-  <link rel="stylesheet" href="/buty/buty.css?v=20261208-makeup1">
-  <script src="/buty/buty.js?v=20261208-makeup1" defer></script>
+  <link rel="stylesheet" href="/buty/buty.css?v=20261208-nails1">
+  <script src="/buty/buty.js?v=20261208-nails1" defer></script>
 </head>
 <body class="buty-page">
   <a class="buty-skip-link" href="#butyMain">رفتن به محتوای اصلی</a>
@@ -109,6 +109,30 @@
                 <input id="butyMakeupPalette" maxlength="120" placeholder="مثلاً یاسی، قهوه‌ای و صورتی…">
                 <label for="butyMakeupProducts">محصولاتی که در اختیار داری (اختیاری)</label>
                 <input id="butyMakeupProducts" maxlength="250" placeholder="مثلاً مرطوب‌کننده، رژلب و ریمل…">
+              </div>
+              <div class="buty-product-compare" id="butyNailPanel" hidden>
+                <label for="butyNailOccasion">موقعیت یا مناسبت</label>
+                <select id="butyNailOccasion">
+                  <option value="">هنوز مشخص نیست</option>
+                  <option value="everyday">روزمره</option>
+                  <option value="event">مهمانی یا دورهمی</option>
+                  <option value="formal">موقعیت رسمی</option>
+                  <option value="seasonal">حال‌وهوای فصلی</option>
+                </select>
+                <label for="butyNailStyle">سبک طراحی دلخواه</label>
+                <select id="butyNailStyle">
+                  <option value="">انتخاب با BUTY</option>
+                  <option value="minimal">مینیمال</option>
+                  <option value="french">فرنچ</option>
+                  <option value="floral">گل‌دار</option>
+                  <option value="geometric">هندسی</option>
+                  <option value="abstract">انتزاعی</option>
+                  <option value="playful">فانتزی و بازیگوش</option>
+                </select>
+                <label for="butyNailPalette">رنگ‌های مورد علاقه (اختیاری)</label>
+                <input id="butyNailPalette" maxlength="120" placeholder="مثلاً سفید، یاسی و نقره‌ای…">
+                <label for="butyNailDetails">جزئیات یا طرحی که در ذهن داری (اختیاری)</label>
+                <textarea id="butyNailDetails" rows="3" maxlength="300" placeholder="هر ایده‌ای داری اینجا بنویس…"></textarea>
               </div>
               <button id="butyStudioSubmit" type="submit" class="buty-studio-submit">ساخت راهنما <span aria-hidden="true">←</span></button>
             </form>
