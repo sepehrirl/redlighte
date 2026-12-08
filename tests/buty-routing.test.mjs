@@ -398,3 +398,17 @@ test('BUTY My Space supports user-defined local routines with daily checklist st
   assert.match(source, /version: 4/);
   assert.match(source, /completedOn = checked \? getRoutineDateKey\(\)/);
 });
+
+
+test('BUTY Discover filters guides by topic and learning level', () => {
+  const html = read('buty/index.html');
+  const source = read('buty/buty.js');
+  for (const level of ['all', 'beginner', 'intermediate', 'advanced']) {
+    assert.match(html, new RegExp('data-buty-level-filter="' + level + '"'));
+  }
+  assert.match(html, /data-buty-filter="products"/);
+  assert.match(html, /data-buty-level="advanced"/);
+  assert.match(source, /const activeLevel = document\.querySelector\('\[data-buty-level-filter/);
+  assert.match(source, /const matchesLevel = activeLevel === 'all'/);
+  assert.match(source, /matchesCategory && matchesLevel && matchesQuery/);
+});
