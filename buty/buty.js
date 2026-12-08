@@ -271,7 +271,7 @@
     const idea = String(value || '').trim().slice(0, 4000);
     if (!idea) return;
     localState.saved.unshift({
-      id: crypto.randomUUID(),
+      id: (typeof crypto !== 'undefined' && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now()),
       content: idea,
       savedAt: new Date().toISOString()
     });
@@ -279,6 +279,15 @@
     if (persistLocalData()) {
       renderSavedIdeas();
       showToast('ایده به فضای شخصی اضافه شد.');
+    }
+  }
+
+  function clearLocalStorage() {
+    try {
+      localStorage.removeItem(LOCAL_CONSENT_KEY);
+      localStorage.removeItem(LOCAL_DATA_KEY);
+    } catch {
+      showToast('پاک‌سازی خودکار ممکن نشد؛ تنظیمات ذخیره‌سازی مرورگر را بررسی کن.');
     }
   }
 
@@ -302,8 +311,7 @@
       localConsent.checked = true;
       return;
     }
-    localStorage.removeItem(LOCAL_CONSENT_KEY);
-    localStorage.removeItem(LOCAL_DATA_KEY);
+    clearLocalStorage();
     localState.enabled = false;
     Object.assign(localState, emptyLocalData());
     localWorkspace.hidden = true;
@@ -320,7 +328,7 @@
     link.href = url;
     link.download = 'my-buty-data.json';
     link.click();
-    URL.revokeObjectURL(url);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
     showToast('خروجی داده‌ها آماده شد.');
   }
 
