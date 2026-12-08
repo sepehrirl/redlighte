@@ -111,6 +111,11 @@
   const routineName = $('#butyRoutineName');
   const routineTiming = $('#butyRoutineTiming');
   const routineList = $('#butyRoutineList');
+  const supportForm = $('#butySupportForm');
+  const supportIssue = $('#butySupportIssue');
+  const supportOutput = $('#butySupportOutput');
+  const supportReport = $('#butySupportReport');
+  const supportCopy = $('#butySupportCopy');
 
   function showToast(message) {
     toast.textContent = message;
@@ -1535,6 +1540,38 @@
     });
   }
 
+  function buildSupportReport() {
+    const issue = supportIssue.value.trim().slice(0, 1000);
+    if (issue.length < 8) {
+      showToast('برای گزارش، دست‌کم چند کلمه درباره مشکل بنویس.');
+      supportIssue.focus();
+      return;
+    }
+    supportReport.value = [
+      'REDLIGHTE BUTY — گزارش مشکل',
+      'نسخه رابط: 2026-12-09',
+      '',
+      'شرح مشکل:',
+      issue,
+      '',
+      'این گزارش به‌صورت دستی ساخته شده است؛ تاریخچه گفتگو، تصویر و اطلاعات حساب در آن درج نشده‌اند.'
+    ].join('\n');
+    supportOutput.hidden = false;
+    showToast('گزارش آماده شد؛ پیش از ارسال آن را بررسی کن.');
+  }
+
+  async function copySupportReport() {
+    if (!supportReport.value.trim()) return;
+    try {
+      await navigator.clipboard.writeText(supportReport.value);
+      showToast('گزارش کپی شد.');
+    } catch {
+      supportReport.focus();
+      supportReport.select();
+      showToast('کپی خودکار در دسترس نیست؛ متن انتخاب شد تا دستی کپی کنی.');
+    }
+  }
+
   function filterLearnCards() {
     const query = $('#butyLearnSearch').value.trim().toLocaleLowerCase('fa-IR');
     const activeFilter = document.querySelector('[data-buty-filter][aria-pressed="true"]')?.dataset.butyFilter || 'all';
@@ -1576,6 +1613,11 @@
   collectionForm.addEventListener('submit', createCollection);
   collectionFilter.addEventListener('change', renderSavedIdeas);
   routineForm.addEventListener('submit', createRoutine);
+  supportForm.addEventListener('submit', event => {
+    event.preventDefault();
+    buildSupportReport();
+  });
+  supportCopy.addEventListener('click', copySupportReport);
   $('#butyExportLocalData').addEventListener('click', exportLocalData);
   $('#butyDeleteLocalData').addEventListener('click', deleteLocalData);
   $('#butyUsePreferences').addEventListener('click', applyPreferencesToComposer);
