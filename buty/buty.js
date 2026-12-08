@@ -81,6 +81,7 @@
   const nailPanel = $('#butyNailPanel');
   const skinPanel = $('#butySkinPanel');
   const hairPanel = $('#butyHairPanel');
+  const stylePanel = $('#butyStylePanel');
   const productA = $('#butyProductA');
   const productB = $('#butyProductB');
   const studioSubmit = $('#butyStudioSubmit');
@@ -176,6 +177,11 @@
     nailPanel.hidden = true;
     skinPanel.hidden = true;
     hairPanel.hidden = true;
+    stylePanel.hidden = true;
+    $('#butyStyleOccasion').value = '';
+    $('#butyStyleMood').value = '';
+    $('#butyStyleColors').value = '';
+    $('#butyStyleItems').value = '';
     $('#butyHairLength').value = '';
     $('#butyHairTexture').value = '';
     $('#butyHairGoal').value = 'everyday';
@@ -453,14 +459,16 @@
     const nailMode = mode === 'nails';
     const skinMode = mode === 'skin';
     const hairMode = mode === 'hair';
+    const styleMode = mode === 'style';
     productComparePanel.hidden = mode !== 'products';
     makeupPanel.hidden = mode !== 'makeup';
     nailPanel.hidden = mode !== 'nails';
     skinPanel.hidden = mode !== 'skin';
     hairPanel.hidden = mode !== 'hair';
-    studioDetailsLabel.hidden = productMode || makeupMode || nailMode || skinMode || hairMode;
-    studioDetails.hidden = productMode || makeupMode || nailMode || skinMode || hairMode;
-    studioSubmit.firstChild.textContent = productMode ? 'مقایسه ترکیبات ' : (makeupMode ? 'ساخت ایده آرایش ' : (nailMode ? 'ساخت ایده ناخن ' : (skinMode ? 'ساخت راهنمای مراقبت ' : (hairMode ? 'ساخت راهنمای مو ' : 'ساخت راهنما '))));
+    stylePanel.hidden = mode !== 'style';
+    studioDetailsLabel.hidden = productMode || makeupMode || nailMode || skinMode || hairMode || styleMode;
+    studioDetails.hidden = productMode || makeupMode || nailMode || skinMode || hairMode || styleMode;
+    studioSubmit.firstChild.textContent = productMode ? 'مقایسه ترکیبات ' : (makeupMode ? 'ساخت ایده آرایش ' : (nailMode ? 'ساخت ایده ناخن ' : (skinMode ? 'ساخت راهنمای مراقبت ' : (hairMode ? 'ساخت راهنمای مو ' : (styleMode ? 'ساخت ایده استایل ' : 'ساخت راهنما ')))));
     chatMode.textContent = studio.title;
     chatTitle.textContent = mode === 'general' ? 'از چی شروع کنیم؟' : studio.title;
     studioPanel.hidden = mode === 'general';
@@ -563,6 +571,31 @@
     const pending = appendMessage('assistant', 'دارم به پرسشت فکر می‌کنم…');
     pending.classList.add('buty-message-pending');
     requestAnswer(pending, state.mode);
+  }
+
+  function buildStyleStudioPrompt(preferences) {
+    const occasionLabels = {
+      everyday: 'روزمره',
+      school: 'مدرسه یا دانشگاه',
+      casual: 'دورهمی دوستانه',
+      event: 'مهمانی یا مناسبت',
+      formal: 'موقعیت رسمی'
+    };
+    const moodLabels = {
+      casual: 'راحت و روزمره',
+      classic: 'کلاسیک',
+      minimal: 'مینیمال',
+      colorful: 'رنگی و شاد',
+      creative: 'خلاقانه'
+    };
+    const details = [];
+    if (occasionLabels[preferences.occasion]) details.push('موقعیت: ' + occasionLabels[preferences.occasion]);
+    if (moodLabels[preferences.mood]) details.push('حال‌وهوا: ' + moodLabels[preferences.mood]);
+    if (preferences.colors) details.push('رنگ‌های دلخواه: ' + preferences.colors);
+    if (preferences.items) details.push('لباس‌ها و اکسسوری‌های در دسترس: ' + preferences.items);
+    const context = details.length ? details.join('؛ ') : 'چند ترکیب رنگ و ایده پوشش ساده پیشنهاد بده.';
+    return buildStudioPrompt('style', context) +
+      '\nایده‌ها را بر اساس سلیقه، موقعیت و اقلام در دسترس ارائه بده؛ بدون قضاوت اندام، سایز یا ظاهر و بدون تحمیل استاندارد پوشش.';
   }
 
   function buildHairStudioPrompt(preferences) {
@@ -694,6 +727,20 @@
 
   studioForm.addEventListener('submit', event => {
     event.preventDefault();
+    if (state.mode === 'style') {
+      const preferences = {
+        occasion: $('#butyStyleOccasion').value,
+        mood: $('#butyStyleMood').value,
+        colors: $('#butyStyleColors').value.trim().slice(0, 140),
+        items: $('#butyStyleItems').value.trim().slice(0, 400)
+      };
+      sendMessage(buildStyleStudioPrompt(preferences), 'درخواست ایده استایل و رنگ');
+      $('#butyStyleOccasion').value = '';
+      $('#butyStyleMood').value = '';
+      $('#butyStyleColors').value = '';
+      $('#butyStyleItems').value = '';
+      return;
+    }
     if (state.mode === 'hair') {
       const preferences = {
         length: $('#butyHairLength').value,
