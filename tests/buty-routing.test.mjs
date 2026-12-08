@@ -239,3 +239,18 @@ test('BUTY Skin Care Studio stays educational and avoids diagnosis or treatment 
   assert.match(source, /بدون تشخیص بیماری، تجویز دارو یا برنامه درمانی/);
   assert.match(source, /اطلاعات عمومی و ملایم/);
 });
+
+
+test('BUTY Hair Studio collects optional styling preferences without medical claims', () => {
+  const html = read('buty/index.html');
+  const source = read('buty/buty.js');
+  assert.match(html, /id="butyHairPanel" hidden/);
+  assert.match(html, /id="butyHairLength"/);
+  assert.match(html, /id="butyHairTexture"/);
+  assert.match(html, /id="butyHairGoal"/);
+  assert.match(html, /id="butyHairTools"/);
+  assert.match(source, /function buildHairStudioPrompt\(preferences\)/);
+  assert.match(source, /hairPanel\.hidden = mode !== 'hair'/);
+  assert.match(source, /if \(state\.mode === 'hair'\)/);
+  assert.match(source, /بدون تشخیص ریزش یا مشکل پزشکی/);
+});
