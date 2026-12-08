@@ -82,6 +82,7 @@
   const skinPanel = $('#butySkinPanel');
   const hairPanel = $('#butyHairPanel');
   const stylePanel = $('#butyStylePanel');
+  const fragrancePanel = $('#butyFragrancePanel');
   const productA = $('#butyProductA');
   const productB = $('#butyProductB');
   const studioSubmit = $('#butyStudioSubmit');
@@ -178,6 +179,11 @@
     skinPanel.hidden = true;
     hairPanel.hidden = true;
     stylePanel.hidden = true;
+    fragrancePanel.hidden = true;
+    $('#butyFragranceFamily').value = '';
+    $('#butyFragranceIntensity').value = 'light';
+    $('#butyFragranceOccasion').value = '';
+    $('#butyFragranceNotes').value = '';
     $('#butyStyleOccasion').value = '';
     $('#butyStyleMood').value = '';
     $('#butyStyleColors').value = '';
@@ -460,15 +466,17 @@
     const skinMode = mode === 'skin';
     const hairMode = mode === 'hair';
     const styleMode = mode === 'style';
+    const fragranceMode = mode === 'fragrance';
     productComparePanel.hidden = mode !== 'products';
     makeupPanel.hidden = mode !== 'makeup';
     nailPanel.hidden = mode !== 'nails';
     skinPanel.hidden = mode !== 'skin';
     hairPanel.hidden = mode !== 'hair';
     stylePanel.hidden = mode !== 'style';
-    studioDetailsLabel.hidden = productMode || makeupMode || nailMode || skinMode || hairMode || styleMode;
-    studioDetails.hidden = productMode || makeupMode || nailMode || skinMode || hairMode || styleMode;
-    studioSubmit.firstChild.textContent = productMode ? 'مقایسه ترکیبات ' : (makeupMode ? 'ساخت ایده آرایش ' : (nailMode ? 'ساخت ایده ناخن ' : (skinMode ? 'ساخت راهنمای مراقبت ' : (hairMode ? 'ساخت راهنمای مو ' : (styleMode ? 'ساخت ایده استایل ' : 'ساخت راهنما ')))));
+    fragrancePanel.hidden = mode !== 'fragrance';
+    studioDetailsLabel.hidden = productMode || makeupMode || nailMode || skinMode || hairMode || styleMode || fragranceMode;
+    studioDetails.hidden = productMode || makeupMode || nailMode || skinMode || hairMode || styleMode || fragranceMode;
+    studioSubmit.firstChild.textContent = productMode ? 'مقایسه ترکیبات ' : (makeupMode ? 'ساخت ایده آرایش ' : (nailMode ? 'ساخت ایده ناخن ' : (skinMode ? 'ساخت راهنمای مراقبت ' : (hairMode ? 'ساخت راهنمای مو ' : (styleMode ? 'ساخت ایده استایل ' : (fragranceMode ? 'ساخت راهنمای رایحه ' : 'ساخت راهنما '))))));
     chatMode.textContent = studio.title;
     chatTitle.textContent = mode === 'general' ? 'از چی شروع کنیم؟' : studio.title;
     studioPanel.hidden = mode === 'general';
@@ -571,6 +579,32 @@
     const pending = appendMessage('assistant', 'دارم به پرسشت فکر می‌کنم…');
     pending.classList.add('buty-message-pending');
     requestAnswer(pending, state.mode);
+  }
+
+  function buildFragranceStudioPrompt(preferences) {
+    const familyLabels = {
+      fresh: 'تازه و مرکباتی',
+      floral: 'گلی',
+      woody: 'چوبی',
+      sweet: 'شیرین و گرم',
+      soft: 'ملایم و تمیز',
+      spicy: 'ادویه‌ای'
+    };
+    const intensityLabels = { light: 'ملایم', moderate: 'متوسط', open: 'بدون ترجیح مشخص' };
+    const occasionLabels = {
+      everyday: 'روزمره',
+      event: 'مهمانی یا مناسبت',
+      warm: 'هوای گرم',
+      cool: 'هوای خنک'
+    };
+    const details = [];
+    if (familyLabels[preferences.family]) details.push('خانواده بویایی: ' + familyLabels[preferences.family]);
+    if (intensityLabels[preferences.intensity]) details.push('شدت دلخواه: ' + intensityLabels[preferences.intensity]);
+    if (occasionLabels[preferences.occasion]) details.push('موقعیت: ' + occasionLabels[preferences.occasion]);
+    if (preferences.notes) details.push('نت‌ها یا توصیف‌های دلخواه: ' + preferences.notes);
+    const context = details.length ? details.join('؛ ') : 'خانواده‌های بویایی را به زبان ساده معرفی کن.';
+    return buildStudioPrompt('fragrance', context) +
+      '\nانتخاب رایحه کاملاً شخصی است؛ بدون فشار برای خرید یا ادعای قطعی درباره ماندگاری و پخش بو توضیح بده.';
   }
 
   function buildStyleStudioPrompt(preferences) {
@@ -727,6 +761,20 @@
 
   studioForm.addEventListener('submit', event => {
     event.preventDefault();
+    if (state.mode === 'fragrance') {
+      const preferences = {
+        family: $('#butyFragranceFamily').value,
+        intensity: $('#butyFragranceIntensity').value,
+        occasion: $('#butyFragranceOccasion').value,
+        notes: $('#butyFragranceNotes').value.trim().slice(0, 180)
+      };
+      sendMessage(buildFragranceStudioPrompt(preferences), 'درخواست راهنمای رایحه');
+      $('#butyFragranceFamily').value = '';
+      $('#butyFragranceIntensity').value = 'light';
+      $('#butyFragranceOccasion').value = '';
+      $('#butyFragranceNotes').value = '';
+      return;
+    }
     if (state.mode === 'style') {
       const preferences = {
         occasion: $('#butyStyleOccasion').value,
