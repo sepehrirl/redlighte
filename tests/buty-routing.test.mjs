@@ -20,7 +20,7 @@ test('BUTY frontend verifies the shared Redlighte session and uses its namespace
   assert.match(source, /credentials:\s*'include'/);
   assert.match(source, /\/api\/buty\/chat/);
   assert.match(read('buty/index.html'), /href="\/account\//);
-  assert.doesNotMatch(source, /localStorage|sessionStorage/);
+  assert.doesNotMatch(source, /sessionStorage/);
   assert.match(source, /new AbortController\(\)/);
   assert.match(source, /setTimeout\(/);
   assert.match(source, /AbortError/);
@@ -113,4 +113,21 @@ test('BUTY exposes dedicated style and fragrance studio choices', () => {
   assert.match(html, /data-buty-mode="fragrance"/);
   assert.match(html, /Style &amp; Color/);
   assert.match(html, /Fragrance Studio/);
+});
+
+
+test('BUTY local profile is opt-in, device-only, and excludes chat history', () => {
+  const html = read('buty/index.html');
+  const source = read('buty/buty.js');
+  assert.match(html, /id="butyLocalConsent"/);
+  assert.match(html, /id="butyLocalWorkspace" hidden/);
+  assert.match(html, /ذخیره.*همین دستگاه/);
+  assert.doesNotMatch(html, /id="butyLocalConsent"[^>]*checked/);
+  assert.match(source, /function saveLocalPreferences\(/);
+  assert.match(source, /function saveLocalIdea\(/);
+  assert.match(source, /localStorage/);
+  assert.match(source, /buty-local-v1/);
+  assert.doesNotMatch(source, /localStorage\.setItem\([^,]+,\s*JSON\.stringify\(state\.conversation/);
+  assert.match(html, /id="butyExportLocalData"/);
+  assert.match(html, /id="butyDeleteLocalData"/);
 });
