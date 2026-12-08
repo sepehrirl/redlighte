@@ -269,3 +269,18 @@ test('BUTY Style & Color Studio bases outfit ideas on preference and available i
   assert.match(source, /if \(state\.mode === 'style'\)/);
   assert.match(source, /بدون قضاوت اندام، سایز یا ظاهر/);
 });
+
+
+test('BUTY Fragrance Studio explains scent preferences without purchase pressure or certainty claims', () => {
+  const html = read('buty/index.html');
+  const source = read('buty/buty.js');
+  assert.match(html, /id="butyFragrancePanel" hidden/);
+  assert.match(html, /id="butyFragranceFamily"/);
+  assert.match(html, /id="butyFragranceIntensity"/);
+  assert.match(html, /id="butyFragranceOccasion"/);
+  assert.match(html, /id="butyFragranceNotes"/);
+  assert.match(source, /function buildFragranceStudioPrompt\(preferences\)/);
+  assert.match(source, /fragrancePanel\.hidden = mode !== 'fragrance'/);
+  assert.match(source, /if \(state\.mode === 'fragrance'\)/);
+  assert.match(source, /بدون فشار برای خرید یا ادعای قطعی درباره ماندگاری و پخش بو/);
+});
