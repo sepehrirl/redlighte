@@ -464,3 +464,18 @@ test('BUTY chat supports editing a user message by branching from that point', (
   assert.match(source, /state\.activeHistoryId = null/);
   assert.match(source, /نسخه ذخیره‌شده قبلی در تاریخچه می‌ماند/);
 });
+
+
+test('BUTY routine reminders require explicit browser permission and only run while the page is open', () => {
+  const html = read('buty/index.html');
+  const source = read('buty/buty.js');
+  assert.match(html, /id="butyRoutineNotifications"/);
+  assert.match(html, /id="butyRoutineReminderStatus"/);
+  assert.match(html, /فقط وقتی BUTY در مرورگر باز است/);
+  assert.match(source, /function requestRoutineNotifications\(\)/);
+  assert.match(source, /function scheduleRoutineReminders\(\)/);
+  assert.match(source, /Notification\.requestPermission\(\)/);
+  assert.match(source, /new Notification\(/);
+  assert.match(source, /setInterval\(check, 60000\)/);
+  assert.match(source, /reminderTime/);
+});
