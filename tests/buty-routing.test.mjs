@@ -20,6 +20,9 @@ test('BUTY frontend verifies the shared Redlighte session and uses its namespace
   assert.match(source, /\/api\/buty\/chat/);
   assert.match(read('buty/index.html'), /href="\/account\//);
   assert.doesNotMatch(source, /localStorage|sessionStorage/);
+  assert.match(source, /new AbortController\(\)/);
+  assert.match(source, /setTimeout\(/);
+  assert.match(source, /AbortError/);
 });
 
 test('BUTY styles are namespaced and responsive', () => {
