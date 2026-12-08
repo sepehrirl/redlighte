@@ -1520,6 +1520,21 @@
     studioDetails.value = '';
   });
 
+  function initLearnBookmarks() {
+    document.querySelectorAll('[data-buty-save-guide]').forEach(button => {
+      button.addEventListener('click', () => {
+        const card = button.closest('[data-buty-lesson]');
+        const title = card?.querySelector('h3')?.textContent?.trim() || '';
+        const body = card?.querySelector('p')?.textContent?.trim() || '';
+        if (!title || !body) {
+          showToast('ذخیره این راهنما در دسترس نیست.');
+          return;
+        }
+        saveLocalIdea(title + '\n' + body);
+      });
+    });
+  }
+
   function filterLearnCards() {
     const query = $('#butyLearnSearch').value.trim().toLocaleLowerCase('fa-IR');
     const activeFilter = document.querySelector('[data-buty-filter][aria-pressed="true"]')?.dataset.butyFilter || 'all';
@@ -1538,6 +1553,7 @@
   }
 
   $('#butyLearnSearch').addEventListener('input', filterLearnCards);
+  initLearnBookmarks();
   document.querySelectorAll('[data-buty-filter]').forEach(button => {
     button.addEventListener('click', () => {
       document.querySelectorAll('[data-buty-filter]').forEach(item => item.setAttribute('aria-pressed', String(item === button)));
