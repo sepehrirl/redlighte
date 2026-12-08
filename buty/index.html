@@ -8,7 +8,8 @@
   <title>REDLIGHTE BUTY — زیبایی با سلیقه تو</title>
   <link rel="stylesheet" href="/ecosystem-font.css?v=20261203-5">
   <link rel="stylesheet" href="/buty/buty.css?v=20261208-fragrance1">
-  <script src="/buty/buty.js?v=20261208-fragrance1" defer></script>
+  <script src="/buty/buty.js?v=20261208-colorlab1" defer></script>
+  <script type="module" src="/buty/color-lab.mjs?v=20261208-colorlab1"></script>
 </head>
 <body class="buty-page">
   <a class="buty-skip-link" href="#butyMain">رفتن به محتوای اصلی</a>
@@ -256,8 +257,35 @@
             <textarea id="butyInput" name="message" rows="1" maxlength="6000" placeholder="هرچی دوست داری بپرس…" required></textarea>
             <button class="buty-send-button" id="butySendButton" type="submit" aria-label="ارسال پیام">↑</button>
           </form>
-          <div class="buty-composer-foot"><span>فعلاً گفت‌وگوی متنی فعال است؛ ارسال تصویر در مرحله بعد اضافه می‌شود.</span><span id="butyCharCount">۰ / ۶۰۰۰</span></div>
+          <div class="buty-composer-foot"><span>گفت‌وگوی هوشمند فعلاً متنی است؛ Color Lab فقط رنگ‌های غالب تصویر را روی دستگاه استخراج می‌کند.</span><span id="butyCharCount">۰ / ۶۰۰۰</span></div>
         </div>
+      </section>
+
+      <section class="buty-vision" id="buty-vision" aria-labelledby="butyVisionTitle">
+        <div class="buty-tools-heading">
+          <span class="buty-section-kicker">BUTY VISION · COLOR LAB</span>
+          <h2 id="butyVisionTitle">از تصویرت پالت رنگ بساز</h2>
+          <p>رنگ‌های غالب یک تصویر الهام، لباس یا محصول را استخراج کن و با انتخاب خودت به استودیوهای آرایش یا استایل بفرست.</p>
+        </div>
+        <div class="buty-vision-card">
+          <label for="butyVisionUpload">انتخاب تصویر (JPG، PNG یا WebP؛ حداکثر ۵ مگابایت)</label>
+          <input id="butyVisionUpload" type="file" accept="image/jpeg,image/png,image/webp">
+          <div class="buty-vision-preview">
+            <img id="butyVisionPreview" alt="پیش‌نمایش تصویر انتخاب‌شده" hidden>
+          </div>
+          <div class="buty-vision-controls">
+            <button id="butyColorAnalyze" type="button" class="buty-studio-submit" disabled>استخراج پالت رنگ</button>
+            <button id="butyColorRemove" type="button" hidden>حذف تصویر</button>
+          </div>
+          <p id="butyVisionStatus" class="buty-vision-status" role="status" aria-live="polite">تصویری انتخاب نشده است.</p>
+          <div id="butyColorPalette" class="buty-color-grid" aria-label="پالت رنگ استخراج‌شده" hidden></div>
+          <div class="buty-vision-actions">
+            <button id="butyColorCopyAll" type="button" disabled>کپی همه رنگ‌ها</button>
+            <button id="butyColorUseMakeup" type="button" disabled>استفاده در Makeup Studio</button>
+            <button id="butyColorUseStyle" type="button" disabled>استفاده در Style &amp; Color</button>
+          </div>
+        </div>
+        <p class="buty-vision-privacy">تصویر فقط در همین دستگاه پردازش می‌شود؛ به سرور ارسال نمی‌شود و ذخیره دائمی ندارد. این ابزار فقط پالت رنگ را استخراج می‌کند، نه تشخیص چهره یا تحلیل پزشکی.</p>
       </section>
 
       <section class="buty-tools" aria-labelledby="buty-tools-title">
