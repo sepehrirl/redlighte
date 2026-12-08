@@ -453,3 +453,14 @@ test('BUTY chat lets the user stop an in-flight response without confusing it wi
   assert.match(source, /پاسخ را متوقف کردی/);
   assert.match(source, /stopButton\.addEventListener\('click', stopAnswer\)/);
 });
+
+
+test('BUTY chat supports editing a user message by branching from that point', () => {
+  const source = read('buty/buty.js');
+  assert.match(source, /function editUserMessage\(\)/);
+  assert.match(source, /options\.edit/);
+  assert.match(source, /data-conversation-index/);
+  assert.match(source, /state\.conversation = state\.conversation\.slice\(0, index\)/);
+  assert.match(source, /state\.activeHistoryId = null/);
+  assert.match(source, /نسخه ذخیره‌شده قبلی در تاریخچه می‌ماند/);
+});
