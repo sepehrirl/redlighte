@@ -79,7 +79,7 @@ test('BUTY exposes real, accessible daily studio actions instead of disabled pla
 test('BUTY client sends in-memory multi-turn context and supports studio switching', () => {
   const source = read('buty/buty.js');
   assert.match(source, /conversation:\s*\[\]/);
-  assert.match(source, /messages:\s*state\.conversation\.slice\(-16\)/);
+  assert.match(source, /messages:\s*getConversationContext\(\)/);
   assert.match(source, /requestAnswer\(pending, state\.mode\)/);
   assert.match(source, /data-buty-mode/);
   assert.match(source, /butyNewChat/);
