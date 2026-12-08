@@ -325,3 +325,22 @@ test('BUTY Discover supports topic filters and live text search', () => {
   assert.match(source, /card\.hidden = !\(matchesCategory && matchesQuery\)/);
   assert.match(source, /setAttribute\('aria-pressed'/);
 });
+
+
+test('BUTY chat history is opt-in, local-only, and supports full conversation management', () => {
+  const html = read('buty/index.html');
+  const source = read('buty/buty.js');
+  assert.match(html, /id="butyHistoryConsent"/);
+  assert.match(html, /id="butyHistoryPanel"/);
+  assert.match(html, /id="butyHistorySearch"/);
+  assert.match(html, /id="butyHistoryList"/);
+  assert.match(html, /پیش‌فرض خاموش/);
+  assert.match(html, /فقط در مرورگر همین دستگاه/);
+  for (const fn of ['saveCurrentConversation', 'renderHistory', 'openSavedConversation', 'renameSavedConversation', 'archiveSavedConversation', 'deleteSavedConversation']) {
+    assert.match(source, new RegExp('function ' + fn + '\\('));
+  }
+  assert.match(source, /historyEnabled/);
+  assert.match(source, /history: localState\.historyEnabled/);
+  assert.match(source, /messages: state\.conversation/);
+  assert.doesNotMatch(source, /\/api\/buty\/history/);
+});
