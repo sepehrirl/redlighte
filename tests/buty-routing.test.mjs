@@ -34,6 +34,27 @@ test('BUTY styles are namespaced and responsive', () => {
   assert.match(css, /prefers-reduced-motion/);
 });
 
+test('BUTY app shell exposes accessible desktop and mobile navigation', () => {
+  const html = read('buty/index.html');
+  assert.match(html, /class="buty-skip-link"/);
+  assert.match(html, /aria-label="ناوبری اصلی"/);
+  assert.match(html, /class="buty-bottom-nav"/);
+  assert.match(html, /aria-current="page"/);
+  assert.match(html, /aria-disabled="true"/);
+  assert.match(html, /class="buty-app-shell"/);
+});
+
+test('BUTY design tokens and controls include responsive, focus, and dark-mode foundations', () => {
+  const css = read('buty/buty.css');
+  for (const token of ['--buty-brand-700', '--buty-brand-600', '--buty-bg', '--buty-surface', '--buty-text', '--buty-border', '--buty-focus', '--buty-space-4']) {
+    assert.ok(css.includes(token), `missing design token: ${token}`);
+  }
+  assert.match(css, /:focus-visible/);
+  assert.match(css, /@media\s*\(max-width:\s*320px\)/);
+  assert.match(css, /prefers-color-scheme:\s*dark/);
+  assert.match(css, /prefers-reduced-motion/);
+});
+
 test('Worker routes only BUTY paths to the dedicated page and handler', () => {
   const worker = read('worker/index.js');
   assert.match(worker, /import\s+\{\s*handleButy\s*\}\s+from\s+'\.\/buty\.mjs'/);
