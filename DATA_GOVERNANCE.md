@@ -51,7 +51,7 @@ The adaptive profile is distinct from explicit Memory 2.0 and per-chat continuit
 - The analyzer may record short-lived, non-sensitive observations, but communication patterns, interests, and knowledge signals are exposed to model context only after repetition across at least three distinct conversations.
 - Interest and knowledge signals are retrieved only when they are relevant to the current request. A one-off mention of an app or topic must not be treated as proof that the user uses or prefers it.
 - Do not infer or store sensitive personal attributes, credentials, contact details, exact location, device identifiers, or health, political, religious, sexual, racial, or ethnic information.
-- The profile can be disabled or cleared through its authenticated API. A user-facing control surface and disclosure must be completed before this capability is presented as a finished product feature.
+- The profile can be disabled or cleared through its authenticated API. The My Intelligence dashboard exposes these controls and explains that adaptive learning is separate from explicit memories. This engineering document is not a legal privacy notice; the public privacy notice should be reviewed before broad public rollout.
 - Pending observations expire from the active profile after 180 days unless they are observed again.
 
 ## 7. Retention and deletion
