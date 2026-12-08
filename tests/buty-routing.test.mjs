@@ -392,7 +392,7 @@ test('BUTY My Space supports user-defined local routines with daily checklist st
   }
   assert.match(source, /routines: localState\.routines/);
   assert.match(source, /localState\.routines\.slice\(0, 10\)/);
-  assert.match(source, /steps\.slice\(0, 20\)/);
+  assert.ok(source.includes('.slice(0, 20).map(step => ({'));
   assert.match(source, /completedOn/);
   assert.match(source, /getRoutineDateKey\(\)/);
   assert.match(source, /version: 4/);
