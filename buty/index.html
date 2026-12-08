@@ -81,7 +81,14 @@
             <form class="buty-studio-form" id="butyStudioForm">
               <label for="butyStudioDetails" id="butyStudioDetailsLabel">چه چیزی مدنظرت است؟</label>
               <input id="butyStudioDetails" name="details" maxlength="500" placeholder="اختیاری؛ هر جزئیاتی که دوست داری…" autocomplete="off">
-              <button type="submit" class="buty-studio-submit">ساخت راهنما <span aria-hidden="true">←</span></button>
+              <div class="buty-product-compare" id="butyProductComparePanel" hidden>
+                <label for="butyProductA">فهرست ترکیبات محصول اول</label>
+                <textarea id="butyProductA" rows="4" maxlength="2500" placeholder="ترکیبات درج‌شده روی برچسب محصول اول را وارد کن…"></textarea>
+                <label for="butyProductB">فهرست ترکیبات محصول دوم (اختیاری)</label>
+                <textarea id="butyProductB" rows="4" maxlength="2500" placeholder="اگر می‌خواهی مقایسه کنی، فهرست محصول دوم را هم وارد کن…"></textarea>
+                <p class="buty-privacy-note">مقایسه فقط بر اساس فهرست‌هایی است که خودت وارد می‌کنی؛ اطلاعات کامل، ایمنی قطعی یا اثربخشی پزشکی از آن‌ها نتیجه‌گیری نمی‌شود.</p>
+              </div>
+              <button id="butyStudioSubmit" type="submit" class="buty-studio-submit">ساخت راهنما <span aria-hidden="true">←</span></button>
             </form>
             <p class="buty-privacy-note">این توضیحات فقط برای همین گفت‌وگو استفاده می‌شوند و در این نسخه ذخیره نمی‌شوند.</p>
           </section>
