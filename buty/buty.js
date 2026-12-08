@@ -62,8 +62,8 @@
     }
   };
 
-  const state = { sending: false, authenticated: false, mode: 'general', conversation: [] };
-  const localState = { enabled: false, preferences: { colors: '', style: '', fragrance: '' }, saved: [] };
+  const state = { sending: false, authenticated: false, mode: 'general', conversation: [], activeHistoryId: null };
+  const localState = { enabled: false, historyEnabled: false, history: [], preferences: { colors: '', style: '', fragrance: '' }, saved: [] };
   const form = $('#butyComposer');
   const input = $('#butyInput');
   const messages = $('#butyMessages');
@@ -97,6 +97,12 @@
   const preferencesForm = $('#butyPreferencesForm');
   const savedIdeas = $('#butySavedIdeas');
   const savedCount = $('#butySavedCount');
+  const historyConsent = $('#butyHistoryConsent');
+  const historyPanel = $('#butyHistoryPanel');
+  const historySearch = $('#butyHistorySearch');
+  const historyFilter = $('#butyHistoryFilter');
+  const historyList = $('#butyHistoryList');
+  const historyCount = $('#butyHistoryCount');
 
   function showToast(message) {
     toast.textContent = message;
@@ -214,6 +220,7 @@
 
   function clearConversation() {
     state.conversation = [];
+    state.activeHistoryId = null;
     messages.replaceChildren();
     appendMessage('assistant', WELCOME);
     input.value = '';
@@ -221,6 +228,7 @@
   }
 
   function startNewChat() {
+    saveCurrentConversation();
     clearConversation();
     resetStudio();
     showToast('گفت‌وگوی تازه آماده است.');
@@ -228,7 +236,7 @@
   }
 
   function emptyLocalData() {
-    return { preferences: { colors: '', style: '', fragrance: '' }, saved: [] };
+    return { preferences: { colors: '', style: '', fragrance: '' }, saved: [], historyEnabled: false, history: [] };
   }
 
   function loadLocalData() {
@@ -248,6 +256,19 @@
           savedAt: typeof item.savedAt === 'string' ? item.savedAt : ''
         }))
         : [];
+      localState.historyEnabled = parsed.historyEnabled === true;
+      localState.history = localState.historyEnabled && Array.isArray(parsed.history)
+        ? parsed.history.filter(item => item && typeof item.id === 'string' && Array.isArray(item.messages))
+          .slice(0, 30).map(item => ({
+            id: item.id.slice(0, 80),
+            title: typeof item.title === 'string' ? item.title.slice(0, 60) : 'گفتگوی ذخیره‌شده',
+            mode: Object.prototype.hasOwnProperty.call(STUDIOS, item.mode) ? item.mode : 'general',
+            updatedAt: typeof item.updatedAt === 'string' ? item.updatedAt : '',
+            archived: item.archived === true,
+            messages: item.messages.filter(message => message && (message.role === 'user' || message.role === 'assistant') && typeof message.content === 'string')
+              .slice(-16).map(message => ({ role: message.role, content: message.content.trim().slice(0, 6000) }))
+          })).filter(item => item.messages.length > 0)
+        : [];
     } catch {
       Object.assign(localState, emptyLocalData());
       showToast('داده‌های محلی قابل خواندن نبودند.');
@@ -258,14 +279,182 @@
     if (!localState.enabled) return false;
     try {
       localStorage.setItem(LOCAL_DATA_KEY, JSON.stringify({
-        version: 1,
+        version: 2,
         preferences: localState.preferences,
-        saved: localState.saved.slice(0, 50)
+        saved: localState.saved.slice(0, 50),
+        historyEnabled: localState.historyEnabled,
+        history: localState.historyEnabled ? localState.history.slice(0, 30) : []
       }));
       return true;
     } catch {
       showToast('ذخیره‌سازی در این دستگاه در دسترس نیست.');
       return false;
+    }
+  }
+
+  function saveCurrentConversation() {
+    if (!localState.enabled || !localState.historyEnabled || !state.conversation.length) return;
+    const messagesToSave = state.conversation.slice(-16)
+      .filter(item => item && (item.role === 'user' || item.role === 'assistant') && typeof item.content === 'string')
+      .map(item => ({ role: item.role, content: item.content.slice(0, 6000) }));
+    if (!messagesToSave.length) return;
+    const existing = localState.history.find(item => item.id === state.activeHistoryId);
+    const firstUser = messagesToSave.find(item => item.role === 'user');
+    const id = state.activeHistoryId || (typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : String(Date.now()));
+    const record = {
+      id,
+      title: existing?.title || (firstUser?.content || 'گفتگوی تازه').replace(/\s+/g, ' ').slice(0, 60),
+      mode: state.mode,
+      updatedAt: new Date().toISOString(),
+      archived: existing?.archived === true,
+      messages: messagesToSave
+    };
+    state.activeHistoryId = id;
+    localState.history = [record, ...localState.history.filter(item => item.id !== id)].slice(0, 30);
+    if (persistLocalData()) renderHistory();
+  }
+
+  function setHistoryConsent(enabled) {
+    if (!localState.enabled) {
+      historyConsent.checked = false;
+      showToast('ابتدا فضای شخصی همین دستگاه را فعال کن.');
+      return;
+    }
+    if (!enabled && localState.history.length && !window.confirm('ذخیره تاریخچه خاموش شود و همه گفتگوهای ذخیره‌شده از این دستگاه پاک شوند؟')) {
+      historyConsent.checked = true;
+      return;
+    }
+    const previousEnabled = localState.historyEnabled;
+    const previousHistory = localState.history;
+    localState.historyEnabled = enabled;
+    if (!enabled) {
+      localState.history = [];
+      state.activeHistoryId = null;
+    }
+    if (!persistLocalData()) {
+      localState.historyEnabled = previousEnabled;
+      localState.history = previousHistory;
+      historyConsent.checked = previousEnabled;
+      return;
+    }
+    historyPanel.hidden = !enabled;
+    renderHistory();
+    showToast(enabled ? 'ذخیره تاریخچه گفتگوها روی همین دستگاه فعال شد.' : 'تاریخچه گفتگوهای این دستگاه پاک شد.');
+  }
+
+  function renderHistory() {
+    if (!historyList || !historyCount) return;
+    historyList.replaceChildren();
+    const total = localState.history.length;
+    historyCount.textContent = total.toLocaleString('fa-IR') + ' گفتگو';
+    if (!localState.historyEnabled) {
+      const empty = document.createElement('p');
+      empty.className = 'buty-local-empty';
+      empty.textContent = 'ذخیره تاریخچه خاموش است.';
+      historyList.append(empty);
+      return;
+    }
+    const query = historySearch.value.trim().toLocaleLowerCase('fa-IR');
+    const filter = historyFilter.value;
+    const records = localState.history.filter(item => {
+      const matchesFilter = filter === 'all' || (filter === 'archived' ? item.archived : !item.archived);
+      const matchesQuery = !query || (item.title + ' ' + item.messages.map(message => message.content).join(' ')).toLocaleLowerCase('fa-IR').includes(query);
+      return matchesFilter && matchesQuery;
+    });
+    if (!records.length) {
+      const empty = document.createElement('p');
+      empty.className = 'buty-local-empty';
+      empty.textContent = query ? 'گفتگویی با این عبارت پیدا نشد.' : 'هنوز گفتگویی در این فهرست نیست.';
+      historyList.append(empty);
+      return;
+    }
+    records.forEach(record => {
+      const card = document.createElement('article');
+      card.className = 'buty-history-item';
+      const heading = document.createElement('h4');
+      heading.textContent = record.title;
+      const meta = document.createElement('p');
+      const date = record.updatedAt ? new Date(record.updatedAt) : null;
+      meta.textContent = (date && !Number.isNaN(date.getTime()) ? date.toLocaleString('fa-IR') : 'زمان نامشخص') + ' · ' + (record.archived ? 'بایگانی‌شده' : 'فعال');
+      const actions = document.createElement('div');
+      actions.className = 'buty-history-actions';
+      const open = document.createElement('button');
+      open.type = 'button';
+      open.textContent = 'بازکردن';
+      open.addEventListener('click', () => openSavedConversation(record.id));
+      const rename = document.createElement('button');
+      rename.type = 'button';
+      rename.textContent = 'تغییر نام';
+      rename.addEventListener('click', () => renameSavedConversation(record.id));
+      const archive = document.createElement('button');
+      archive.type = 'button';
+      archive.textContent = record.archived ? 'بازگردانی' : 'بایگانی';
+      archive.addEventListener('click', () => archiveSavedConversation(record.id));
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.textContent = 'حذف';
+      remove.addEventListener('click', () => deleteSavedConversation(record.id));
+      actions.append(open, rename, archive, remove);
+      card.append(heading, meta, actions);
+      historyList.append(card);
+    });
+  }
+
+  function openSavedConversation(id) {
+    const record = localState.history.find(item => item.id === id);
+    if (!record) return;
+    state.activeHistoryId = record.id;
+    state.conversation = record.messages.map(item => ({ role: item.role, content: item.content }));
+    selectMode(record.mode);
+    messages.replaceChildren();
+    state.conversation.forEach(item => {
+      const article = appendMessage(item.role, item.content);
+      if (item.role === 'assistant') addMessageActions(article, { copy: true, save: true });
+    });
+    input.value = '';
+    count.textContent = '۰ / ۶۰۰۰';
+    input.focus();
+    showToast('گفتگو از حافظه همین دستگاه باز شد.');
+  }
+
+  function renameSavedConversation(id) {
+    const record = localState.history.find(item => item.id === id);
+    if (!record) return;
+    const nextTitle = window.prompt('نام تازه گفتگو را وارد کن:', record.title);
+    if (typeof nextTitle !== 'string') return;
+    const title = nextTitle.trim().replace(/\s+/g, ' ').slice(0, 60);
+    if (!title) {
+      showToast('نام گفتگو نمی‌تواند خالی باشد.');
+      return;
+    }
+    const previous = record.title;
+    record.title = title;
+    if (persistLocalData()) {
+      renderHistory();
+      showToast('نام گفتگو تغییر کرد.');
+    } else {
+      record.title = previous;
+    }
+  }
+
+  function archiveSavedConversation(id) {
+    const record = localState.history.find(item => item.id === id);
+    if (!record) return;
+    record.archived = !record.archived;
+    if (persistLocalData()) renderHistory();
+    else record.archived = !record.archived;
+  }
+
+  function deleteSavedConversation(id) {
+    if (!window.confirm('این گفتگو از حافظه همین دستگاه حذف شود؟')) return;
+    const previous = localState.history;
+    localState.history = localState.history.filter(item => item.id !== id);
+    if (state.activeHistoryId === id) state.activeHistoryId = null;
+    if (persistLocalData()) {
+      renderHistory();
+      showToast('گفتگو حذف شد.');
+    } else {
+      localState.history = previous;
     }
   }
 
@@ -402,8 +591,11 @@
         localState.enabled = true;
         loadLocalData();
         localWorkspace.hidden = false;
+        historyConsent.checked = localState.historyEnabled;
+        historyPanel.hidden = !localState.historyEnabled;
         renderPreferences();
         renderSavedIdeas();
+        renderHistory();
         showToast('فضای شخصی محلی فعال شد.');
       } catch {
         localConsent.checked = false;
@@ -421,9 +613,13 @@
     }
     localState.enabled = false;
     Object.assign(localState, emptyLocalData());
+    state.activeHistoryId = null;
+    historyConsent.checked = false;
+    historyPanel.hidden = true;
     localWorkspace.hidden = true;
     renderPreferences();
     renderSavedIdeas();
+    renderHistory();
     showToast('ذخیره‌سازی محلی غیرفعال شد.');
   }
 
@@ -450,10 +646,14 @@
     if (!clearLocalStorage()) return;
     localState.enabled = false;
     Object.assign(localState, emptyLocalData());
+    state.activeHistoryId = null;
     localConsent.checked = false;
+    historyConsent.checked = false;
+    historyPanel.hidden = true;
     localWorkspace.hidden = true;
     renderPreferences();
     renderSavedIdeas();
+    renderHistory();
     showToast('داده‌های محلی پاک شدند.');
   }
 
@@ -463,8 +663,11 @@
       localConsent.checked = localState.enabled;
       localWorkspace.hidden = !localState.enabled;
       if (localState.enabled) loadLocalData();
+      historyConsent.checked = localState.historyEnabled;
+      historyPanel.hidden = !localState.historyEnabled;
       renderPreferences();
       renderSavedIdeas();
+      renderHistory();
     } catch {
       localState.enabled = false;
       localConsent.checked = false;
@@ -572,6 +775,8 @@
       if (!response.ok) throw new Error(payload?.error || 'ارسال پیام انجام نشد.');
       const answer = String(payload?.message || 'پاسخی دریافت نشد.');
       state.conversation.push({ role: 'assistant', content: answer });
+      if (state.conversation.length > 16) state.conversation = state.conversation.slice(-16);
+      saveCurrentConversation();
       pending.querySelector('p').textContent = answer;
       pending.classList.remove('buty-message-pending');
       addMessageActions(pending, { copy: true, save: true });
@@ -593,6 +798,8 @@
     const message = String(value || '').trim();
     if (!message || state.sending || !state.authenticated) return;
     state.conversation.push({ role: 'user', content: message });
+    if (state.conversation.length > 16) state.conversation = state.conversation.slice(-16);
+    saveCurrentConversation();
     appendMessage('user', displayValue || message);
     input.value = '';
     count.textContent = '۰ / ۶۰۰۰';
@@ -907,6 +1114,9 @@
 
   newChatButton.addEventListener('click', startNewChat);
   localConsent.addEventListener('change', () => setLocalConsent(localConsent.checked));
+  historyConsent.addEventListener('change', () => setHistoryConsent(historyConsent.checked));
+  historySearch.addEventListener('input', renderHistory);
+  historyFilter.addEventListener('change', renderHistory);
   preferencesForm.addEventListener('submit', saveLocalPreferences);
   $('#butyExportLocalData').addEventListener('click', exportLocalData);
   $('#butyDeleteLocalData').addEventListener('click', deleteLocalData);
