@@ -69,7 +69,7 @@ export async function handleButy(request, env, readSession) {
   try {
     const result = await env.AI.run(MODEL, {
       messages: [
-        { role: 'system', content: BASE_SYSTEM_PROMPT + '\\n\\n' + STUDIO_PROMPTS[mode] },
+        { role: 'system', content: BASE_SYSTEM_PROMPT + '\n\n' + STUDIO_PROMPTS[mode] },
         ...normalized.messages
       ],
       max_tokens: 1400,
