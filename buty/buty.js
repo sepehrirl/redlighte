@@ -309,9 +309,17 @@
       archived: existing?.archived === true,
       messages: messagesToSave
     };
+    const previousHistory = localState.history;
+    const previousId = state.activeHistoryId;
     state.activeHistoryId = id;
     localState.history = [record, ...localState.history.filter(item => item.id !== id)].slice(0, 30);
-    if (persistLocalData()) renderHistory();
+    if (persistLocalData()) {
+      renderHistory();
+    } else {
+      localState.history = previousHistory;
+      state.activeHistoryId = previousId;
+      renderHistory();
+    }
   }
 
   function setHistoryConsent(enabled) {
@@ -453,6 +461,7 @@
   function deleteSavedConversation(id) {
     if (!window.confirm('این گفتگو از حافظه همین دستگاه حذف شود؟')) return;
     const previous = localState.history;
+    const previousActiveId = state.activeHistoryId;
     localState.history = localState.history.filter(item => item.id !== id);
     if (state.activeHistoryId === id) state.activeHistoryId = null;
     if (persistLocalData()) {
@@ -460,6 +469,7 @@
       showToast('گفتگو حذف شد.');
     } else {
       localState.history = previous;
+      state.activeHistoryId = previousActiveId;
     }
   }
 
