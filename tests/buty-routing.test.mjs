@@ -176,3 +176,19 @@ test('BUTY memory preferences enter the composer only after explicit user action
   assert.doesNotMatch(apply, /sendMessage|requestAnswer|fetch\(/);
   assert.match(source, /butyUsePreferences'\)\.addEventListener\('click', applyPreferencesToComposer/);
 });
+
+
+test('BUTY Product Guide accepts two separate user-provided ingredient lists for neutral comparison', () => {
+  const html = read('buty/index.html');
+  const source = read('buty/buty.js');
+  assert.match(html, /id="butyProductComparePanel" hidden/);
+  assert.match(html, /id="butyProductA"/);
+  assert.match(html, /id="butyProductB"/);
+  assert.match(html, /فهرست ترکیبات واردشده توسط خودت/);
+  assert.match(source, /function buildProductComparisonPrompt\(first, second\)/);
+  assert.match(source, /productComparePanel\.hidden = mode !== 'products'/);
+  assert.match(source, /if \(state\.mode === 'products'\)/);
+  assert.match(source, /if \(!first\.trim\(\)\)/);
+  assert.match(source, /sendMessage\(buildProductComparisonPrompt\(first, second\)/);
+  assert.match(source, /درباره ایمنی قطعی یا اثربخشی پزشکی نتیجه‌گیری نکن/);
+});
