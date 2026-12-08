@@ -9,16 +9,19 @@ import {
   isSafeAdaptiveObservation
 } from './adaptive-profile.js';
 
-const observe = (overrides = {}) => ({
-  kind: 'interest',
-  key: 'short-form-video',
-  value: 'short-form video creation',
-  evidence: 'I enjoy creating short-form videos.',
-  confidence: 0.9,
-  conversationId: 'conversation-1',
-  observedAt: '2026-12-01T10:00:00.000Z',
-  ...overrides
-});
+const observe = (overrides = {}) => {
+  const value = {
+    kind: 'interest',
+    key: 'short-form-video',
+    value: 'short-form video creation',
+    evidence: 'I enjoy creating short-form videos.',
+    confidence: 0.9,
+    conversationId: 'conversation-1',
+    observedAt: '2026-12-01T10:00:00.000Z',
+    ...overrides
+  };
+  return { ...value, sourceText: overrides.sourceText || value.evidence };
+};
 
 test('adaptive profiles are addressed by immutable account IDs', () => {
   const accountId = 'c2d7e9c2-9d0d-4c8f-a2a8-19b0d7d1b3f1';
@@ -41,7 +44,8 @@ test('a new account starts with a blank, enabled adaptive profile', () => {
 
 test('an observation without an exact quote from the user is rejected', () => {
   const result = mergeAdaptiveObservation(emptyAdaptiveProfile(), observe({
-    evidence: 'I love creating videos.'
+    evidence: 'I love creating videos.',
+    sourceText: 'I enjoy creating short-form videos.'
   }));
   assert.equal(result.accepted, false);
   assert.equal(result.reason, 'evidence_mismatch');
