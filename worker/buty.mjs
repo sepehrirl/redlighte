@@ -134,7 +134,7 @@ function invalid(error, code, status) {
 
 function corsHeaders(request) {
   const origin = request.headers.get('Origin');
-  const allowed = origin && /^https:\\/\\/(?:www\\.)?redlighte\\.ir$/.test(origin)
+  const allowed = origin && /^https:\/\/(?:www\.)?redlighte\.ir$/.test(origin)
     ? origin
     : 'https://redlighte.ir';
   return {
