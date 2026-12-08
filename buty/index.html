@@ -7,8 +7,8 @@
   <meta name="description" content="REDLIGHTE BUTY — راهنمای هوشمند زیبایی، آرایش، ناخن و مو">
   <title>REDLIGHTE BUTY — زیبایی با سلیقه تو</title>
   <link rel="stylesheet" href="/ecosystem-font.css?v=20261203-5">
-  <link rel="stylesheet" href="/buty/buty.css?v=20261208-nails1">
-  <script src="/buty/buty.js?v=20261208-nails1" defer></script>
+  <link rel="stylesheet" href="/buty/buty.css?v=20261208-skincare1">
+  <script src="/buty/buty.js?v=20261208-skincare1" defer></script>
 </head>
 <body class="buty-page">
   <a class="buty-skip-link" href="#butyMain">رفتن به محتوای اصلی</a>
@@ -133,6 +133,26 @@
                 <input id="butyNailPalette" maxlength="120" placeholder="مثلاً سفید، یاسی و نقره‌ای…">
                 <label for="butyNailDetails">جزئیات یا طرحی که در ذهن داری (اختیاری)</label>
                 <textarea id="butyNailDetails" rows="3" maxlength="300" placeholder="هر ایده‌ای داری اینجا بنویس…"></textarea>
+              </div>
+              <div class="buty-product-compare" id="butySkinPanel" hidden>
+                <label for="butySkinFocus">موضوع راهنما</label>
+                <select id="butySkinFocus">
+                  <option value="">راهنمای ساده و عمومی</option>
+                  <option value="basic">اصول پایه مراقبت</option>
+                  <option value="morning">ترتیب محصولات در صبح</option>
+                  <option value="evening">ترتیب محصولات در شب</option>
+                  <option value="labels">شناخت برچسب و ترکیبات</option>
+                  <option value="sun">اطلاعات عمومی محافظت در برابر آفتاب</option>
+                </select>
+                <label for="butySkinRoutine">میزان سادگی مورد علاقه</label>
+                <select id="butySkinRoutine">
+                  <option value="minimal">تا حد ممکن ساده</option>
+                  <option value="basic">چند مرحله پایه</option>
+                  <option value="explain">توضیح مرحله‌به‌مرحله</option>
+                </select>
+                <label for="butySkinProducts">محصولاتی که می‌خواهی درباره‌شان بدانی (اختیاری)</label>
+                <input id="butySkinProducts" maxlength="300" placeholder="نام یا نوع محصول؛ بدون اطلاعات پزشکی…">
+                <p class="buty-privacy-note">این بخش فقط برای آموزش عمومی است؛ BUTY بیماری را تشخیص نمی‌دهد و درمان یا دارو تجویز نمی‌کند.</p>
               </div>
               <button id="butyStudioSubmit" type="submit" class="buty-studio-submit">ساخت راهنما <span aria-hidden="true">←</span></button>
             </form>
