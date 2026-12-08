@@ -439,6 +439,8 @@ test('BUTY Help & Trust explains service limits and creates a privacy-safe manua
   assert.match(source, /function copySupportReport\(\)/);
   assert.match(source, /navigator\.clipboard\.writeText/);
   assert.doesNotMatch(source, /\/api\/buty\/support/);
+  assert.match(html, /Community و BUTY Admin/);
+  assert.match(html, /همگام‌سازی بین دستگاه‌ها/);
 });
 
 
