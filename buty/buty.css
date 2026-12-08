@@ -284,6 +284,7 @@
 .buty-learn-card>span{color:var(--buty-brand-700);font:800 9px/1.5 Inter,Arial,sans-serif;letter-spacing:.1em}
 .buty-learn-card h3{margin:0;font-size:14px;line-height:1.7}
 .buty-learn-card p{flex:1;margin:0;color:var(--buty-text-muted);font-size:11px;line-height:2}
+.buty-learn-save{margin-top:5px;min-height:34px;padding:6px 10px;border:1px solid var(--buty-border);border-radius:9px;background:var(--buty-surface-muted);color:var(--buty-brand-700);font:inherit;font-size:10px;font-weight:800;cursor:pointer}.buty-learn-save:focus-visible{outline:2px solid var(--buty-brand-600);outline-offset:2px}
 .buty-learn-card a{margin-top:3px;color:var(--buty-brand-700);font-size:10px;font-weight:800;text-decoration:underline;text-underline-offset:3px}
 .buty-learn-count{margin:8px 0;color:var(--buty-text-muted);font-size:11px;font-weight:700}
 .buty-learn-empty,.buty-learn-sources{margin:12px 0 0;color:var(--buty-text-muted);font-size:10px;line-height:1.9}
