@@ -78,6 +78,7 @@
   const studioDetails = $('#butyStudioDetails');
   const productComparePanel = $('#butyProductComparePanel');
   const makeupPanel = $('#butyMakeupPanel');
+  const nailPanel = $('#butyNailPanel');
   const productA = $('#butyProductA');
   const productB = $('#butyProductB');
   const studioSubmit = $('#butyStudioSubmit');
@@ -170,6 +171,11 @@
     productA.value = '';
     productB.value = '';
     makeupPanel.hidden = true;
+    nailPanel.hidden = true;
+    $('#butyNailOccasion').value = '';
+    $('#butyNailStyle').value = '';
+    $('#butyNailPalette').value = '';
+    $('#butyNailDetails').value = '';
     $('#butyMakeupOccasion').value = '';
     $('#butyMakeupMood').value = '';
     $('#butyMakeupPalette').value = '';
@@ -433,11 +439,13 @@
     studioDetails.placeholder = studio.placeholder;
     const productMode = mode === 'products';
     const makeupMode = mode === 'makeup';
+    const nailMode = mode === 'nails';
     productComparePanel.hidden = mode !== 'products';
     makeupPanel.hidden = mode !== 'makeup';
-    studioDetailsLabel.hidden = productMode || makeupMode;
-    studioDetails.hidden = productMode || makeupMode;
-    studioSubmit.firstChild.textContent = productMode ? 'مقایسه ترکیبات ' : (makeupMode ? 'ساخت ایده آرایش ' : 'ساخت راهنما ');
+    nailPanel.hidden = mode !== 'nails';
+    studioDetailsLabel.hidden = productMode || makeupMode || nailMode;
+    studioDetails.hidden = productMode || makeupMode || nailMode;
+    studioSubmit.firstChild.textContent = productMode ? 'مقایسه ترکیبات ' : (makeupMode ? 'ساخت ایده آرایش ' : (nailMode ? 'ساخت ایده ناخن ' : 'ساخت راهنما '));
     chatMode.textContent = studio.title;
     chatTitle.textContent = mode === 'general' ? 'از چی شروع کنیم؟' : studio.title;
     studioPanel.hidden = mode === 'general';
@@ -542,6 +550,31 @@
     requestAnswer(pending, state.mode);
   }
 
+  function buildNailStudioPrompt(preferences) {
+    const occasionLabels = {
+      everyday: 'روزمره',
+      event: 'مهمانی یا دورهمی',
+      formal: 'موقعیت رسمی',
+      seasonal: 'حال‌وهوای فصلی'
+    };
+    const styleLabels = {
+      minimal: 'مینیمال',
+      french: 'فرنچ',
+      floral: 'گل‌دار',
+      geometric: 'هندسی',
+      abstract: 'انتزاعی',
+      playful: 'فانتزی و بازیگوش'
+    };
+    const details = [];
+    if (occasionLabels[preferences.occasion]) details.push('موقعیت: ' + occasionLabels[preferences.occasion]);
+    if (styleLabels[preferences.style]) details.push('سبک طراحی: ' + styleLabels[preferences.style]);
+    if (preferences.palette) details.push('رنگ‌های دلخواه: ' + preferences.palette);
+    if (preferences.details) details.push('جزئیات: ' + preferences.details);
+    const context = details.length ? details.join('؛ ') : 'چند ایده ساده برای شروع پیشنهاد بده.';
+    return buildStudioPrompt('nails', context) +
+      '\nبدون تحمیل طول یا فرم خاص ناخن، با توجه به راحتی و ترجیح کاربر پیشنهاد بده. نکات بهداشت ابزار ناخن و توقف استفاده از محصول در صورت ناراحتی را یادآوری کن؛ تشخیص پزشکی نده.';
+  }
+
   function buildMakeupStudioPrompt(preferences) {
     const occasionLabels = {
       everyday: 'روزمره',
@@ -605,6 +638,20 @@
 
   studioForm.addEventListener('submit', event => {
     event.preventDefault();
+    if (state.mode === 'nails') {
+      const preferences = {
+        occasion: $('#butyNailOccasion').value,
+        style: $('#butyNailStyle').value,
+        palette: $('#butyNailPalette').value.trim().slice(0, 120),
+        details: $('#butyNailDetails').value.trim().slice(0, 300)
+      };
+      sendMessage(buildNailStudioPrompt(preferences), 'درخواست ایده طراحی ناخن');
+      $('#butyNailOccasion').value = '';
+      $('#butyNailStyle').value = '';
+      $('#butyNailPalette').value = '';
+      $('#butyNailDetails').value = '';
+      return;
+    }
     if (state.mode === 'makeup') {
       const preferences = {
         occasion: $('#butyMakeupOccasion').value,
