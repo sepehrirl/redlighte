@@ -23,6 +23,7 @@ const observe = (overrides = {}) => ({
 test('adaptive profiles are addressed by immutable account IDs', () => {
   const accountId = 'c2d7e9c2-9d0d-4c8f-a2a8-19b0d7d1b3f1';
   assert.equal(adaptiveProfilePath(accountId), `profiles/${accountId}/adaptive-profile.json`);
+  assert.notEqual(adaptiveProfilePath(accountId), adaptiveProfilePath('e7a5a9c1-3f74-4f4a-9c2a-0c0a3b8c2f10'));
   assert.throws(() => adaptiveProfilePath('../other-user'), /Invalid account ID/);
 });
 
@@ -94,6 +95,24 @@ test('unrelated interests are not inserted into the adaptive system context', ()
   }
   assert.equal(buildAdaptiveContext(profile, 'Help me solve this algebra equation.'), '');
   assert.match(buildAdaptiveContext(profile, 'Give me ideas for Instagram reels.'), /Instagram reels/);
+});
+
+
+test('repeated communication patterns become account-level style guidance', () => {
+  let profile = emptyAdaptiveProfile();
+  for (const [index, conversationId] of ['style-a', 'style-b', 'style-c'].entries()) {
+    profile = mergeAdaptiveObservation(profile, observe({
+      kind: 'style',
+      key: 'verbosity',
+      value: 'concise',
+      evidence: 'Please keep your answers concise.',
+      sourceText: 'Please keep your answers concise.',
+      conversationId,
+      observedAt: `2026-12-0${index + 1}T10:00:00.000Z`
+    })).profile;
+  }
+  assert.equal(profile.style.verbosity.status, 'established');
+  assert.match(buildAdaptiveContext(profile, 'Explain this algebra problem.'), /verbosity: concise/);
 });
 
 test('disabled adaptive profiles never influence model context', () => {
