@@ -167,6 +167,29 @@
 .buty-tool-card:disabled{opacity:.55;cursor:not-allowed}
 .buty-tool-action{display:flex;align-items:center;gap:8px;margin-top:auto;padding-top:7px;color:var(--buty-brand-700);font-size:10px;font-weight:800}
 
+
+.buty-my-buty{margin-top:48px;scroll-margin-top:24px}
+.buty-local-consent{padding:16px 18px;border:1px solid var(--buty-border);border-radius:17px;background:var(--buty-surface);box-shadow:var(--buty-shadow-sm)}
+.buty-local-consent label{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:800;cursor:pointer}
+.buty-local-consent input{width:18px;height:18px;accent-color:var(--buty-brand-600)}
+.buty-local-consent p{margin:8px 0 0;color:var(--buty-text-muted);font-size:10px;line-height:1.9}
+.buty-local-workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:14px}
+.buty-preferences-form,.buty-saved-ideas{display:flex;flex-direction:column;gap:9px;padding:17px;border:1px solid var(--buty-border);border-radius:18px;background:var(--buty-surface);box-shadow:var(--buty-shadow-sm)}
+.buty-local-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:3px}
+.buty-local-heading h3{margin:0;font-size:15px}
+.buty-local-heading span{color:var(--buty-text-muted);font-size:10px}
+.buty-preferences-form label{font-size:11px;font-weight:700;color:var(--buty-text)}
+.buty-preferences-form input,.buty-preferences-form select{width:100%;min-height:42px;padding:8px 11px;border:1px solid var(--buty-border);border-radius:10px;background:var(--buty-bg);color:var(--buty-text);font:inherit;font-size:12px}
+.buty-preferences-form button{min-height:42px;margin-top:5px;border:0;border-radius:11px;background:linear-gradient(130deg,#b96da7,#8065bd);color:#fff;font-size:11px;font-weight:800;cursor:pointer}
+.buty-saved-list{display:flex;flex-direction:column;gap:9px;max-height:320px;overflow:auto}
+.buty-local-empty{margin:0;color:var(--buty-text-muted);font-size:11px;line-height:1.9}
+.buty-saved-item{display:flex;align-items:start;gap:9px;padding:10px;border:1px solid var(--buty-border);border-radius:12px;background:var(--buty-surface-muted)}
+.buty-saved-item p{flex:1;min-width:0;margin:0;font-size:11px;line-height:1.9;white-space:pre-wrap;overflow-wrap:anywhere}
+.buty-saved-item button,.buty-local-actions button{min-height:32px;padding:6px 9px;border:1px solid var(--buty-border);border-radius:9px;background:var(--buty-surface);color:var(--buty-text-muted);font-size:10px;cursor:pointer}
+.buty-saved-item button:hover,.buty-local-actions button:hover{border-color:var(--buty-brand-500);color:var(--buty-brand-700)}
+.buty-local-actions{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
+.buty-local-actions button:last-child{color:var(--buty-danger)}
+
 @media(max-width:900px){
   .buty-shell{width:min(100% - 36px,720px)}
   .buty-hero{padding:34px 36px}
@@ -186,12 +209,13 @@
   .buty-workspace{margin-top:30px}
   .buty-chat-card{padding:14px}
   .buty-studio-panel{grid-template-columns:1fr;gap:12px}
+  .buty-local-workspace{grid-template-columns:1fr}
   .buty-chat-top-actions{gap:5px}
   .buty-chat-mode{display:none}
   .buty-studio-form{grid-template-columns:1fr}
   .buty-studio-submit{width:100%}
   .buty-message{max-width:94%}
-  .buty-bottom-nav{position:fixed;inset-inline:12px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:90;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:7px;border:1px solid var(--buty-border);border-radius:20px;background:rgba(255,255,255,.94);box-shadow:var(--buty-shadow-lg);backdrop-filter:blur(18px)}
+  .buty-bottom-nav{position:fixed;inset-inline:12px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:90;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:7px;border:1px solid var(--buty-border);border-radius:20px;background:rgba(255,255,255,.94);box-shadow:var(--buty-shadow-lg);backdrop-filter:blur(18px)}
   .buty-bottom-link{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;min-height:48px;border-radius:14px;color:var(--buty-text-muted);font-size:18px}
   .buty-bottom-link small{font-size:10px;font-weight:700}
   .buty-bottom-link.is-active{background:var(--buty-brand-100);color:var(--buty-brand-700)}
@@ -263,6 +287,10 @@
   .buty-page .buty-studio-form input,.buty-page .buty-new-chat,.buty-page .buty-message-actions button{border-color:var(--buty-border);background:var(--buty-surface);color:var(--buty-text)}
   .buty-page .buty-tool-card{border-color:var(--buty-border);background:var(--buty-surface)}
   .buty-page .buty-tool-card[aria-pressed="true"]{border-color:var(--buty-brand-600)}
+  .buty-page .buty-local-consent,.buty-page .buty-preferences-form,.buty-page .buty-saved-ideas{border-color:var(--buty-border);background:var(--buty-surface)}
+  .buty-page .buty-preferences-form input,.buty-page .buty-preferences-form select{border-color:var(--buty-border);background:var(--buty-bg);color:var(--buty-text)}
+  .buty-page .buty-saved-item{border-color:var(--buty-border);background:var(--buty-surface-muted)}
+  .buty-page .buty-saved-item button,.buty-page .buty-local-actions button{border-color:var(--buty-border);background:var(--buty-surface);color:var(--buty-text)}
   .buty-page .buty-message-user{border-color:#60445e;background:#3a2a3d;color:#f5eaf4}
   .buty-page .buty-composer{border-color:var(--buty-border);background:var(--buty-surface)}
   .buty-page .buty-composer textarea::placeholder{color:#b4a7bc}
