@@ -46,7 +46,7 @@
     }
   };
   const t = () => copy[lang()];
-  let state = {profile:null, memories:[], categories:[], status:'', category:'', query:'', enabled:true};
+  let state = {profile:null, memories:[], allMemories:[], categories:[], status:'', category:'', query:'', enabled:true};
   const api = async (path, options={}) => {
     const response = await fetch(path,{credentials:'include',headers:{'Content-Type':'application/json',Accept:'application/json'},...options});
     let data={}; try{data=await response.json()}catch{}
@@ -62,7 +62,7 @@
   function showError(message){modalBody().replaceChildren(el('div','mind-empty',message));}
   async function load(){
     const results=await Promise.all([api('/api/intelligence/profile'),api('/api/memory?includeArchived=true'),api('/api/memory/categories')]);
-    state.profile=results[0].profile||{};state.enabled=state.profile.enabled!==false;state.categories=results[2].categories||[];
+    state.profile=results[0].profile||{};state.enabled=state.profile.enabled!==false;state.allMemories=Array.isArray(results[1].memories)?results[1].memories:[];state.categories=results[2].categories||[];
     await loadMemories();render();
   }
   async function loadMemories(){
@@ -86,7 +86,7 @@
     for(const [heading,values] of groups){const card=el('div','mind-card');card.append(el('h4','',heading));if(values.length)for(const value of values)card.append(el('span','mind-chip',value));else card.append(el('p','mind-muted',x.noPatterns));grid.append(card)}
     adaptive.append(grid);root.append(adaptive);
     const memories=section(x.memories,x.memoryDesc),counts=el('div','mind-stats');
-    for(const [label,count] of [[x.activeCount,state.memories.filter(m=>m.status==='active').length],[x.pendingCount,state.memories.filter(m=>m.status==='pending_review').length],[x.archiveCount,state.memories.filter(m=>m.status==='archived').length]]){
+    for(const [label,count] of [[x.activeCount,state.allMemories.filter(m=>m.status==='active').length],[x.pendingCount,state.allMemories.filter(m=>m.status==='pending_review').length],[x.archiveCount,state.allMemories.filter(m=>m.status==='archived').length]]){
       const stat=el('div','mind-stat');stat.append(el('b','',String(count)),el('span','',label));counts.append(stat)
     }
     memories.append(counts);
