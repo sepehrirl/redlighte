@@ -1523,11 +1523,13 @@
   function filterLearnCards() {
     const query = $('#butyLearnSearch').value.trim().toLocaleLowerCase('fa-IR');
     const activeFilter = document.querySelector('[data-buty-filter][aria-pressed="true"]')?.dataset.butyFilter || 'all';
+    const activeLevel = document.querySelector('[data-buty-level-filter][aria-pressed="true"]')?.dataset.butyLevelFilter || 'all';
     let visible = 0;
     document.querySelectorAll('[data-buty-lesson]').forEach(card => {
       const matchesCategory = activeFilter === 'all' || card.dataset.butyCategory === activeFilter;
+      const matchesLevel = activeLevel === 'all' || card.dataset.butyLevel === activeLevel;
       const matchesQuery = !query || card.textContent.toLocaleLowerCase('fa-IR').includes(query);
-      card.hidden = !(matchesCategory && matchesQuery);
+      card.hidden = !(matchesCategory && matchesLevel && matchesQuery);
       if (!card.hidden) visible++;
     });
     $('#butyLearnEmpty').hidden = visible > 0;
@@ -1539,6 +1541,12 @@
   document.querySelectorAll('[data-buty-filter]').forEach(button => {
     button.addEventListener('click', () => {
       document.querySelectorAll('[data-buty-filter]').forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+      filterLearnCards();
+    });
+  });
+  document.querySelectorAll('[data-buty-level-filter]').forEach(button => {
+    button.addEventListener('click', () => {
+      document.querySelectorAll('[data-buty-level-filter]').forEach(item => item.setAttribute('aria-pressed', String(item === button)));
       filterLearnCards();
     });
   });
