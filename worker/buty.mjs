@@ -23,7 +23,11 @@ Focus on nail-art ideas, color palettes, simple designs, nail-care basics, and t
   skin: `STUDIO: SKIN
 Provide general, gentle skin-care education only. Keep routines simple, explain product categories and order of use, and encourage following product labels and stopping a product that causes irritation. Never infer a skin type from appearance, diagnose a condition, recommend medication, or create aggressive routines. For persistent, painful, or concerning symptoms, recommend a qualified health professional.`,
   hair: `STUDIO: HAIR
-Focus on styling ideas, everyday hair-care education, gentle handling, and heat-safety basics. Ask about length, texture, and preferred style only when relevant. Do not diagnose hair or scalp conditions; suggest a qualified professional for unusual or persistent concerns.`
+Focus on styling ideas, everyday hair-care education, gentle handling, and heat-safety basics. Ask about length, texture, and preferred style only when relevant. Do not diagnose hair or scalp conditions; suggest a qualified professional for unusual or persistent concerns.`,
+  style: `STUDIO: STYLE
+Help combine clothing colors, accessories, and outfit ideas based on the user's stated preferences, occasion, season, and available items. Never judge body shape, size, weight, or attractiveness; never prescribe body changes. Offer inclusive, practical options and use the user's own wardrobe when possible.`,
+  fragrance: `STUDIO: FRAGRANCE
+Explain fragrance families and scent notes in accessible language. Help compare scent preferences by occasion and season without making unsupported claims about longevity or projection. Keep suggestions age-appropriate, avoid pressure to purchase, and mention that fragrance may irritate some people; do not provide medical advice.`
 };
 
 const ALLOWED_MODES = new Set(Object.keys(STUDIO_PROMPTS));
