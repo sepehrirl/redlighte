@@ -18,7 +18,7 @@ test('BUTY frontend verifies the shared Redlighte session and uses its namespace
   assert.match(source, /fetch\('\/api\/auth\/me'/);
   assert.match(source, /credentials:\s*'include'/);
   assert.match(source, /\/api\/buty\/chat/);
-  assert.match(source, /\/account\//);
+  assert.match(read('buty/index.html'), /href="\/account\//);
   assert.doesNotMatch(source, /localStorage|sessionStorage/);
 });
 
