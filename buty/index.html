@@ -7,8 +7,8 @@
   <meta name="description" content="REDLIGHTE BUTY — راهنمای هوشمند زیبایی، آرایش، ناخن و مو">
   <title>REDLIGHTE BUTY — زیبایی با سلیقه تو</title>
   <link rel="stylesheet" href="/ecosystem-font.css?v=20261203-5">
-  <link rel="stylesheet" href="/buty/buty.css?v=20261208-style1">
-  <script src="/buty/buty.js?v=20261208-style1" defer></script>
+  <link rel="stylesheet" href="/buty/buty.css?v=20261208-fragrance1">
+  <script src="/buty/buty.js?v=20261208-fragrance1" defer></script>
 </head>
 <body class="buty-page">
   <a class="buty-skip-link" href="#butyMain">رفتن به محتوای اصلی</a>
@@ -203,6 +203,34 @@
                 <input id="butyStyleColors" maxlength="140" placeholder="مثلاً سبز، سفید و مشکی…">
                 <label for="butyStyleItems">لباس‌ها یا اکسسوری‌های در دسترس (اختیاری)</label>
                 <textarea id="butyStyleItems" rows="3" maxlength="400" placeholder="مثلاً شلوار جین، پیراهن سفید و کتانی…"></textarea>
+              </div>
+              <div class="buty-product-compare" id="butyFragrancePanel" hidden>
+                <label for="butyFragranceFamily">خانواده بویایی مورد علاقه</label>
+                <select id="butyFragranceFamily">
+                  <option value="">هنوز مشخص نیست</option>
+                  <option value="fresh">تازه و مرکباتی</option>
+                  <option value="floral">گلی</option>
+                  <option value="woody">چوبی</option>
+                  <option value="sweet">شیرین و گرم</option>
+                  <option value="soft">ملایم و تمیز</option>
+                  <option value="spicy">ادویه‌ای</option>
+                </select>
+                <label for="butyFragranceIntensity">شدت رایحه دلخواه</label>
+                <select id="butyFragranceIntensity">
+                  <option value="light">ملایم</option>
+                  <option value="moderate">متوسط</option>
+                  <option value="open">ترجیح مشخصی ندارم</option>
+                </select>
+                <label for="butyFragranceOccasion">موقعیت استفاده</label>
+                <select id="butyFragranceOccasion">
+                  <option value="">انتخاب نشده</option>
+                  <option value="everyday">روزمره</option>
+                  <option value="event">مهمانی یا مناسبت</option>
+                  <option value="warm">هوای گرم</option>
+                  <option value="cool">هوای خنک</option>
+                </select>
+                <label for="butyFragranceNotes">نت‌ها یا توصیف‌هایی که دوست داری (اختیاری)</label>
+                <input id="butyFragranceNotes" maxlength="180" placeholder="مثلاً مرکبات، چوب صندل یا رایحه تمیز…">
               </div>
               <button id="butyStudioSubmit" type="submit" class="buty-studio-submit">ساخت راهنما <span aria-hidden="true">←</span></button>
             </form>
