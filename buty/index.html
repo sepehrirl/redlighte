@@ -7,8 +7,8 @@
   <meta name="description" content="REDLIGHTE BUTY — راهنمای هوشمند زیبایی، آرایش، ناخن و مو">
   <title>REDLIGHTE BUTY — زیبایی با سلیقه تو</title>
   <link rel="stylesheet" href="/ecosystem-font.css?v=20261203-5">
-  <link rel="stylesheet" href="/buty/buty.css?v=20261209-learnsave2">
-  <script src="/buty/buty.js?v=20261209-learnsave1" defer></script>
+  <link rel="stylesheet" href="/buty/buty.css?v=20261209-help1">
+  <script src="/buty/buty.js?v=20261209-help1" defer></script>
   <script type="module" src="/buty/color-lab.mjs?v=20261208-colorlab1"></script>
 </head>
 <body class="buty-page">
@@ -500,6 +500,64 @@
             <button id="butyExportLocalData" type="button">خروجی گرفتن از داده‌ها</button>
             <button id="butyDeleteLocalData" type="button">پاک کردن داده‌های این دستگاه</button>
           </div>
+        </div>
+      </section>
+      <section class="buty-help" id="butyHelp" aria-labelledby="butyHelpTitle">
+        <div class="buty-tools-heading">
+          <span class="buty-section-kicker">HELP &amp; TRUST</span>
+          <h2 id="butyHelpTitle">راهنما، حریم خصوصی و اعتماد</h2>
+          <p>بدان چه چیزی فعال است، چه چیزی ذخیره می‌شود و در صورت بروز مشکل چطور گزارش آماده کنی.</p>
+        </div>
+        <div class="buty-help-status-grid">
+          <article class="buty-help-status">
+            <strong>گفت‌وگوی هوشمند</strong>
+            <span class="buty-status-active">متنی · نیازمند ورود</span>
+            <p>پاسخ‌ها از مدل هوش مصنوعی فعلی Redlighte دریافت می‌شوند.</p>
+          </article>
+          <article class="buty-help-status">
+            <strong>Color Lab</strong>
+            <span class="buty-status-active">پردازش محلی</span>
+            <p>فقط رنگ‌های غالب تصویر را در مرورگر استخراج می‌کند؛ Vision AI نیست.</p>
+          </article>
+          <article class="buty-help-status">
+            <strong>Vision AI و ساخت تصویر</strong>
+            <span class="buty-status-unavailable">فعال نیست</span>
+            <p>تحلیل معنایی تصویر و تولید تصویر در این نسخه در دسترس نیستند.</p>
+          </article>
+          <article class="buty-help-status">
+            <strong>کاتالوگ و رزرو</strong>
+            <span class="buty-status-unavailable">فعال نیست</span>
+            <p>قیمت، موجودی یا ظرفیت خدمات بدون منبع معتبر نمایش داده نمی‌شود.</p>
+          </article>
+        </div>
+        <div class="buty-help-faq">
+          <details>
+            <summary>آیا گفتگوها ذخیره می‌شوند؟</summary>
+            <p>به‌صورت پیش‌فرض خیر. فقط اگر فضای شخصی و گزینه جداگانه تاریخچه را روشن کنی، حداکثر ۳۰ گفتگو در مرورگر همین دستگاه ذخیره می‌شوند. همگام‌سازی ابری فعال نیست.</p>
+          </details>
+          <details>
+            <summary>تصویر من کجا پردازش می‌شود؟</summary>
+            <p>Color Lab تصویر را فقط در همین دستگاه پردازش می‌کند و آن را به سرور نمی‌فرستد. این ابزار چهره، پوست یا بیماری را تحلیل نمی‌کند.</p>
+          </details>
+          <details>
+            <summary>آیا BUTY تشخیص یا درمان پزشکی ارائه می‌کند؟</summary>
+            <p>خیر. راهنمایی‌ها عمومی و آموزشی‌اند. برای مشکل ماندگار، دردناک یا نگران‌کننده از متخصص واجد صلاحیت کمک بگیر.</p>
+          </details>
+          <details>
+            <summary>چطور اطلاعات محلی را حذف یا دریافت کنم؟</summary>
+            <p>از بخش فضای شخصی می‌توانی خروجی JSON بگیری یا همه اطلاعات همین دستگاه را پاک کنی. پاک‌سازی داده‌های محلی، تاریخچه ابری را حذف نمی‌کند چون چنین تاریخچه‌ای در این نسخه وجود ندارد.</p>
+          </details>
+        </div>
+        <form id="butySupportForm" class="buty-support-form">
+          <label for="butySupportIssue">شرح کوتاه مشکل یا بازخورد</label>
+          <textarea id="butySupportIssue" rows="4" maxlength="1000" placeholder="چه اتفاقی افتاد؟ چه چیزی انتظار داشتی؟"></textarea>
+          <button type="submit" class="buty-studio-submit">ساخت گزارش مشکل</button>
+        </form>
+        <div id="butySupportOutput" class="buty-support-output" hidden>
+          <label for="butySupportReport">متن گزارش آماده</label>
+          <textarea id="butySupportReport" rows="7" readonly></textarea>
+          <button id="butySupportCopy" type="button">کپی گزارش</button>
+          <p>گزارش به‌صورت خودکار ارسال نمی‌شود. متن را بررسی کن و فقط از مسیر ارتباطی مورد اعتماد خودت بفرست. تاریخچه گفتگو، تصویر و اطلاعات حساب به گزارش اضافه نمی‌شوند.</p>
         </div>
       </section>
       <p class="buty-disclaimer">BUTY برای اطلاعات و ایده‌های عمومی طراحی شده و جایگزین نظر متخصص سلامت نیست. تحلیل هوشمند معنایی تصویر و تشخیص پزشکی فعال نیست؛ Color Lab فقط رنگ‌های غالب را استخراج می‌کند.</p>
