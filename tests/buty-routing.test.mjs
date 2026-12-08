@@ -41,7 +41,7 @@ test('BUTY app shell exposes accessible desktop and mobile navigation', () => {
   assert.match(html, /class="buty-bottom-nav"/);
   assert.match(html, /aria-current="page"/);
   assert.match(html, /aria-disabled="true"/);
-  assert.match(html, /class="buty-app-shell"/);
+  assert.match(html, /class="[^"]*\\bbuty-app-shell\\b[^"]*"/);
 });
 
 test('BUTY design tokens and controls include responsive, focus, and dark-mode foundations', () => {
