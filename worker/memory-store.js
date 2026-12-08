@@ -95,7 +95,7 @@ export function retrieveMemories(data, query, limit = MEMORY_CONTEXT_MAX, contex
   if (!data?.enabled || !Array.isArray(data.memories)) return [];
   const q = expandQueryTokens(query);
   if (!q.size) return [];
-  return data.memories.filter(m => m.status === 'active' && !isExpired(m) && (m.scope === 'account' || (m.scope === 'conversation' && m.scopeId === context.conversationId) || (m.scope === 'project' && Array.isArray(context.projectIds) && context.projectIds.includes(m.scopeId))))
+  return data.memories.filter(m => m.status === 'active' && !isExpired(m) && (!m.scope || m.scope === 'account' || (m.scope === 'conversation' && m.scopeId === context.conversationId) || (m.scope === 'project' && Array.isArray(context.projectIds) && context.projectIds.includes(m.scopeId))))
     .map(memory => ({ memory, score: retrievalScore(memory, q) }))
     .filter(x => x.score >= 0.06)
     .sort((a, b) => b.score - a.score)
