@@ -315,6 +315,8 @@ test('BUTY Discover supports topic filters and live text search', () => {
   }
   assert.match(html, /id="butyLearnSearch"/);
   assert.match(html, /id="butyLearnEmpty" hidden/);
+  assert.match(html, /id="butyLearnCount" role="status" aria-live="polite"/);
+  assert.match(source, /count\.textContent = visible\.toLocaleString\('fa-IR'\)/);
   assert.match(html, /data-buty-lesson data-buty-category="makeup"/);
   assert.match(html, /data-buty-lesson data-buty-category="fragrance"/);
   assert.match(source, /function filterLearnCards\(\)/);
