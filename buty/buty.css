@@ -128,7 +128,7 @@
 .buty-tools{margin-top:48px}
 .buty-tools-heading h2{margin-top:6px}
 .buty-tools-heading p{margin:6px 0 17px;color:var(--buty-text-muted);font-size:13px}
-.buty-tool-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+.buty-tool-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
 .buty-tool-card{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-height:144px;padding:18px;border:1px solid var(--buty-border);border-radius:19px;background:var(--buty-surface);box-shadow:var(--buty-shadow-sm)}
 .buty-tool-icon{display:grid;place-items:center;width:36px;height:36px;margin-bottom:4px;border-radius:12px;background:var(--buty-brand-100);color:var(--buty-brand-700);font-size:19px}
 .buty-tool-card strong{font:800 11px/1.5 Inter,Arial,sans-serif}
