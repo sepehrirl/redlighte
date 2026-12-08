@@ -8,7 +8,7 @@
   <title>REDLIGHTE BUTY — زیبایی با سلیقه تو</title>
   <link rel="stylesheet" href="/ecosystem-font.css?v=20261203-5">
   <link rel="stylesheet" href="/buty/buty.css?v=20261208-colorlabnav1">
-  <script src="/buty/buty.js?v=20261208-privacy1" defer></script>
+  <script src="/buty/buty.js?v=20261209-history1" defer></script>
   <script type="module" src="/buty/color-lab.mjs?v=20261208-colorlab1"></script>
 </head>
 <body class="buty-page">
@@ -366,9 +366,9 @@
         <div class="buty-local-consent">
           <label for="butyLocalConsent">
             <input id="butyLocalConsent" type="checkbox">
-            ذخیره ترجیحات و ایده‌ها روی همین دستگاه را فعال می‌کنم
+            ذخیره ترجیحات و ایده‌های منتخب روی همین دستگاه را فعال می‌کنم
           </label>
-          <p>این گزینه پیش‌فرض خاموش است. ترجیحات و ایده‌های منتخب فقط در مرورگر همین دستگاه ذخیره می‌شوند؛ متن پیام‌ها برای پاسخ‌گویی به سرویس هوش مصنوعی ارسال می‌شود اما تاریخچه دائمی نمی‌شود. تصاویر Color Lab فقط روی همین دستگاه پردازش می‌شوند و در فضای شخصی ذخیره نمی‌شوند؛ از وارد کردن اطلاعات پزشکی یا حساس خودداری کن.</p>
+          <p>این گزینه پیش‌فرض خاموش است. ترجیحات و ایده‌های منتخب فقط در مرورگر همین دستگاه ذخیره می‌شوند؛ متن پیام‌ها برای پاسخ‌گویی به سرویس هوش مصنوعی ارسال می‌شود؛ تاریخچه فقط با روشن‌کردن گزینه جداگانه، روی همین دستگاه ذخیره می‌شود. تصاویر Color Lab فقط روی همین دستگاه پردازش می‌شوند و در فضای شخصی ذخیره نمی‌شوند؛ از وارد کردن اطلاعات پزشکی یا حساس خودداری کن.</p>
         </div>
         <div class="buty-local-workspace" id="butyLocalWorkspace" hidden>
           <form class="buty-preferences-form" id="butyPreferencesForm">
@@ -402,6 +402,32 @@
             <button id="butyUsePreferences" type="button" class="buty-studio-submit">افزودن ترجیحات ذخیره‌شده به پیام</button>
             <p class="buty-privacy-note">فقط با انتخاب خودت، ترجیحات ذخیره‌شده به متن پیام اضافه می‌شوند؛ چیزی به‌صورت خودکار ارسال نمی‌شود و پیش از ارسال می‌توانی متن را ویرایش کنی.</p>
           </div>
+          <section class="buty-history" aria-labelledby="butyHistoryTitle">
+            <div class="buty-local-heading">
+              <h3 id="butyHistoryTitle">تاریخچه گفتگوها</h3>
+              <span id="butyHistoryCount">۰ گفتگو</span>
+            </div>
+            <label class="buty-history-consent" for="butyHistoryConsent">
+              <input id="butyHistoryConsent" type="checkbox">
+              ذخیره گفتگوهای جدید روی همین دستگاه
+            </label>
+            <p class="buty-privacy-note">این قابلیت پیش‌فرض خاموش است. فقط پس از فعال‌سازی، حداکثر ۳۰ گفت‌وگو در مرورگر همین دستگاه ذخیره می‌شود؛ به حساب یا سرور ارسال نمی‌شود. هر زمان می‌توانی گفتگوها را حذف یا خروجی بگیری. روی دستگاه مشترک فعالش نکن و اطلاعات حساس وارد نکن.</p>
+            <div id="butyHistoryPanel" hidden>
+              <div class="buty-history-controls">
+                <label for="butyHistorySearch">جست‌وجو در گفتگوها</label>
+                <input id="butyHistorySearch" type="search" maxlength="80" placeholder="عنوان یا متن گفتگو…">
+                <label for="butyHistoryFilter">نمایش</label>
+                <select id="butyHistoryFilter">
+                  <option value="active">گفتگوهای فعال</option>
+                  <option value="archived">بایگانی‌شده‌ها</option>
+                  <option value="all">همه گفتگوها</option>
+                </select>
+              </div>
+              <div id="butyHistoryList" class="buty-history-list" aria-live="polite">
+                <p class="buty-local-empty">هنوز گفتگویی ذخیره نشده است.</p>
+              </div>
+            </div>
+          </section>
           <div class="buty-saved-ideas">
             <div class="buty-local-heading"><h3>ایده‌های ذخیره‌شده</h3><span id="butySavedCount">۰ مورد</span></div>
             <div id="butySavedIdeas" class="buty-saved-list" aria-live="polite">
