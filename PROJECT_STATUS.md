@@ -33,14 +33,15 @@
 
 ## شواهد تست
 
-آخرین اجرای کامل ثبت‌شده پیش از اصلاح جزئی تایپوگرافی:
-- GitHub Actions — Redlighte Worker Validation: موفق
+آخرین اجرای CI پس از اصلاح تایپوگرافی:
+- GitHub Actions — [Redlighte Worker Validation](https://github.com/sepehrirl/redlighte/actions/runs/48119920181): موفق
 - GitHub Actions — Redlighte Messenger Validation: موفق
 - تست‌های اختصاصی BUTY: 11 مورد، همگی موفق
 - تست‌های رگرسیون UI موجود: 87 مورد، همگی موفق
-- تست‌های Worker و سرویس‌های موجود: همگی موفق در workflow
+- سایر تست‌های Worker و سرویس‌های موجود: همگی موفق
+- نتیجه کل workflowها: سبز؛ هیچ تست شکست‌خورده‌ای در اجرای نهایی ثبت نشد.
 
-آخرین تغییر پس از آن اجرای CI، فقط اصلاح یک declaration تایپوگرافی در `buty/buty.css` بوده و باید در اجرای بعدی CI دوباره تأیید شود.
+این شواهد مربوط به CI است؛ تست دستی مرورگر و اتصال زنده به سرویس AI هنوز انجام نشده است.
 
 ## موارد هنوز تأییدنشده
 
