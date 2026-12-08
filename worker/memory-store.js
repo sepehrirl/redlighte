@@ -106,7 +106,7 @@ export function retrieveMemories(data, query, limit = MEMORY_CONTEXT_MAX) {
 export function searchMemories(data, query = '', filters = {}) {
   if (!Array.isArray(data?.memories)) return [];
   const q = expandQueryTokens(query);
-  const category = normalizeCategory(filters.category || '');
+  const category = filters.category ? normalizeCategory(filters.category) : '';
   const status = MEMORY_STATUSES.has(filters.status) ? filters.status : null;
   const type = MEMORY_TYPES.has(filters.type) ? filters.type : null;
   const includeArchived = filters.includeArchived === true;
