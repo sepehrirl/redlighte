@@ -125,9 +125,10 @@
     showToast.timeout = setTimeout(() => toast.classList.remove('is-visible'), 2800);
   }
 
-  function appendMessage(role, text) {
+  function appendMessage(role, text, conversationIndex) {
     const article = document.createElement('article');
     article.className = 'buty-message ' + (role === 'user' ? 'buty-message-user' : 'buty-message-ai');
+    if (Number.isInteger(conversationIndex) && conversationIndex >= 0) article.dataset.conversationIndex = String(conversationIndex);
     const label = document.createElement('span');
     label.className = 'buty-message-label';
     label.textContent = role === 'user' ? 'YOU' : 'BUTY';
@@ -166,6 +167,14 @@
       save.addEventListener('click', () => saveLocalIdea(article.querySelector('p').textContent));
       actions.append(save);
     }
+    if (options.edit) {
+      const edit = document.createElement('button');
+      edit.type = 'button';
+      edit.textContent = 'ویرایش پیام';
+      edit.setAttribute('aria-label', 'ویرایش این پیام و ادامه از همین نقطه');
+      edit.addEventListener('click', () => editUserMessage(article));
+      actions.append(edit);
+    }
     if (typeof options.retry === 'function') {
       const retry = document.createElement('button');
       retry.type = 'button';
@@ -174,6 +183,29 @@
       actions.append(retry);
     }
     if (actions.childElementCount) article.append(actions);
+  }
+
+  function editUserMessage(article) {
+    if (state.sending) {
+      showToast('ابتدا پاسخ جاری را متوقف کن یا منتظر پایان آن بمان.');
+      return;
+    }
+    const index = Number(article?.dataset?.conversationIndex);
+    const message = state.conversation[index];
+    if (!Number.isInteger(index) || !message || message.role !== 'user') return;
+    input.value = message.content;
+    state.conversation = state.conversation.slice(0, index);
+    state.activeHistoryId = null;
+    messages.replaceChildren();
+    appendMessage('assistant', WELCOME);
+    state.conversation.forEach((item, conversationIndex) => {
+      const restored = appendMessage(item.role, item.content, conversationIndex);
+      if (item.role === 'assistant') addMessageActions(restored, { copy: true, save: true });
+      else addMessageActions(restored, { edit: true });
+    });
+    input.dispatchEvent(new Event('input'));
+    input.focus();
+    showToast('پیام برای ویرایش آماده شد؛ نسخه ذخیره‌شده قبلی در تاریخچه می‌ماند.');
   }
 
   function setSending(value) {
@@ -463,9 +495,10 @@
     state.conversation = record.messages.map(item => ({ role: item.role, content: item.content }));
     selectMode(record.mode);
     messages.replaceChildren();
-    state.conversation.forEach(item => {
-      const article = appendMessage(item.role, item.content);
+    state.conversation.forEach((item, conversationIndex) => {
+      const article = appendMessage(item.role, item.content, conversationIndex);
       if (item.role === 'assistant') addMessageActions(article, { copy: true, save: true });
+      else addMessageActions(article, { edit: true });
     });
     input.value = '';
     count.textContent = '۰ / ۶۰۰۰';
@@ -1249,7 +1282,8 @@
     state.conversation.push({ role: 'user', content: message });
     if (state.conversation.length > 16) state.conversation = state.conversation.slice(-16);
     saveCurrentConversation();
-    appendMessage('user', displayValue || message);
+    const userMessage = appendMessage('user', displayValue || message, state.conversation.length - 1);
+    addMessageActions(userMessage, { edit: true });
     input.value = '';
     count.textContent = '۰ / ۶۰۰۰';
     const pending = appendMessage('assistant', 'دارم به پرسشت فکر می‌کنم…');
