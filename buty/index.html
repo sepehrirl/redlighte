@@ -22,7 +22,7 @@
         <a class="buty-nav-link is-active" href="/buty/" aria-current="page"><span aria-hidden="true">⌂</span>خانه</a>
         <a class="buty-nav-link" href="#buty-tools"><span aria-hidden="true">✧</span>ابزارها</a>
         <a class="buty-nav-link" href="#buty-my-buty"><span aria-hidden="true">♡</span>فضای من</a>
-        <span class="buty-nav-link is-disabled" aria-disabled="true"><span aria-hidden="true">◇</span>کشف <small>به‌زودی</small></span>
+        <a class="buty-nav-link" href="#buty-learn"><span aria-hidden="true">◇</span>کشف</a>
         <a class="buty-nav-link" href="/account/"><span aria-hidden="true">◉</span>حساب کاربری</a>
       </nav>
     </header>
@@ -123,6 +123,57 @@
           <button class="buty-tool-card" type="button" data-buty-mode="fragrance" aria-pressed="false"><span class="buty-tool-icon" aria-hidden="true">❋</span><strong>Fragrance Studio</strong><small>شناخت خانواده‌های بویایی</small><span class="buty-tool-action">شروع راهنما <span aria-hidden="true">←</span></span></button>
         </div>
       </section>
+      <section class="buty-learn" id="buty-learn" aria-labelledby="butyLearnTitle">
+        <div class="buty-tools-heading">
+          <span class="buty-section-kicker">DISCOVER &amp; LEARN</span>
+          <h2 id="butyLearnTitle">کشف و یادگیری</h2>
+          <p>راهنماهای کوتاه و بی‌قضاوت برای شناخت بهتر محصولات و سلیقه شخصی.</p>
+        </div>
+        <div class="buty-learn-controls">
+          <label for="butyLearnSearch">جست‌وجو در راهنماها</label>
+          <input id="butyLearnSearch" type="search" placeholder="مثلاً مراقبت پوست، رنگ یا رایحه…" autocomplete="off">
+          <div class="buty-learn-filters" role="group" aria-label="فیلتر موضوع راهنما">
+            <button type="button" data-buty-filter="all" aria-pressed="true">همه</button>
+            <button type="button" data-buty-filter="makeup" aria-pressed="false">آرایش</button>
+            <button type="button" data-buty-filter="nails" aria-pressed="false">ناخن</button>
+            <button type="button" data-buty-filter="skin" aria-pressed="false">پوست</button>
+            <button type="button" data-buty-filter="hair" aria-pressed="false">مو</button>
+            <button type="button" data-buty-filter="style" aria-pressed="false">استایل</button>
+            <button type="button" data-buty-filter="fragrance" aria-pressed="false">رایحه</button>
+          </div>
+        </div>
+        <div class="buty-learn-grid" id="butyLearnGrid">
+          <article class="buty-learn-card" data-buty-lesson data-buty-category="makeup">
+            <span>MAKEUP BASICS</span><h3>چند اصل ساده برای استفاده از لوازم آرایش</h3>
+            <p>قبل از آرایش دست‌ها را بشوی، ابزارها را تمیز نگه دار و محصولات چشم و لب را با دیگران به اشتراک نگذار. دستور و هشدار روی بسته‌بندی را بخوان و از هر محصول فقط در کاربردی که برایش ساخته شده استفاده کن.</p>
+            <a href="https://www.fda.gov/cosmetics/resources-consumers-cosmetics/using-cosmetics-safely" target="_blank" rel="noopener noreferrer">راهنمای ایمنی لوازم آرایش از FDA</a>
+          </article>
+          <article class="buty-learn-card" data-buty-lesson data-buty-category="skin">
+            <span>SKIN CARE</span><h3>مراقبت روزمره لازم نیست پیچیده باشد</h3>
+            <p>برای شروع، سراغ روتین ساده و ملایم برو: پاک‌سازی بدون سابیدن، مرطوب‌کننده و محافظت مناسب در برابر آفتاب. اضافه کردن تعداد زیادی محصول یا دنبال کردن ترندهای قوی، لزوماً بهتر نیست. اگر مشکلی ماندگار یا نگران‌کننده داری، از متخصص کمک بگیر.</p>
+            <a href="https://www.aad.org/news/dermatologist-guide-skincare" target="_blank" rel="noopener noreferrer">راهنمای متخصصان پوست برای نوجوانان از AAD</a>
+          </article>
+          <article class="buty-learn-card" data-buty-lesson data-buty-category="nails">
+            <span>NAIL STUDIO</span><h3>طراحی ناخن با ابزار تمیز</h3>
+            <p>برای ایده‌های ساده از ترکیب دو رنگ، نقطه‌های کوچک یا خطوط مینیمال شروع کن. ابزار را تمیز نگه دار، محصولات را طبق برچسب مصرف کن و اگر محصولی باعث ناراحتی شد استفاده از آن را متوقف کن.</p>
+            <a href="https://www.fda.gov/cosmetics/resources-consumers-cosmetics/using-cosmetics-safely" target="_blank" rel="noopener noreferrer">نکات عمومی ایمنی محصولات آرایشی از FDA</a>
+          </article>
+          <article class="buty-learn-card" data-buty-lesson data-buty-category="hair">
+            <span>HAIR STUDIO</span><h3>ایده‌های ساده برای استایل مو</h3>
+            <p>برای انتخاب مدل، راحتی و سلیقه خودت را در اولویت بگذار. می‌توانی از بافت ساده، گیره‌های سبک یا فرق متفاوت شروع کنی و برای تغییر ظاهر لازم نیست از روش‌های سخت یا آسیب‌زا استفاده کنی.</p>
+          </article>
+          <article class="buty-learn-card" data-buty-lesson data-buty-category="style">
+            <span>STYLE &amp; COLOR</span><h3>ساخت ترکیب رنگ هماهنگ</h3>
+            <p>یک رنگ اصلی انتخاب کن، یک رنگ مکمل یا خنثی کنارش بگذار و اگر دوست داشتی با یک جزئیات کوچک رنگی تنوع بده. این فقط یک روش پیشنهادی است؛ بهترین ترکیب همان چیزی است که خودت دوست داری.</p>
+          </article>
+          <article class="buty-learn-card" data-buty-lesson data-buty-category="fragrance">
+            <span>FRAGRANCE</span><h3>آشنایی با خانواده‌های بویایی</h3>
+            <p>رایحه‌ها را می‌توان به گروه‌هایی مثل گلی، مرکباتی، چوبی و شیرین تقسیم کرد. برای شناخت سلیقه‌ات، توصیف نت‌ها را بخوان و به یاد داشته باش که عطر انتخابی کاملاً شخصی است و لازم نیست از ترندها پیروی کنی.</p>
+          </article>
+        </div>
+        <p class="buty-learn-empty" id="butyLearnEmpty" hidden>راهنمایی با این عبارت پیدا نشد؛ عبارت دیگری را امتحان کن.</p>
+        <p class="buty-learn-sources">محتوای آموزشی عمومی است و جایگزین نظر متخصص سلامت نمی‌شود. منابع بیرونی در زبانه جدید باز می‌شوند.</p>
+      </section>
       <section class="buty-my-buty" id="buty-my-buty" aria-labelledby="butyMyTitle">
         <div class="buty-tools-heading">
           <span class="buty-section-kicker">MY BUTY</span>
@@ -185,7 +236,7 @@
     <a class="buty-bottom-link is-active" href="/buty/" aria-current="page"><span aria-hidden="true">⌂</span><small>خانه</small></a>
     <a class="buty-bottom-link" href="#buty-tools"><span aria-hidden="true">✧</span><small>ابزارها</small></a>
     <a class="buty-bottom-link" href="#buty-my-buty"><span aria-hidden="true">♡</span><small>فضای من</small></a>
-    <span class="buty-bottom-link is-disabled" aria-disabled="true"><span aria-hidden="true">◇</span><small>کشف</small></span>
+    <a class="buty-bottom-link" href="#buty-learn"><span aria-hidden="true">◇</span><small>کشف</small></a>
     <a class="buty-bottom-link" href="/account/"><span aria-hidden="true">◉</span><small>حساب</small></a>
   </nav>
   <div class="buty-toast" id="butyToast" role="status" aria-live="polite"></div>
