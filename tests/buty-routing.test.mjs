@@ -307,15 +307,19 @@ test('BUTY never reports local deletion or export as successful after a storage 
 });
 
 
-test('BUTY Discover supports topic, difficulty, and product-label learning filters', () => {
+test('BUTY Discover supports topic filters and live text search', () => {
   const html = read('buty/index.html');
   const source = read('buty/buty.js');
-  assert.match(html, /data-buty-filter="products"/);
-  assert.match(html, /data-buty-level-filter="beginner"/);
-  assert.match(html, /data-buty-level-filter="intermediate"/);
-  assert.match(html, /data-buty-level="beginner"/);
-  assert.match(html, /data-buty-level="intermediate"/);
-  assert.match(source, /const activeLevel = document\.querySelector\('\[data-buty-level-filter/);
-  assert.match(source, /const matchesLevel = activeLevel === 'all'/);
-  assert.match(source, /matchesCategory && matchesLevel && matchesQuery/);
+  for (const category of ['all', 'makeup', 'nails', 'skin', 'hair', 'style', 'fragrance']) {
+    assert.match(html, new RegExp('data-buty-filter="' + category + '"'));
+  }
+  assert.match(html, /id="butyLearnSearch"/);
+  assert.match(html, /id="butyLearnEmpty" hidden/);
+  assert.match(html, /data-buty-lesson data-buty-category="makeup"/);
+  assert.match(html, /data-buty-lesson data-buty-category="fragrance"/);
+  assert.match(source, /function filterLearnCards\(\)/);
+  assert.match(source, /const matchesCategory = activeFilter === 'all'/);
+  assert.match(source, /const matchesQuery = !query/);
+  assert.match(source, /card\.hidden = !\(matchesCategory && matchesQuery\)/);
+  assert.match(source, /setAttribute\('aria-pressed'/);
 });
