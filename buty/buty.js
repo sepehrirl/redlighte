@@ -270,6 +270,47 @@
     if (persistLocalData()) showToast('ترجیحاتت روی همین دستگاه ذخیره شد.');
   }
 
+  function buildPreferenceContext(preferences) {
+    const details = [];
+    if (preferences.colors) details.push('رنگ‌های مورد علاقه: ' + preferences.colors);
+    const styleLabels = {
+      simple: 'ساده و روزمره',
+      classic: 'کلاسیک',
+      creative: 'خلاقانه و رنگی',
+      minimal: 'مینیمال',
+      varied: 'متنوع؛ بسته به موقعیت'
+    };
+    const fragranceLabels = {
+      fresh: 'تازه و مرکباتی',
+      floral: 'گلی',
+      woody: 'چوبی',
+      sweet: 'شیرین و گرم',
+      soft: 'ملایم و تمیز'
+    };
+    if (styleLabels[preferences.style]) details.push('حال‌وهوای استایل: ' + styleLabels[preferences.style]);
+    if (fragranceLabels[preferences.fragrance]) details.push('خانواده رایحه مورد علاقه: ' + fragranceLabels[preferences.fragrance]);
+    if (!details.length) return '';
+    return 'ترجیحات اختیاری من (فقط اگر به این درخواست مربوط‌اند در نظر بگیر): ' +
+      details.join('؛ ') + '. این موارد سلیقه شخصی‌اند و لازم نیست همیشه اعمال شوند.';
+  }
+
+  function applyPreferencesToComposer() {
+    if (!localState.enabled) {
+      showToast('ابتدا فضای شخصی را فعال کن.');
+      return;
+    }
+    const context = buildPreferenceContext(localState.preferences);
+    if (!context) {
+      showToast('هنوز ترجیحی ذخیره نکرده‌ای.');
+      return;
+    }
+    const current = input.value.trim();
+    input.value = current ? current + '\\n\\n' + context : context;
+    input.dispatchEvent(new Event('input'));
+    input.focus();
+    showToast('ترجیحات به متن پیام اضافه شد؛ پیش از ارسال می‌توانی ویرایشش کنی.');
+  }
+
   function saveLocalIdea(value) {
     if (!localState.enabled) {
       showToast('برای ذخیره ایده، ابتدا ذخیره‌سازی محلی را فعال کن.');
@@ -541,6 +582,7 @@
   preferencesForm.addEventListener('submit', saveLocalPreferences);
   $('#butyExportLocalData').addEventListener('click', exportLocalData);
   $('#butyDeleteLocalData').addEventListener('click', deleteLocalData);
+  $('#butyUsePreferences').addEventListener('click', applyPreferencesToComposer);
   initLocalWorkspace();
   checkSession();
 })();
