@@ -7,8 +7,8 @@
   <meta name="description" content="REDLIGHTE BUTY — راهنمای هوشمند زیبایی، آرایش، ناخن و مو">
   <title>REDLIGHTE BUTY — زیبایی با سلیقه تو</title>
   <link rel="stylesheet" href="/ecosystem-font.css?v=20261203-5">
-  <link rel="stylesheet" href="/buty/buty.css?v=20261208-hair1">
-  <script src="/buty/buty.js?v=20261208-hair1" defer></script>
+  <link rel="stylesheet" href="/buty/buty.css?v=20261208-style1">
+  <script src="/buty/buty.js?v=20261208-style1" defer></script>
 </head>
 <body class="buty-page">
   <a class="buty-skip-link" href="#butyMain">رفتن به محتوای اصلی</a>
@@ -179,6 +179,30 @@
                 </select>
                 <label for="butyHairTools">ابزار یا محصولاتی که در اختیار داری (اختیاری)</label>
                 <input id="butyHairTools" maxlength="250" placeholder="مثلاً شانه، گیره یا کرم حالت‌دهنده…">
+              </div>
+              <div class="buty-product-compare" id="butyStylePanel" hidden>
+                <label for="butyStyleOccasion">موقعیت</label>
+                <select id="butyStyleOccasion">
+                  <option value="">هنوز مشخص نیست</option>
+                  <option value="everyday">روزمره</option>
+                  <option value="school">مدرسه یا دانشگاه</option>
+                  <option value="casual">دورهمی دوستانه</option>
+                  <option value="event">مهمانی یا مناسبت</option>
+                  <option value="formal">موقعیت رسمی</option>
+                </select>
+                <label for="butyStyleMood">حال‌وهوای استایل</label>
+                <select id="butyStyleMood">
+                  <option value="">انتخاب با BUTY</option>
+                  <option value="casual">راحت و روزمره</option>
+                  <option value="classic">کلاسیک</option>
+                  <option value="minimal">مینیمال</option>
+                  <option value="colorful">رنگی و شاد</option>
+                  <option value="creative">خلاقانه</option>
+                </select>
+                <label for="butyStyleColors">رنگ‌های مورد علاقه (اختیاری)</label>
+                <input id="butyStyleColors" maxlength="140" placeholder="مثلاً سبز، سفید و مشکی…">
+                <label for="butyStyleItems">لباس‌ها یا اکسسوری‌های در دسترس (اختیاری)</label>
+                <textarea id="butyStyleItems" rows="3" maxlength="400" placeholder="مثلاً شلوار جین، پیراهن سفید و کتانی…"></textarea>
               </div>
               <button id="butyStudioSubmit" type="submit" class="buty-studio-submit">ساخت راهنما <span aria-hidden="true">←</span></button>
             </form>
