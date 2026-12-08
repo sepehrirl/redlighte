@@ -76,6 +76,10 @@
   const studioPanel = $('#butyStudioPanel');
   const studioForm = $('#butyStudioForm');
   const studioDetails = $('#butyStudioDetails');
+  const productComparePanel = $('#butyProductComparePanel');
+  const productA = $('#butyProductA');
+  const productB = $('#butyProductB');
+  const studioSubmit = $('#butyStudioSubmit');
   const studioTitle = $('#butyStudioTitle');
   const studioDescription = $('#butyStudioDescription');
   const studioDetailsLabel = $('#butyStudioDetailsLabel');
@@ -162,6 +166,12 @@
     state.mode = 'general';
     studioPanel.hidden = true;
     studioDetails.value = '';
+    productA.value = '';
+    productB.value = '';
+    studioDetailsLabel.hidden = false;
+    studioDetails.hidden = false;
+    productComparePanel.hidden = true;
+    studioSubmit.textContent = 'ساخت راهنما';
     chatMode.textContent = 'حالت عمومی';
     chatTitle.textContent = 'از چی شروع کنیم؟';
     document.querySelectorAll('.buty-tool-card[data-buty-mode]').forEach(button => button.setAttribute('aria-pressed', 'false'));
@@ -415,6 +425,11 @@
     studioDescription.textContent = studio.description;
     studioDetailsLabel.textContent = studio.label;
     studioDetails.placeholder = studio.placeholder;
+    const productMode = mode === 'products';
+    productComparePanel.hidden = !productMode;
+    studioDetailsLabel.hidden = productMode;
+    studioDetails.hidden = productMode;
+    studioSubmit.textContent = productMode ? 'مقایسه ترکیبات' : 'ساخت راهنما';
     chatMode.textContent = studio.title;
     chatTitle.textContent = mode === 'general' ? 'از چی شروع کنیم؟' : studio.title;
     studioPanel.hidden = mode === 'general';
@@ -519,6 +534,15 @@
     requestAnswer(pending, state.mode);
   }
 
+  function buildProductComparisonPrompt(first, second) {
+    const firstList = String(first || '').trim().slice(0, 2500);
+    const secondList = String(second || '').trim().slice(0, 2500);
+    const details = 'فهرست ترکیبات واردشده توسط خود کاربر:\\nمحصول اول:\\n' + firstList +
+      (secondList ? '\\nمحصول دوم:\\n' + secondList : '\\nفقط فهرست محصول اول ارائه شده است؛ آن را به زبان ساده توضیح بده.');
+    return buildStudioPrompt('products', details) +
+      '\\nفقط درباره مواردی که در متن دیده می‌شوند توضیح بده؛ درباره ایمنی قطعی یا اثربخشی پزشکی نتیجه‌گیری نکن.';
+  }
+
   function buildStudioPrompt(mode, details) {
     const studio = STUDIOS[mode] || STUDIOS.general;
     const extra = details.trim() || 'یک راهنمای ساده و قابل شروع پیشنهاد بده و اگر لازم است فقط یک سؤال کوتاه بپرس.';
@@ -550,6 +574,19 @@
 
   studioForm.addEventListener('submit', event => {
     event.preventDefault();
+    if (state.mode === 'products') {
+      const first = productA.value;
+      const second = productB.value;
+      if (!first.trim()) {
+        showToast('ابتدا فهرست ترکیبات محصول اول را وارد کن.');
+        productA.focus();
+        return;
+      }
+      sendMessage(buildProductComparisonPrompt(first, second), second.trim() ? 'مقایسه دو فهرست ترکیبات' : 'توضیح فهرست ترکیبات');
+      productA.value = '';
+      productB.value = '';
+      return;
+    }
     const details = studioDetails.value.trim();
     const prompt = buildStudioPrompt(state.mode, details);
     sendMessage(prompt, details || 'یک راهنمای شروع برای من آماده کن.');
