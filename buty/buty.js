@@ -426,7 +426,7 @@
     studioDetailsLabel.textContent = studio.label;
     studioDetails.placeholder = studio.placeholder;
     const productMode = mode === 'products';
-    productComparePanel.hidden = !productMode;
+    productComparePanel.hidden = mode !== 'products';
     studioDetailsLabel.hidden = productMode;
     studioDetails.hidden = productMode;
     studioSubmit.firstChild.textContent = productMode ? 'مقایسه ترکیبات ' : 'ساخت راهنما ';
