@@ -24,6 +24,7 @@ test('dashboard exposes adaptive learning controls and explicit-memory lifecycle
   assert.match(source, /pending_review/);
   assert.match(source, /includeArchived=true/);
   assert.match(source, /learningHistory/);
+  assert.match(source, /learningHistoryDesc/);
   assert.match(source, /item\.observations/);
   assert.match(source, /state\.allMemories=Array\.isArray\(results\[1\]\.memories\)/);
 });
