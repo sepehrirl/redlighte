@@ -286,3 +286,21 @@ test('BUTY Fragrance Studio explains scent preferences without purchase pressure
   assert.match(source, /if \(state\.mode === 'fragrance'\)/);
   assert.match(source, /بدون فشار برای خرید یا ادعای قطعی درباره ماندگاری و پخش بو/);
 });
+
+
+test('BUTY never reports local deletion or export as successful after a storage or download failure', () => {
+  const source = read('buty/buty.js');
+  const clear = source.match(/function clearLocalStorage\(\) \{([\s\S]*?)\n  \}/)?.[1] || '';
+  const disable = source.match(/function setLocalConsent\(enabled\) \{([\s\S]*?)\n  \}/)?.[1] || '';
+  const remove = source.match(/function deleteLocalData\(\) \{([\s\S]*?)\n  \}/)?.[1] || '';
+  const exportData = source.match(/function exportLocalData\(\) \{([\s\S]*?)\n  \}/)?.[1] || '';
+  assert.match(clear, /removeItem\(LOCAL_DATA_KEY\)[\s\S]*removeItem\(LOCAL_CONSENT_KEY\)/);
+  assert.match(clear, /return true/);
+  assert.match(clear, /return false/);
+  assert.match(disable, /if \(!clearLocalStorage\(\)\)/);
+  assert.match(disable, /localConsent\.checked = true/);
+  assert.match(remove, /if \(!clearLocalStorage\(\)\) return/);
+  assert.match(exportData, /try \{/);
+  assert.match(exportData, /catch/);
+  assert.match(exportData, /خروجی داده‌ها آماده شد/);
+});
