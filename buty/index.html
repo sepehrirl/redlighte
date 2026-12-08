@@ -7,8 +7,8 @@
   <meta name="description" content="REDLIGHTE BUTY — راهنمای هوشمند زیبایی، آرایش، ناخن و مو">
   <title>REDLIGHTE BUTY — زیبایی با سلیقه تو</title>
   <link rel="stylesheet" href="/ecosystem-font.css?v=20261203-5">
-  <link rel="stylesheet" href="/buty/buty.css?v=20261209-collections1">
-  <script src="/buty/buty.js?v=20261209-collections1" defer></script>
+  <link rel="stylesheet" href="/buty/buty.css?v=20261209-routines1">
+  <script src="/buty/buty.js?v=20261209-routines1" defer></script>
   <script type="module" src="/buty/color-lab.mjs?v=20261208-colorlab1"></script>
 </head>
 <body class="buty-page">
@@ -368,7 +368,7 @@
             <input id="butyLocalConsent" type="checkbox">
             ذخیره ترجیحات، مجموعه‌ها و ایده‌های منتخب روی همین دستگاه را فعال می‌کنم
           </label>
-          <p>این گزینه پیش‌فرض خاموش است. ترجیحات، مجموعه‌ها و ایده‌های منتخب فقط در مرورگر همین دستگاه ذخیره می‌شوند؛ متن پیام‌ها برای پاسخ‌گویی به سرویس هوش مصنوعی ارسال می‌شود؛ تاریخچه فقط با روشن‌کردن گزینه جداگانه، روی همین دستگاه ذخیره می‌شود. تصاویر Color Lab فقط روی همین دستگاه پردازش می‌شوند و در فضای شخصی ذخیره نمی‌شوند؛ از وارد کردن اطلاعات پزشکی یا حساس خودداری کن.</p>
+          <p>این گزینه پیش‌فرض خاموش است. ترجیحات، مجموعه‌ها، برنامه‌ها و ایده‌های منتخب فقط در مرورگر همین دستگاه ذخیره می‌شوند؛ متن پیام‌ها برای پاسخ‌گویی به سرویس هوش مصنوعی ارسال می‌شود؛ تاریخچه فقط با روشن‌کردن گزینه جداگانه، روی همین دستگاه ذخیره می‌شود. تصاویر Color Lab فقط روی همین دستگاه پردازش می‌شوند و در فضای شخصی ذخیره نمی‌شوند؛ از وارد کردن اطلاعات پزشکی یا حساس خودداری کن.</p>
         </div>
         <div class="buty-local-workspace" id="butyLocalWorkspace" hidden>
           <form class="buty-preferences-form" id="butyPreferencesForm">
@@ -398,6 +398,28 @@
             </select>
             <button type="submit" class="buty-studio-submit">ذخیره ترجیحات</button>
           </form>
+          <section class="buty-routines" aria-labelledby="butyRoutineTitle">
+            <div class="buty-local-heading">
+              <h3 id="butyRoutineTitle">برنامه‌های شخصی من</h3>
+              <span>چک‌لیست‌های دلخواه</span>
+            </div>
+            <form id="butyRoutineForm" class="buty-routine-form">
+              <label for="butyRoutineName">نام برنامه</label>
+              <input id="butyRoutineName" maxlength="40" placeholder="مثلاً آماده‌شدن برای روز جدید" autocomplete="off">
+              <label for="butyRoutineTiming">زمان دلخواه</label>
+              <select id="butyRoutineTiming">
+                <option value="anytime">هر زمان</option>
+                <option value="morning">صبح</option>
+                <option value="evening">عصر یا شب</option>
+                <option value="event">پیش از یک مناسبت</option>
+              </select>
+              <button type="submit">ساخت برنامه</button>
+            </form>
+            <p class="buty-privacy-note">برنامه‌ها کاملاً انتخابی و عمومی‌اند؛ هیچ روتین اجباری یا توصیه درمانی ساخته نمی‌شود. این نسخه یادآور اعلان‌دار ندارد و وضعیت چک‌لیست فقط روی همین دستگاه ذخیره می‌شود.</p>
+            <div id="butyRoutineList" class="buty-routine-list" aria-live="polite">
+              <p class="buty-local-empty">هنوز برنامه‌ای نساخته‌ای.</p>
+            </div>
+          </section>
           <div class="buty-memory-bridge">
             <button id="butyUsePreferences" type="button" class="buty-studio-submit">افزودن ترجیحات ذخیره‌شده به پیام</button>
             <p class="buty-privacy-note">فقط با انتخاب خودت، ترجیحات ذخیره‌شده به متن پیام اضافه می‌شوند؛ چیزی به‌صورت خودکار ارسال نمی‌شود و پیش از ارسال می‌توانی متن را ویرایش کنی.</p>
