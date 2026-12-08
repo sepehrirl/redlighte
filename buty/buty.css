@@ -182,7 +182,22 @@
 .buty-local-consent input{width:18px;height:18px;accent-color:var(--buty-brand-600)}
 .buty-local-consent p{margin:8px 0 0;color:var(--buty-text-muted);font-size:10px;line-height:1.9}
 .buty-local-workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:14px}
-.buty-preferences-form,.buty-saved-ideas{display:flex;flex-direction:column;gap:9px;padding:17px;border:1px solid var(--buty-border);border-radius:18px;background:var(--buty-surface);box-shadow:var(--buty-shadow-sm)}
+.buty-preferences-form,
+.buty-history{display:grid;gap:10px;padding:16px;border:1px solid var(--buty-border);border-radius:16px;background:var(--buty-surface)}
+.buty-history-consent{display:flex;align-items:center;gap:9px;font-size:11px;font-weight:800}
+.buty-history-consent input{width:18px;height:18px;accent-color:var(--buty-brand-600)}
+.buty-history-controls{display:grid;grid-template-columns:1fr;gap:7px;margin:12px 0}
+.buty-history-controls label{font-size:10px;font-weight:800}
+.buty-history-controls input,.buty-history-controls select{width:100%;min-height:40px;padding:8px 11px;border:1px solid var(--buty-border);border-radius:10px;background:var(--buty-surface);color:var(--buty-text);font:inherit;font-size:11px}
+.buty-history-list{display:grid;gap:9px}
+.buty-history-item{display:grid;gap:8px;padding:12px;border:1px solid var(--buty-border);border-radius:12px;background:var(--buty-surface-muted)}
+.buty-history-item h4{margin:0;color:var(--buty-text);font-size:12px;line-height:1.8}
+.buty-history-item>p{margin:0;color:var(--buty-text-muted);font-size:10px}
+.buty-history-actions{display:flex;flex-wrap:wrap;gap:6px}
+.buty-history-actions button{min-height:32px;padding:6px 10px;border:1px solid var(--buty-border);border-radius:9px;background:var(--buty-surface);color:var(--buty-text);font:inherit;font-size:10px;font-weight:700;cursor:pointer}
+.buty-history-actions button:focus-visible,.buty-history-controls input:focus-visible,.buty-history-controls select:focus-visible{outline:2px solid var(--buty-brand-600);outline-offset:2px}
+
+.buty-saved-ideas{display:flex;flex-direction:column;gap:9px;padding:17px;border:1px solid var(--buty-border);border-radius:18px;background:var(--buty-surface);box-shadow:var(--buty-shadow-sm)}
 .buty-local-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:3px}
 .buty-local-heading h3{margin:0;font-size:15px}
 .buty-local-heading span{color:var(--buty-text-muted);font-size:10px}
