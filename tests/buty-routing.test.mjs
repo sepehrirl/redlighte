@@ -224,3 +224,18 @@ test('BUTY Nail Studio collects design preferences and includes hygiene-safe gui
   assert.match(source, /بدون تحمیل طول یا فرم خاص ناخن/);
   assert.match(source, /بهداشت ابزار ناخن/);
 });
+
+
+test('BUTY Skin Care Studio stays educational and avoids diagnosis or treatment advice', () => {
+  const html = read('buty/index.html');
+  const source = read('buty/buty.js');
+  assert.match(html, /id="butySkinPanel" hidden/);
+  assert.match(html, /id="butySkinFocus"/);
+  assert.match(html, /id="butySkinRoutine"/);
+  assert.match(html, /id="butySkinProducts"/);
+  assert.match(source, /function buildSkinCarePrompt\(preferences\)/);
+  assert.match(source, /skinPanel\.hidden = mode !== 'skin'/);
+  assert.match(source, /if \(state\.mode === 'skin'\)/);
+  assert.match(source, /بدون تشخیص بیماری، تجویز دارو یا برنامه درمانی/);
+  assert.match(source, /اطلاعات عمومی و ملایم/);
+});
