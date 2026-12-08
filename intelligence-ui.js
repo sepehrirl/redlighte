@@ -46,7 +46,7 @@
     }
   };
   const t = () => copy[lang()];
-  let state = {profile:null, memories:[], allMemories:[], categories:[], status:'', category:'', query:'', enabled:true};
+  let state = {profile:null, memories:[], allMemories:[], categories:[], status:'', category:'', query:'', enabled:true, opened:false};
   const api = async (path, options={}) => {
     const response = await fetch(path,{credentials:'include',headers:{'Content-Type':'application/json',Accept:'application/json'},...options});
     let data={}; try{data=await response.json()}catch{}
@@ -58,11 +58,11 @@
   const style=document.createElement('style');
   style.textContent='.mind-shell{display:grid;gap:16px;max-height:min(72vh,760px);overflow:auto;padding:2px}.mind-intro,.mind-section,.mind-stat,.mind-card{border:1px solid var(--line);border-radius:15px;background:var(--surface2)}.mind-intro{padding:16px}.mind-intro h3{margin:0 0 6px;font-size:16px}.mind-intro p,.mind-muted{margin:0;color:var(--dim);font-size:11px;line-height:1.65}.mind-section{padding:14px}.mind-section-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:12px}.mind-section-head h3{margin:0 0 4px;font-size:14px}.mind-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.mind-stat{padding:10px}.mind-stat b{display:block;font-size:20px}.mind-stat span{font-size:10px;color:var(--dim)}.mind-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.mind-card{padding:11px;min-width:0}.mind-card h4{margin:0 0 7px;font-size:11px}.mind-chip{display:inline-flex;margin:3px 4px 3px 0;padding:5px 8px;border-radius:20px;background:var(--surface3);font-size:10px;overflow-wrap:anywhere}.mind-toolbar{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.mind-toolbar input,.mind-toolbar select,.mind-form select,.mind-form textarea{box-sizing:border-box;width:100%;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--text);padding:10px;font:inherit;font-size:11px;min-width:0}.mind-toolbar input{grid-column:1/-1}.mind-list{display:grid;gap:8px;max-height:340px;overflow:auto}.mind-memory{border:1px solid var(--line);border-radius:12px;padding:11px;background:var(--surface)}.mind-memory-top{display:flex;justify-content:space-between;align-items:center;gap:8px}.mind-tag{font-size:9px;color:var(--red2);font-weight:800}.mind-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}.mind-btn,.mind-primary,.mind-danger{border:1px solid var(--line);border-radius:8px;background:var(--surface3);color:var(--text);padding:7px 9px;font-size:10px;cursor:pointer}.mind-primary{background:var(--red);border-color:var(--red);color:white}.mind-danger{color:var(--red2)}.mind-switch{display:flex;justify-content:space-between;align-items:center;gap:12px}.mind-empty{padding:18px;text-align:center;color:var(--dim);font-size:11px;line-height:1.6}.mind-form{display:grid;gap:10px}.mind-form textarea{resize:vertical}.mind-history{margin-top:8px;color:var(--dim);font-size:10px}.mind-history summary{cursor:pointer}.mind-history p{margin:6px 0;line-height:1.5}@media(max-width:520px){.mind-grid{grid-template-columns:1fr}.mind-stat{padding:8px}.mind-stat b{font-size:17px}}';
   document.head.appendChild(style);
-  function openModal(){modal().hidden=false;document.body.style.overflow='hidden';modalTitle().textContent=t().title;modalBody().replaceChildren(el('div','mind-empty',t().loading));document.getElementById('modalClose')?.focus();load().catch(e=>showError(e.message));}
+  function openModal(){state.opened=true;modal().hidden=false;document.body.style.overflow='hidden';modalTitle().textContent=t().title;modalBody().replaceChildren(el('div','mind-empty',t().loading));document.getElementById('modalClose')?.focus();load().catch(e=>showError(e.message));}
   function showError(message){modalBody().replaceChildren(el('div','mind-empty',message));}
   async function load(){
-    const results=await Promise.all([api('/api/intelligence/profile'),api('/api/memory?includeArchived=true'),api('/api/memory/categories')]);
-    state.profile=results[0].profile||{};state.enabled=state.profile.enabled!==false;state.allMemories=Array.isArray(results[1].memories)?results[1].memories:[];state.categories=results[2].categories||[];
+    const results=await Promise.all([api('/api/intelligence/profile'),api('/api/memory/categories')]);
+    state.profile=results[0].profile||{};state.enabled=state.profile.enabled!==false;state.categories=results[1].categories||[];
     await loadMemories();render();
   }
   async function loadMemories(){
@@ -70,7 +70,9 @@
     if(state.query)params.set('q',state.query);
     if(state.category)params.set('category',state.category);
     params.set('status',state.status==='archived'?'archived':state.status==='pending_review'?'pending_review':'active');
-    const data=await api('/api/memory?'+params.toString());state.memories=Array.isArray(data.memories)?data.memories:[];
+    const results=await Promise.all([api('/api/memory?'+params.toString()),api('/api/memory?includeArchived=true')]);
+    state.memories=Array.isArray(results[0].memories)?results[0].memories:[];
+    state.allMemories=Array.isArray(results[1].memories)?results[1].memories:[];
   }
   function section(title,description){
     const box=el('section','mind-section'),head=el('div','mind-section-head'),copyBox=el('div','');
@@ -169,5 +171,7 @@
   }
   function toast(message){const node=document.getElementById('toast');if(!node)return;node.textContent=message;node.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>node.classList.remove('show'),1800)}
   button.addEventListener('click',openModal);
-  window.addEventListener('redlighte:languagechange',()=>{if(!modal().hidden&&modalTitle().textContent.toLowerCase().includes('intelligence'))render()});
+  document.getElementById('modalClose')?.addEventListener('click',()=>{state.opened=false});
+  document.getElementById('modalBackdrop')?.addEventListener('click',()=>{state.opened=false});
+  window.addEventListener('redlighte:languagechange',()=>{if(state.opened&&!modal().hidden){modalTitle().textContent=t().title;render()}});
 })();
