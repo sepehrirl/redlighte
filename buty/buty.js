@@ -305,7 +305,7 @@
       return;
     }
     const current = input.value.trim();
-    input.value = current ? current + '\\n\\n' + context : context;
+    input.value = current ? current + '\n\n' + context : context;
     input.dispatchEvent(new Event('input'));
     input.focus();
     showToast('ترجیحات به متن پیام اضافه شد؛ پیش از ارسال می‌توانی ویرایشش کنی.');
