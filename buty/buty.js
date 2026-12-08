@@ -80,6 +80,7 @@
   const makeupPanel = $('#butyMakeupPanel');
   const nailPanel = $('#butyNailPanel');
   const skinPanel = $('#butySkinPanel');
+  const hairPanel = $('#butyHairPanel');
   const productA = $('#butyProductA');
   const productB = $('#butyProductB');
   const studioSubmit = $('#butyStudioSubmit');
@@ -174,6 +175,11 @@
     makeupPanel.hidden = true;
     nailPanel.hidden = true;
     skinPanel.hidden = true;
+    hairPanel.hidden = true;
+    $('#butyHairLength').value = '';
+    $('#butyHairTexture').value = '';
+    $('#butyHairGoal').value = 'everyday';
+    $('#butyHairTools').value = '';
     $('#butySkinFocus').value = '';
     $('#butySkinRoutine').value = 'minimal';
     $('#butySkinProducts').value = '';
@@ -446,13 +452,15 @@
     const makeupMode = mode === 'makeup';
     const nailMode = mode === 'nails';
     const skinMode = mode === 'skin';
+    const hairMode = mode === 'hair';
     productComparePanel.hidden = mode !== 'products';
     makeupPanel.hidden = mode !== 'makeup';
     nailPanel.hidden = mode !== 'nails';
     skinPanel.hidden = mode !== 'skin';
-    studioDetailsLabel.hidden = productMode || makeupMode || nailMode || skinMode;
-    studioDetails.hidden = productMode || makeupMode || nailMode || skinMode;
-    studioSubmit.firstChild.textContent = productMode ? 'مقایسه ترکیبات ' : (makeupMode ? 'ساخت ایده آرایش ' : (nailMode ? 'ساخت ایده ناخن ' : (skinMode ? 'ساخت راهنمای مراقبت ' : 'ساخت راهنما ')));
+    hairPanel.hidden = mode !== 'hair';
+    studioDetailsLabel.hidden = productMode || makeupMode || nailMode || skinMode || hairMode;
+    studioDetails.hidden = productMode || makeupMode || nailMode || skinMode || hairMode;
+    studioSubmit.firstChild.textContent = productMode ? 'مقایسه ترکیبات ' : (makeupMode ? 'ساخت ایده آرایش ' : (nailMode ? 'ساخت ایده ناخن ' : (skinMode ? 'ساخت راهنمای مراقبت ' : (hairMode ? 'ساخت راهنمای مو ' : 'ساخت راهنما '))));
     chatMode.textContent = studio.title;
     chatTitle.textContent = mode === 'general' ? 'از چی شروع کنیم؟' : studio.title;
     studioPanel.hidden = mode === 'general';
@@ -555,6 +563,25 @@
     const pending = appendMessage('assistant', 'دارم به پرسشت فکر می‌کنم…');
     pending.classList.add('buty-message-pending');
     requestAnswer(pending, state.mode);
+  }
+
+  function buildHairStudioPrompt(preferences) {
+    const lengthLabels = { short: 'کوتاه', medium: 'متوسط', long: 'بلند' };
+    const textureLabels = { straight: 'صاف', wavy: 'موج‌دار', curly: 'فر', coily: 'فر ریز و متراکم' };
+    const goalLabels = {
+      everyday: 'مدل ساده روزمره',
+      event: 'مدل برای مناسبت',
+      care: 'اصول مراقبت عمومی',
+      heatfree: 'حالت‌دهی بدون حرارت'
+    };
+    const details = [];
+    if (lengthLabels[preferences.length]) details.push('طول مو: ' + lengthLabels[preferences.length]);
+    if (textureLabels[preferences.texture]) details.push('بافت مو: ' + textureLabels[preferences.texture]);
+    if (goalLabels[preferences.goal]) details.push('هدف: ' + goalLabels[preferences.goal]);
+    if (preferences.tools) details.push('ابزار و محصولات در دسترس: ' + preferences.tools);
+    const context = details.length ? details.join('؛ ') : 'چند ایده ساده برای مراقبت و حالت‌دهی پیشنهاد بده.';
+    return buildStudioPrompt('hair', context) +
+      '\nراهنمایی عمومی و غیرپزشکی بده؛ بدون تشخیص ریزش یا مشکل پزشکی و بدون تجویز درمان. روش‌های ملایم و در صورت امکان بدون حرارت را در اولویت قرار بده.';
   }
 
   function buildSkinCarePrompt(preferences) {
@@ -667,6 +694,20 @@
 
   studioForm.addEventListener('submit', event => {
     event.preventDefault();
+    if (state.mode === 'hair') {
+      const preferences = {
+        length: $('#butyHairLength').value,
+        texture: $('#butyHairTexture').value,
+        goal: $('#butyHairGoal').value,
+        tools: $('#butyHairTools').value.trim().slice(0, 250)
+      };
+      sendMessage(buildHairStudioPrompt(preferences), 'درخواست راهنمای مو');
+      $('#butyHairLength').value = '';
+      $('#butyHairTexture').value = '';
+      $('#butyHairGoal').value = 'everyday';
+      $('#butyHairTools').value = '';
+      return;
+    }
     if (state.mode === 'skin') {
       const preferences = {
         focus: $('#butySkinFocus').value,
