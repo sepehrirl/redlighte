@@ -360,9 +360,8 @@ async function handleChat(request,env){
     if(typeof answer!=='string'||!answer.trim())return json({error:'The AI service returned an empty response.',code:'EMPTY_AI_RESPONSE',request_id:requestId},502,cors);
 
     let memoryEvent=null;
-    let adaptiveProfileUpdated=false;
     if(adaptiveProfile?.enabled){
-      try{adaptiveProfileUpdated=!!(await learnAdaptiveProfile(env,session.id,input,messagesForModel,conversationId))}
+      try{await learnAdaptiveProfile(env,session.id,input,messagesForModel,conversationId)}
       catch(error){console.error(`[${requestId}] ADAPTIVE_PROFILE_LEARNING_ERROR`,error?.name||'Error')}
     }
     if(memoryData?.enabled){
