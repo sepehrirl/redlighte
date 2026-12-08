@@ -401,6 +401,10 @@
   }
 
   function openSavedConversation(id) {
+    if (chatCard.hidden) {
+      showToast('برای بازکردن گفتگو، ابتدا وارد حساب Redlighte شو.');
+      return;
+    }
     const record = localState.history.find(item => item.id === id);
     if (!record) return;
     state.activeHistoryId = record.id;
@@ -649,7 +653,7 @@
   }
 
   function deleteLocalData() {
-    if (!window.confirm('همه ترجیحات و ایده‌های ذخیره‌شده BUTY از این دستگاه پاک شوند؟')) return;
+    if (!window.confirm('همه ترجیحات، ایده‌ها و گفتگوهای ذخیره‌شده BUTY از این دستگاه پاک شوند؟')) return;
     if (!clearLocalStorage()) return;
     localState.enabled = false;
     Object.assign(localState, emptyLocalData());
