@@ -21,6 +21,7 @@
       <nav class="buty-nav" aria-label="ناوبری اصلی">
         <a class="buty-nav-link is-active" href="/buty/" aria-current="page"><span aria-hidden="true">⌂</span>خانه</a>
         <a class="buty-nav-link" href="#buty-tools"><span aria-hidden="true">✧</span>ابزارها</a>
+        <a class="buty-nav-link" href="#buty-my-buty"><span aria-hidden="true">♡</span>فضای من</a>
         <span class="buty-nav-link is-disabled" aria-disabled="true"><span aria-hidden="true">◇</span>کشف <small>به‌زودی</small></span>
         <a class="buty-nav-link" href="/account/"><span aria-hidden="true">◉</span>حساب کاربری</a>
       </nav>
@@ -122,6 +123,59 @@
           <button class="buty-tool-card" type="button" data-buty-mode="fragrance" aria-pressed="false"><span class="buty-tool-icon" aria-hidden="true">❋</span><strong>Fragrance Studio</strong><small>شناخت خانواده‌های بویایی</small><span class="buty-tool-action">شروع راهنما <span aria-hidden="true">←</span></span></button>
         </div>
       </section>
+      <section class="buty-my-buty" id="buty-my-buty" aria-labelledby="butyMyTitle">
+        <div class="buty-tools-heading">
+          <span class="buty-section-kicker">MY BUTY</span>
+          <h2 id="butyMyTitle">فضای شخصی من</h2>
+          <p>ترجیحات و ایده‌های منتخب را فقط روی همین دستگاه نگه دار؛ کنترلش همیشه دست خودت است.</p>
+        </div>
+        <div class="buty-local-consent">
+          <label for="butyLocalConsent">
+            <input id="butyLocalConsent" type="checkbox">
+            ذخیره ترجیحات و ایده‌ها روی همین دستگاه را فعال می‌کنم
+          </label>
+          <p>این گزینه پیش‌فرض خاموش است. گفت‌وگوها، تصاویر و اطلاعات پزشکی ذخیره نمی‌شوند و چیزی به سرور ارسال نمی‌شود.</p>
+        </div>
+        <div class="buty-local-workspace" id="butyLocalWorkspace" hidden>
+          <form class="buty-preferences-form" id="butyPreferencesForm">
+            <div class="buty-local-heading">
+              <h3>ترجیحات من</h3>
+              <span>اختیاری</span>
+            </div>
+            <label for="butyFavoriteColors">رنگ‌های مورد علاقه</label>
+            <input id="butyFavoriteColors" maxlength="160" placeholder="مثلاً سبز، یاسی و سفید">
+            <label for="butyPreferredStyle">حال‌وهوای استایل</label>
+            <select id="butyPreferredStyle">
+              <option value="">هنوز انتخاب نکرده‌ام</option>
+              <option value="simple">ساده و روزمره</option>
+              <option value="classic">کلاسیک</option>
+              <option value="creative">خلاقانه و رنگی</option>
+              <option value="minimal">مینیمال</option>
+              <option value="varied">متنوع؛ بسته به موقعیت</option>
+            </select>
+            <label for="butyPreferredFragrance">خانواده رایحه مورد علاقه</label>
+            <select id="butyPreferredFragrance">
+              <option value="">هنوز انتخاب نکرده‌ام</option>
+              <option value="fresh">تازه و مرکباتی</option>
+              <option value="floral">گلی</option>
+              <option value="woody">چوبی</option>
+              <option value="sweet">شیرین و گرم</option>
+              <option value="soft">ملایم و تمیز</option>
+            </select>
+            <button type="submit" class="buty-studio-submit">ذخیره ترجیحات</button>
+          </form>
+          <div class="buty-saved-ideas">
+            <div class="buty-local-heading"><h3>ایده‌های ذخیره‌شده</h3><span id="butySavedCount">۰ مورد</span></div>
+            <div id="butySavedIdeas" class="buty-saved-list" aria-live="polite">
+              <p class="buty-local-empty">هنوز ایده‌ای ذخیره نکرده‌ای. می‌توانی پاسخ‌های BUTY را به این بخش اضافه کنی.</p>
+            </div>
+          </div>
+          <div class="buty-local-actions">
+            <button id="butyExportLocalData" type="button">خروجی گرفتن از داده‌ها</button>
+            <button id="butyDeleteLocalData" type="button">پاک کردن داده‌های این دستگاه</button>
+          </div>
+        </div>
+      </section>
       <p class="buty-disclaimer">BUTY برای اطلاعات و ایده‌های عمومی طراحی شده و جایگزین نظر متخصص سلامت نیست. تحلیل تصویر و تشخیص پزشکی در این نسخه فعال نیست.</p>
     </main>
     <footer class="buty-footer"><span>REDLIGHTE BUTY</span><span>Made for your own style ✦</span></footer>
@@ -130,6 +184,7 @@
   <nav class="buty-bottom-nav" aria-label="ناوبری موبایل">
     <a class="buty-bottom-link is-active" href="/buty/" aria-current="page"><span aria-hidden="true">⌂</span><small>خانه</small></a>
     <a class="buty-bottom-link" href="#buty-tools"><span aria-hidden="true">✧</span><small>ابزارها</small></a>
+    <a class="buty-bottom-link" href="#buty-my-buty"><span aria-hidden="true">♡</span><small>فضای من</small></a>
     <span class="buty-bottom-link is-disabled" aria-disabled="true"><span aria-hidden="true">◇</span><small>کشف</small></span>
     <a class="buty-bottom-link" href="/account/"><span aria-hidden="true">◉</span><small>حساب</small></a>
   </nav>
