@@ -112,6 +112,9 @@
   const routineName = $('#butyRoutineName');
   const routineTiming = $('#butyRoutineTiming');
   const routineList = $('#butyRoutineList');
+  const routineNotifications = $('#butyRoutineNotifications');
+  const routineReminderStatus = $('#butyRoutineReminderStatus');
+  let routineReminderTimer = null;
   const supportForm = $('#butySupportForm');
   const supportIssue = $('#butySupportIssue');
   const supportOutput = $('#butySupportOutput');
@@ -311,6 +314,8 @@
             id: item.id.slice(0, 80),
             name: item.name.trim().replace(/\s+/g, ' ').slice(0, 40),
             timing: ['morning', 'evening', 'event', 'anytime'].includes(item.timing) ? item.timing : 'anytime',
+            reminderTime: typeof item.reminderTime === 'string' && /^\\d{2}:\\d{2}$/.test(item.reminderTime) ? item.reminderTime : '',
+            lastNotifiedOn: typeof item.lastNotifiedOn === 'string' ? item.lastNotifiedOn : '',
             createdAt: typeof item.createdAt === 'string' ? item.createdAt : '',
             steps: Array.isArray(item.steps) ? item.steps.filter(step => step && typeof step.id === 'string' && typeof step.title === 'string')
               .slice(0, 20).map(step => ({
@@ -641,6 +646,11 @@
       const completed = routine.steps.filter(step => step.completedOn === today).length;
       const meta = document.createElement('span');
       meta.textContent = (timingLabels[routine.timing] || timingLabels.anytime) + ' · ' + completed.toLocaleString('fa-IR') + ' از ' + routine.steps.length.toLocaleString('fa-IR') + ' مورد امروز';
+      const reminder = document.createElement('input');
+      reminder.type = 'time';
+      reminder.value = routine.reminderTime || '';
+      reminder.setAttribute('aria-label', 'زمان یادآور برای ' + routine.name);
+      reminder.addEventListener('change', () => updateRoutineReminder(routine.id, reminder.value));
       const actions = document.createElement('div');
       actions.className = 'buty-routine-actions';
       const rename = document.createElement('button');
@@ -652,7 +662,7 @@
       remove.textContent = 'حذف برنامه';
       remove.addEventListener('click', () => deleteRoutine(routine.id));
       actions.append(rename, remove);
-      header.append(heading, meta, actions);
+      header.append(heading, meta, reminder, actions);
 
       const stepForm = document.createElement('form');
       stepForm.className = 'buty-routine-step-form';
@@ -720,12 +730,15 @@
       id: (typeof crypto !== 'undefined' && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now()),
       name,
       timing: ['morning', 'evening', 'event', 'anytime'].includes(routineTiming.value) ? routineTiming.value : 'anytime',
+      reminderTime: '',
+      lastNotifiedOn: '',
       createdAt: new Date().toISOString(),
       steps: []
     }];
     if (persistLocalData()) {
       routineName.value = '';
       renderRoutines();
+      scheduleRoutineReminders();
       showToast('برنامه شخصی ساخته شد.');
     } else {
       localState.routines = previous;
@@ -777,6 +790,68 @@
     else routine.steps = previous;
   }
 
+  function updateRoutineReminder(id, time) {
+    const routine = localState.routines.find(item => item.id === id);
+    if (!routine) return;
+    const previous = routine.reminderTime || '';
+    routine.reminderTime = /^\\d{2}:\\d{2}$/.test(time) ? time : '';
+    if (persistLocalData()) {
+      renderRoutines();
+      scheduleRoutineReminders();
+    } else {
+      routine.reminderTime = previous;
+      renderRoutines();
+    }
+  }
+
+  async function requestRoutineNotifications() {
+    if (typeof Notification === 'undefined') {
+      routineReminderStatus.textContent = 'اعلان‌های مرورگر در این محیط پشتیبانی نمی‌شوند.';
+      showToast('اعلان‌های مرورگر در دسترس نیستند.');
+      return;
+    }
+    try {
+      const permission = await Notification.requestPermission();
+      if (permission === 'granted') {
+        scheduleRoutineReminders();
+        showToast('اجازه اعلان دریافت شد.');
+      } else {
+        routineReminderStatus.textContent = permission === 'denied' ? 'اجازه اعلان رد شده است؛ از تنظیمات مرورگر می‌توانی آن را تغییر بدهی.' : 'اجازه اعلان هنوز داده نشده است.';
+      }
+    } catch {
+      routineReminderStatus.textContent = 'دریافت اجازه اعلان ممکن نشد.';
+    }
+  }
+
+  function scheduleRoutineReminders() {
+    if (routineReminderTimer) clearInterval(routineReminderTimer);
+    routineReminderTimer = null;
+    if (!localState.enabled || typeof Notification === 'undefined' || Notification.permission !== 'granted') {
+      routineReminderStatus.textContent = 'اعلان‌ها خاموش‌اند.';
+      return;
+    }
+    const check = () => {
+      if (!localState.enabled || Notification.permission !== 'granted') return;
+      const now = new Date();
+      const currentTime = [String(now.getHours()).padStart(2, '0'), String(now.getMinutes()).padStart(2, '0')].join(':');
+      const today = getRoutineDateKey();
+      localState.routines.forEach(routine => {
+        if (!routine.reminderTime || currentTime < routine.reminderTime || routine.lastNotifiedOn === today) return;
+        if (routine.steps.length && routine.steps.every(step => step.completedOn === today)) return;
+        try {
+          new Notification('یادآور BUTY', { body: 'زمان برنامه «' + routine.name + '» رسیده؛ هر موردی را که خواستی انجام بده.' });
+          routine.lastNotifiedOn = today;
+          persistLocalData();
+        } catch {
+          routineReminderStatus.textContent = 'ارسال اعلان در این مرورگر ممکن نشد.';
+        }
+      });
+    };
+    routineReminderStatus.textContent = 'اجازه اعلان فعال است؛ یادآوری فقط هنگام باز بودن BUTY بررسی می‌شود.';
+    check();
+    routineReminderTimer = setInterval(check, 60000);
+  }
+
   function renameRoutine(id) {
     const routine = localState.routines.find(item => item.id === id);
     if (!routine) return;
@@ -804,6 +879,7 @@
     localState.routines = localState.routines.filter(item => item.id !== id);
     if (persistLocalData()) {
       renderRoutines();
+      scheduleRoutineReminders();
       showToast('برنامه حذف شد.');
     } else {
       localState.routines = previous;
@@ -1053,6 +1129,7 @@
         renderSavedIdeas();
         renderHistory();
         renderRoutines();
+        scheduleRoutineReminders();
         showToast('فضای شخصی محلی فعال شد.');
       } catch {
         localConsent.checked = false;
@@ -1079,6 +1156,7 @@
     renderSavedIdeas();
     renderHistory();
     renderRoutines();
+    scheduleRoutineReminders();
     showToast('ذخیره‌سازی محلی غیرفعال شد.');
   }
 
@@ -1124,6 +1202,7 @@
     renderSavedIdeas();
     renderHistory();
     renderRoutines();
+    scheduleRoutineReminders();
     showToast('داده‌های محلی پاک شدند.');
   }
 
@@ -1140,6 +1219,7 @@
       renderSavedIdeas();
       renderHistory();
       renderRoutines();
+      scheduleRoutineReminders();
     } catch {
       localState.enabled = false;
       localConsent.checked = false;
@@ -1661,6 +1741,7 @@
   collectionForm.addEventListener('submit', createCollection);
   collectionFilter.addEventListener('change', renderSavedIdeas);
   routineForm.addEventListener('submit', createRoutine);
+  routineNotifications.addEventListener('click', requestRoutineNotifications);
   supportForm.addEventListener('submit', event => {
     event.preventDefault();
     buildSupportReport();
