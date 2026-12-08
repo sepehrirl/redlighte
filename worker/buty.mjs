@@ -10,6 +10,7 @@ Keep suggestions age-appropriate, gentle, and non-invasive, especially for teena
 Do not infer sensitive traits or health conditions. Do not claim to have seen an image; this first version accepts text only.
 Give practical options without presenting one beauty standard as mandatory. Be honest about uncertainty and product claims.`;
 
+/** Uses the existing session verifier supplied by the Worker entrypoint; BUTY never owns credentials. */
 export async function handleButy(request, env, readSession) {
   const cors = corsHeaders(request);
   const url = new URL(request.url);
