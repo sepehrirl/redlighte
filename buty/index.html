@@ -7,8 +7,8 @@
   <meta name="description" content="REDLIGHTE BUTY — راهنمای هوشمند زیبایی، آرایش، ناخن و مو">
   <title>REDLIGHTE BUTY — زیبایی با سلیقه تو</title>
   <link rel="stylesheet" href="/ecosystem-font.css?v=20261203-5">
-  <link rel="stylesheet" href="/buty/buty.css?v=20261208-skincare1">
-  <script src="/buty/buty.js?v=20261208-skincare1" defer></script>
+  <link rel="stylesheet" href="/buty/buty.css?v=20261208-hair1">
+  <script src="/buty/buty.js?v=20261208-hair1" defer></script>
 </head>
 <body class="buty-page">
   <a class="buty-skip-link" href="#butyMain">رفتن به محتوای اصلی</a>
@@ -153,6 +153,32 @@
                 <label for="butySkinProducts">محصولاتی که می‌خواهی درباره‌شان بدانی (اختیاری)</label>
                 <input id="butySkinProducts" maxlength="300" placeholder="نام یا نوع محصول؛ بدون اطلاعات پزشکی…">
                 <p class="buty-privacy-note">این بخش فقط برای آموزش عمومی است؛ BUTY بیماری را تشخیص نمی‌دهد و درمان یا دارو تجویز نمی‌کند.</p>
+              </div>
+              <div class="buty-product-compare" id="butyHairPanel" hidden>
+                <label for="butyHairLength">طول مو (اختیاری)</label>
+                <select id="butyHairLength">
+                  <option value="">انتخاب نشده</option>
+                  <option value="short">کوتاه</option>
+                  <option value="medium">متوسط</option>
+                  <option value="long">بلند</option>
+                </select>
+                <label for="butyHairTexture">بافت مو (اختیاری)</label>
+                <select id="butyHairTexture">
+                  <option value="">مطمئن نیستم / انتخاب نشده</option>
+                  <option value="straight">صاف</option>
+                  <option value="wavy">موج‌دار</option>
+                  <option value="curly">فر</option>
+                  <option value="coily">فر ریز و متراکم</option>
+                </select>
+                <label for="butyHairGoal">هدفت از راهنما</label>
+                <select id="butyHairGoal">
+                  <option value="everyday">مدل ساده روزمره</option>
+                  <option value="event">مدل برای مناسبت</option>
+                  <option value="care">اصول مراقبت عمومی</option>
+                  <option value="heatfree">حالت‌دهی بدون حرارت</option>
+                </select>
+                <label for="butyHairTools">ابزار یا محصولاتی که در اختیار داری (اختیاری)</label>
+                <input id="butyHairTools" maxlength="250" placeholder="مثلاً شانه، گیره یا کرم حالت‌دهنده…">
               </div>
               <button id="butyStudioSubmit" type="submit" class="buty-studio-submit">ساخت راهنما <span aria-hidden="true">←</span></button>
             </form>
