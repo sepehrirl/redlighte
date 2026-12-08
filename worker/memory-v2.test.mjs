@@ -142,6 +142,19 @@ test('archived memories are excluded from retrieval and can be restored', async 
   assert.equal(retrieveMemories(snapshot.data, 'mathematics')[0]?.id, memory.id);
 });
 
+test('conversation and project memories are retrieved only inside their matching scope', () => {
+  const data = normalizeMemory({
+    version: 5, enabled: true,
+    memories: [
+      { id: 'account', type: 'fact', key: 'fact.math', content: 'The user studies mathematics.', status: 'active', scope: 'account' },
+      { id: 'chat-one', type: 'fact', key: 'fact.chat', content: 'This chat is about geometry.', status: 'active', scope: 'conversation', scopeId: 'chat-1' },
+      { id: 'project-one', type: 'project', key: 'project.site', content: 'The website uses a dark theme.', status: 'active', scope: 'project', scopeId: 'project-1' }
+    ]
+  });
+  assert.deepEqual(retrieveMemories(data, 'geometry website mathematics', 8, { conversationId: 'chat-1' }).map(item => item.id).sort(), ['account', 'chat-one']);
+  assert.deepEqual(retrieveMemories(data, 'website theme', 8, { projectIds: ['project-1'] }).map(item => item.id), ['project-one']);
+});
+
 test('search filters by nested category and review status', () => {
   const data = normalizeMemory({
     version: 5, enabled: true,
