@@ -334,6 +334,10 @@ test('BUTY chat history is opt-in, local-only, and supports full conversation ma
   assert.match(html, /id="butyHistoryPanel"/);
   assert.match(html, /id="butyHistorySearch"/);
   assert.match(html, /id="butyHistoryList"/);
+  assert.match(html, /id="butyHistoryConsent" type="checkbox"/);
+  assert.match(html, /id="butyHistoryFilter"/);
+  assert.match(source, /if \(chatCard\.hidden\)/);
+  assert.match(source, /گفتگوهای ذخیره‌شده BUTY از این دستگاه پاک شوند/);
   assert.match(html, /پیش‌فرض خاموش/);
   assert.match(html, /فقط در مرورگر همین دستگاه/);
   for (const fn of ['saveCurrentConversation', 'renderHistory', 'openSavedConversation', 'renameSavedConversation', 'archiveSavedConversation', 'deleteSavedConversation']) {
