@@ -63,3 +63,34 @@ test('Worker routes only BUTY paths to the dedicated page and handler', () => {
   assert.match(worker, /url\.pathname\.startsWith\(['"]\/api\/buty\/['"]\)/);
   assert.match(worker, /handleButy\(request,env,readSession\)/);
 });
+
+
+test('BUTY exposes real, accessible daily studio actions instead of disabled placeholders', () => {
+  const html = read('buty/index.html');
+  for (const mode of ['makeup', 'nails', 'skin', 'hair']) {
+    assert.match(html, new RegExp('data-buty-mode="' + mode + '"'));
+  }
+  assert.doesNotMatch(html, /buty-tool-card[^>]*aria-disabled="true"/);
+  assert.match(html, /id="butyStudioForm"/);
+  assert.match(html, /for="butyStudioDetails"/);
+  assert.match(html, /id="butyNewChat"/);
+});
+
+test('BUTY client sends in-memory multi-turn context and supports studio switching', () => {
+  const source = read('buty/buty.js');
+  assert.match(source, /conversation:\s*\[\]/);
+  assert.match(source, /messages:\s*state\.conversation/);
+  assert.match(source, /mode:\s*state\.mode/);
+  assert.match(source, /data-buty-mode/);
+  assert.match(source, /butyNewChat/);
+  assert.match(source, /retry/);
+  assert.match(source, /clipboard/);
+  assert.doesNotMatch(source, /localStorage|sessionStorage/);
+});
+
+test('BUTY makes text-only image and privacy limits clear', () => {
+  const html = read('buty/index.html');
+  assert.match(html, /گفت‌وگوی متنی فعال است/);
+  assert.match(html, /تصویر.*مرحله بعد/);
+  assert.match(html, /فقط برای همین گفت‌وگو/);
+});
