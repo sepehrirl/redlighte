@@ -440,3 +440,16 @@ test('BUTY Help & Trust explains service limits and creates a privacy-safe manua
   assert.match(source, /navigator\.clipboard\.writeText/);
   assert.doesNotMatch(source, /\/api\/buty\/support/);
 });
+
+
+test('BUTY chat lets the user stop an in-flight response without confusing it with timeout', () => {
+  const html = read('buty/index.html');
+  const source = read('buty/buty.js');
+  assert.match(html, /id="butyStopButton" type="button" hidden/);
+  assert.match(source, /function stopAnswer\(\)/);
+  assert.match(source, /state\.activeController = controller/);
+  assert.match(source, /state\.stopRequested/);
+  assert.match(source, /state\.activeController\.abort\(\)/);
+  assert.match(source, /پاسخ را متوقف کردی/);
+  assert.match(source, /stopButton\.addEventListener\('click', stopAnswer\)/);
+});
