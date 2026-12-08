@@ -334,8 +334,7 @@
 
   function deleteLocalData() {
     if (!window.confirm('همه ترجیحات و ایده‌های ذخیره‌شده BUTY از این دستگاه پاک شوند؟')) return;
-    localStorage.removeItem(LOCAL_CONSENT_KEY);
-    localStorage.removeItem(LOCAL_DATA_KEY);
+    clearLocalStorage();
     localState.enabled = false;
     Object.assign(localState, emptyLocalData());
     localConsent.checked = false;
