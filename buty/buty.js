@@ -79,6 +79,7 @@
   const productComparePanel = $('#butyProductComparePanel');
   const makeupPanel = $('#butyMakeupPanel');
   const nailPanel = $('#butyNailPanel');
+  const skinPanel = $('#butySkinPanel');
   const productA = $('#butyProductA');
   const productB = $('#butyProductB');
   const studioSubmit = $('#butyStudioSubmit');
@@ -172,6 +173,10 @@
     productB.value = '';
     makeupPanel.hidden = true;
     nailPanel.hidden = true;
+    skinPanel.hidden = true;
+    $('#butySkinFocus').value = '';
+    $('#butySkinRoutine').value = 'minimal';
+    $('#butySkinProducts').value = '';
     $('#butyNailOccasion').value = '';
     $('#butyNailStyle').value = '';
     $('#butyNailPalette').value = '';
@@ -440,12 +445,14 @@
     const productMode = mode === 'products';
     const makeupMode = mode === 'makeup';
     const nailMode = mode === 'nails';
+    const skinMode = mode === 'skin';
     productComparePanel.hidden = mode !== 'products';
     makeupPanel.hidden = mode !== 'makeup';
     nailPanel.hidden = mode !== 'nails';
-    studioDetailsLabel.hidden = productMode || makeupMode || nailMode;
-    studioDetails.hidden = productMode || makeupMode || nailMode;
-    studioSubmit.firstChild.textContent = productMode ? 'مقایسه ترکیبات ' : (makeupMode ? 'ساخت ایده آرایش ' : (nailMode ? 'ساخت ایده ناخن ' : 'ساخت راهنما '));
+    skinPanel.hidden = mode !== 'skin';
+    studioDetailsLabel.hidden = productMode || makeupMode || nailMode || skinMode;
+    studioDetails.hidden = productMode || makeupMode || nailMode || skinMode;
+    studioSubmit.firstChild.textContent = productMode ? 'مقایسه ترکیبات ' : (makeupMode ? 'ساخت ایده آرایش ' : (nailMode ? 'ساخت ایده ناخن ' : (skinMode ? 'ساخت راهنمای مراقبت ' : 'ساخت راهنما ')));
     chatMode.textContent = studio.title;
     chatTitle.textContent = mode === 'general' ? 'از چی شروع کنیم؟' : studio.title;
     studioPanel.hidden = mode === 'general';
@@ -550,6 +557,28 @@
     requestAnswer(pending, state.mode);
   }
 
+  function buildSkinCarePrompt(preferences) {
+    const focusLabels = {
+      basic: 'اصول پایه مراقبت',
+      morning: 'ترتیب محصولات در صبح',
+      evening: 'ترتیب محصولات در شب',
+      labels: 'شناخت برچسب و ترکیبات',
+      sun: 'اطلاعات عمومی محافظت در برابر آفتاب'
+    };
+    const routineLabels = {
+      minimal: 'تا حد ممکن ساده',
+      basic: 'چند مرحله پایه',
+      explain: 'توضیح مرحله‌به‌مرحله'
+    };
+    const details = [];
+    if (focusLabels[preferences.focus]) details.push('موضوع: ' + focusLabels[preferences.focus]);
+    if (routineLabels[preferences.routine]) details.push('سبک توضیح: ' + routineLabels[preferences.routine]);
+    if (preferences.products) details.push('محصولات مورد پرسش: ' + preferences.products);
+    const context = details.length ? details.join('؛ ') : 'اصول پایه و عمومی مراقبت را توضیح بده.';
+    return buildStudioPrompt('skin', context) +
+      '\nفقط اطلاعات عمومی و ملایم بده؛ بدون تشخیص بیماری، تجویز دارو یا برنامه درمانی. از رتبه‌بندی ظاهر یا وعده نتیجه قطعی پرهیز کن. اگر کاربر نگرانی ماندگار یا ناراحت‌کننده مطرح کرد، او را به گفت‌وگو با بزرگسال مورد اعتماد و متخصص سلامت ارجاع بده.';
+  }
+
   function buildNailStudioPrompt(preferences) {
     const occasionLabels = {
       everyday: 'روزمره',
@@ -638,6 +667,18 @@
 
   studioForm.addEventListener('submit', event => {
     event.preventDefault();
+    if (state.mode === 'skin') {
+      const preferences = {
+        focus: $('#butySkinFocus').value,
+        routine: $('#butySkinRoutine').value,
+        products: $('#butySkinProducts').value.trim().slice(0, 300)
+      };
+      sendMessage(buildSkinCarePrompt(preferences), 'درخواست راهنمای عمومی مراقبت پوست');
+      $('#butySkinFocus').value = '';
+      $('#butySkinRoutine').value = 'minimal';
+      $('#butySkinProducts').value = '';
+      return;
+    }
     if (state.mode === 'nails') {
       const preferences = {
         occasion: $('#butyNailOccasion').value,
