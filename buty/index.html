@@ -20,7 +20,7 @@
       </a>
       <nav class="buty-nav" aria-label="ناوبری اصلی">
         <a class="buty-nav-link is-active" href="/buty/" aria-current="page"><span aria-hidden="true">⌂</span>خانه</a>
-        <span class="buty-nav-link is-disabled" aria-disabled="true"><span aria-hidden="true">✧</span>ابزارها <small>به‌زودی</small></span>
+        <a class="buty-nav-link" href="#buty-tools"><span aria-hidden="true">✧</span>ابزارها</a>
         <span class="buty-nav-link is-disabled" aria-disabled="true"><span aria-hidden="true">◇</span>کشف <small>به‌زودی</small></span>
         <a class="buty-nav-link" href="/account/"><span aria-hidden="true">◉</span>حساب کاربری</a>
       </nav>
@@ -66,7 +66,24 @@
             <div class="buty-assistant-avatar" aria-hidden="true">B</div>
             <div><strong>BUTY Assistant</strong><small>همراه هوشمند زیبایی تو</small></div>
             <span class="buty-online-label"><i aria-hidden="true"></i> آماده</span>
+            <div class="buty-chat-top-actions">
+              <span class="buty-chat-mode" id="butyChatMode">حالت عمومی</span>
+              <button class="buty-new-chat" id="butyNewChat" type="button">گفت‌وگوی تازه</button>
+            </div>
           </div>
+          <section class="buty-studio-panel" id="butyStudioPanel" hidden aria-labelledby="butyStudioTitle">
+            <div>
+              <span class="buty-section-kicker">GUIDED STUDIO</span>
+              <h3 id="butyStudioTitle">راهنمای تخصصی BUTY</h3>
+              <p id="butyStudioDescription">چند جزئیات دلخواهت را بنویس تا راهنمایی متناسب با سلیقه‌ات بگیری.</p>
+            </div>
+            <form class="buty-studio-form" id="butyStudioForm">
+              <label for="butyStudioDetails" id="butyStudioDetailsLabel">چه چیزی مدنظرت است؟</label>
+              <input id="butyStudioDetails" name="details" maxlength="500" placeholder="اختیاری؛ هر جزئیاتی که دوست داری…" autocomplete="off">
+              <button type="submit" class="buty-studio-submit">ساخت راهنما <span aria-hidden="true">←</span></button>
+            </form>
+            <p class="buty-privacy-note">این توضیحات فقط برای همین گفت‌وگو استفاده می‌شوند و در این نسخه ذخیره نمی‌شوند.</p>
+          </section>
           <div class="buty-messages" id="butyMessages" role="log" aria-live="polite" aria-relevant="additions" aria-label="گفت‌وگو با BUTY">
             <article class="buty-message buty-message-ai">
               <span class="buty-message-label">BUTY</span>
@@ -74,10 +91,10 @@
             </article>
           </div>
           <div class="buty-prompts" aria-label="پیشنهاد برای شروع">
-            <button type="button" data-prompt="برای یک آرایش ساده و روزمره چند ایده بده.">آرایش روزمره</button>
-            <button type="button" data-prompt="چند ایده‌ی طراحی ناخن با رنگ‌های ملایم پیشنهاد بده.">ایده ناخن</button>
-            <button type="button" data-prompt="برای مراقبت عمومی و ملایم از مو چه نکاتی مهم‌اند؟">مراقبت مو</button>
-            <button type="button" data-prompt="چند ترکیب رنگ هماهنگ برای استایل لطیف پیشنهاد بده.">ترکیب رنگ</button>
+            <button type="button" data-buty-mode="makeup" data-prompt="برای یک آرایش ساده و روزمره چند ایده بده.">آرایش روزمره</button>
+            <button type="button" data-buty-mode="nails" data-prompt="چند ایده‌ی طراحی ناخن با رنگ‌های ملایم پیشنهاد بده.">ایده ناخن</button>
+            <button type="button" data-buty-mode="hair" data-prompt="برای مراقبت عمومی و ملایم از مو چه نکاتی مهم‌اند؟">مراقبت مو</button>
+            <button type="button" data-buty-mode="skin" data-prompt="یک روتین ساده و عمومی مراقبت از پوست را توضیح بده.">مراقبت پوست</button>
           </div>
           <form class="buty-composer" id="butyComposer">
             <label class="buty-sr-only" for="butyInput">پیام به BUTY</label>
@@ -91,24 +108,24 @@
       <section class="buty-tools" aria-labelledby="buty-tools-title">
         <div class="buty-tools-heading">
           <span class="buty-section-kicker">THE BUTY SPACE</span>
-          <h2 id="buty-tools-title">دنیای BUTY</h2>
-          <p>ابزارهای تخصصی در مرحله‌های بعدی به این فضا اضافه می‌شوند.</p>
+          <h2 id="buty-tools-title">استودیوهای روزمره</h2>
+          <p>یک فضا را انتخاب کن و راهنمایی متنی متناسب با سلیقه‌ات بگیر.</p>
         </div>
         <div class="buty-tool-grid">
-          <article class="buty-tool-card"><span class="buty-tool-icon" aria-hidden="true">✧</span><strong>Makeup AI</strong><small>ایده‌های آرایش</small><em>به‌زودی</em></article>
-          <article class="buty-tool-card"><span class="buty-tool-icon" aria-hidden="true">◇</span><strong>Nail Studio</strong><small>طرح و رنگ ناخن</small><em>به‌زودی</em></article>
-          <article class="buty-tool-card"><span class="buty-tool-icon" aria-hidden="true">❀</span><strong>Skin Care</strong><small>مراقبت عمومی پوست</small><em>به‌زودی</em></article>
-          <article class="buty-tool-card"><span class="buty-tool-icon" aria-hidden="true">⌁</span><strong>Hair Studio</strong><small>ایده‌های مو</small><em>به‌زودی</em></article>
+          <button class="buty-tool-card" type="button" data-buty-mode="makeup" aria-pressed="false"><span class="buty-tool-icon" aria-hidden="true">✧</span><strong>Makeup Studio</strong><small>ایده آرایش و ترکیب رنگ</small><span class="buty-tool-action">شروع راهنما <span aria-hidden="true">←</span></span></button>
+          <button class="buty-tool-card" type="button" data-buty-mode="nails" aria-pressed="false"><span class="buty-tool-icon" aria-hidden="true">◇</span><strong>Nail Studio</strong><small>طرح، رنگ و مراقبت ناخن</small><span class="buty-tool-action">شروع راهنما <span aria-hidden="true">←</span></span></button>
+          <button class="buty-tool-card" type="button" data-buty-mode="skin" aria-pressed="false"><span class="buty-tool-icon" aria-hidden="true">❀</span><strong>Skin Care</strong><small>آموزش عمومی و روتین ساده</small><span class="buty-tool-action">شروع راهنما <span aria-hidden="true">←</span></span></button>
+          <button class="buty-tool-card" type="button" data-buty-mode="hair" aria-pressed="false"><span class="buty-tool-icon" aria-hidden="true">⌁</span><strong>Hair Studio</strong><small>ایده استایل و مراقبت مو</small><span class="buty-tool-action">شروع راهنما <span aria-hidden="true">←</span></span></button>
         </div>
       </section>
-      <p class="buty-disclaimer">BUTY برای اطلاعات و ایده‌های عمومی طراحی شده و جایگزین نظر متخصص سلامت نیست.</p>
+      <p class="buty-disclaimer">BUTY برای اطلاعات و ایده‌های عمومی طراحی شده و جایگزین نظر متخصص سلامت نیست. تحلیل تصویر و تشخیص پزشکی در این نسخه فعال نیست.</p>
     </main>
     <footer class="buty-footer"><span>REDLIGHTE BUTY</span><span>Made for your own style ✦</span></footer>
   </div>
 
   <nav class="buty-bottom-nav" aria-label="ناوبری موبایل">
     <a class="buty-bottom-link is-active" href="/buty/" aria-current="page"><span aria-hidden="true">⌂</span><small>خانه</small></a>
-    <span class="buty-bottom-link is-disabled" aria-disabled="true"><span aria-hidden="true">✧</span><small>ابزارها</small></span>
+    <a class="buty-bottom-link" href="#buty-tools"><span aria-hidden="true">✧</span><small>ابزارها</small></a>
     <span class="buty-bottom-link is-disabled" aria-disabled="true"><span aria-hidden="true">◇</span><small>کشف</small></span>
     <a class="buty-bottom-link" href="/account/"><span aria-hidden="true">◉</span><small>حساب</small></a>
   </nav>
