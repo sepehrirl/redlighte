@@ -10,7 +10,7 @@
       title:'🧠 My Intelligence', intro:'A transparent view of what Redlighte has learned and remembers about your account.',
       adaptive:'Adaptive profile', adaptiveDesc:'Patterns are established only after repeated evidence across at least 3 separate conversations.',
       enabled:'Automatic learning', on:'Enabled', off:'Paused', clearProfile:'Clear adaptive profile', clearProfileConfirm:'Clear the adaptive profile for this account?',
-      style:'Communication patterns', interests:'Established interests', knowledge:'Demonstrated knowledge',
+      style:'Communication patterns', interests:'Established interests', knowledge:'Demonstrated knowledge', learningHistory:'Learning history', learningHistoryDesc:'A timeline of established summaries. Raw conversation excerpts are not exposed.', seenIn:'Seen in', conversations:'conversations',
       noPatterns:'No established patterns yet. Keep chatting naturally; one-off mentions are not enough.',
       memories:'Explicit memories', memoryDesc:'Information you can inspect and manage directly.', search:'Search memories…',
       all:'All active', pending:'Needs review', archived:'Archived', category:'All categories', add:'＋ Add memory',
@@ -29,7 +29,7 @@
       title:'🧠 هوش من', intro:'نمای شفاف از چیزهایی که Redlighte درباره حساب تو یاد گرفته و به خاطر سپرده است.',
       adaptive:'پروفایل تطبیقی', adaptiveDesc:'الگوها فقط پس از تکرار شواهد در دست‌کم ۳ گفت‌وگوی جداگانه تثبیت می‌شوند.',
       enabled:'یادگیری خودکار', on:'فعال', off:'متوقف', clearProfile:'پاک‌کردن پروفایل تطبیقی', clearProfileConfirm:'پروفایل تطبیقی این حساب پاک شود؟',
-      style:'الگوهای ارتباطی', interests:'علایق تثبیت‌شده', knowledge:'دانسته‌های شناسایی‌شده',
+      style:'الگوهای ارتباطی', interests:'علایق تثبیت‌شده', knowledge:'دانسته‌های شناسایی‌شده', learningHistory:'تاریخچه یادگیری', learningHistoryDesc:'نمایی از الگوهای تثبیت‌شده؛ متن خام گفت‌وگوها نمایش داده نمی‌شود.', seenIn:'مشاهده‌شده در', conversations:'گفت‌وگو',
       noPatterns:'هنوز الگویی تثبیت نشده است. عادی گفتگو کن؛ اشاره‌های اتفاقی کافی نیستند.',
       memories:'حافظه‌های صریح', memoryDesc:'اطلاعاتی که می‌توانی مستقیماً بررسی و مدیریت کنی.', search:'جست‌وجو در حافظه‌ها…',
       all:'فعال‌ها', pending:'نیازمند بررسی', archived:'بایگانی‌شده', category:'همه دسته‌ها', add:'＋ افزودن حافظه',
@@ -85,6 +85,21 @@
     const groups=[[x.style,Object.values(p.style||{}).map(v=>v.value)],[x.interests,(p.interests||[]).map(v=>v.value)],[x.knowledge,(p.knowledge||[]).map(v=>v.value)]],grid=el('div','mind-grid');
     for(const [heading,values] of groups){const card=el('div','mind-card');card.append(el('h4','',heading));if(values.length)for(const value of values)card.append(el('span','mind-chip',value));else card.append(el('p','mind-muted',x.noPatterns));grid.append(card)}
     adaptive.append(grid);root.append(adaptive);
+    const learning=section(x.learningHistory,x.learningHistoryDesc);
+    const timeline=[
+      ...Object.values(p.style||{}).map(item=>({...item,kind:x.style})),
+      ...(p.interests||[]).map(item=>({...item,kind:x.interests})),
+      ...(p.knowledge||[]).map(item=>({...item,kind:x.knowledge}))
+    ].sort((a,b)=>String(b.updatedAt||'').localeCompare(String(a.updatedAt||'')));
+    if(!timeline.length)learning.append(el('div','mind-empty',x.noPatterns));
+    else for(const item of timeline){
+      const entry=el('article','mind-memory');
+      const heading=el('div','mind-memory-top');
+      heading.append(el('span','mind-tag',item.kind),el('span','mind-muted',item.updatedAt?new Date(item.updatedAt).toLocaleDateString():''));
+      entry.append(heading,el('p','',item.value),el('p','mind-muted',x.seenIn+' '+(item.observations||0)+' '+x.conversations));
+      learning.append(entry);
+    }
+    root.append(learning);
     const memories=section(x.memories,x.memoryDesc),counts=el('div','mind-stats');
     for(const [label,count] of [[x.activeCount,state.allMemories.filter(m=>m.status==='active').length],[x.pendingCount,state.allMemories.filter(m=>m.status==='pending_review').length],[x.archiveCount,state.allMemories.filter(m=>m.status==='archived').length]]){
       const stat=el('div','mind-stat');stat.append(el('b','',String(count)),el('span','',label));counts.append(stat)

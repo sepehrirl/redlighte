@@ -23,6 +23,8 @@ test('dashboard exposes adaptive learning controls and explicit-memory lifecycle
   }
   assert.match(source, /pending_review/);
   assert.match(source, /includeArchived=true/);
+  assert.match(source, /learningHistory/);
+  assert.match(source, /item\.observations/);
 });
 
 test('dashboard renders memory text through textContent rather than interpolating saved content into HTML', () => {
