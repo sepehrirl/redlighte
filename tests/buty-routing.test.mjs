@@ -94,3 +94,14 @@ test('BUTY makes text-only image and privacy limits clear', () => {
   assert.match(html, /تصویر.*مرحله بعد/);
   assert.match(html, /فقط برای همین گفت‌وگو/);
 });
+
+
+test('BUTY guided workflow maps every studio to a dedicated prompt and optional detail input', () => {
+  const source = read('buty/buty.js');
+  for (const mode of ['general', 'makeup', 'nails', 'skin', 'hair']) {
+    assert.match(source, new RegExp('^    ' + mode + ':', 'm'));
+  }
+  assert.match(source, /function buildStudioPrompt\(mode, details\)/);
+  assert.match(source, /جزئیات انتخابی من/);
+  assert.match(source, /studioForm\.addEventListener\('submit'/);
+});
