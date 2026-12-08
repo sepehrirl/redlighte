@@ -508,6 +508,27 @@
     studioDetails.value = '';
   });
 
+  function filterLearnCards() {
+    const query = $('#butyLearnSearch').value.trim().toLocaleLowerCase('fa-IR');
+    const activeFilter = document.querySelector('[data-buty-filter][aria-pressed="true"]')?.dataset.butyFilter || 'all';
+    let visible = 0;
+    document.querySelectorAll('[data-buty-lesson]').forEach(card => {
+      const matchesCategory = activeFilter === 'all' || card.dataset.butyCategory === activeFilter;
+      const matchesQuery = !query || card.textContent.toLocaleLowerCase('fa-IR').includes(query);
+      card.hidden = !(matchesCategory && matchesQuery);
+      if (!card.hidden) visible++;
+    });
+    $('#butyLearnEmpty').hidden = visible > 0;
+  }
+
+  $('#butyLearnSearch').addEventListener('input', filterLearnCards);
+  document.querySelectorAll('[data-buty-filter]').forEach(button => {
+    button.addEventListener('click', () => {
+      document.querySelectorAll('[data-buty-filter]').forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+      filterLearnCards();
+    });
+  });
+
   newChatButton.addEventListener('click', startNewChat);
   localConsent.addEventListener('change', () => setLocalConsent(localConsent.checked));
   preferencesForm.addEventListener('submit', saveLocalPreferences);
