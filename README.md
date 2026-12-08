@@ -255,6 +255,8 @@ It supports:
 
 Memory 2.0 uses the active GLM-4.7 Flash model through Cloudflare Workers AI, validates extracted facts against an exact quote from the latest user message, and keeps deterministic extraction for explicit statements. Persian-aware relevance gating prevents unrelated high-importance memories from entering the prompt. Existing v1–v3 records remain readable and are normalized to the unified v4 schema on the next update. The duplicate extraction engine has been removed.
 
+Redlighte is also adding a separate account-scoped adaptive profile. It uses the immutable account ID, starts empty for new accounts, and requires repeated signals across three distinct conversations before communication patterns, interests, or broad knowledge signals influence replies. Interest and knowledge signals are relevance-filtered; a one-off mention is not treated as proof of app usage or preference. The authenticated API supports viewing the aggregated profile, disabling learning, and clearing it. The user-facing controls and privacy disclosure are still part of the rollout.
+
 ---
 
 ## 🏗️ Architecture
