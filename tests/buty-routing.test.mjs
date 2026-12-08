@@ -41,6 +41,7 @@ test('BUTY app shell exposes accessible desktop and mobile navigation', () => {
   assert.match(html, /class="buty-bottom-nav"/);
   assert.match(html, /aria-current="page"/);
   assert.match(html, /href="#buty-tools"/);
+  assert.match(html, /href="#buty-vision"/);
   assert.match(html, /href="#buty-learn"/);
   assert.match(html, /class="[^"]*buty-app-shell[^"]*"/);
 });
