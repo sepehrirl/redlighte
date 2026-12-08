@@ -1,6 +1,8 @@
 (() => {
   const $ = selector => document.querySelector(selector);
   const WELCOME = 'سلام! ✨ دوست داری درباره‌ی آرایش، طراحی ناخن، مو یا مراقبت عمومی زیبایی صحبت کنیم؟ هرچی توی ذهنته بپرس.';
+  const LOCAL_CONSENT_KEY = 'buty-local-v1-consent';
+  const LOCAL_DATA_KEY = 'buty-local-v1-data';
   const STUDIOS = {
     general: {
       title: 'راهنمای عمومی BUTY',
@@ -54,6 +56,7 @@
   };
 
   const state = { sending: false, authenticated: false, mode: 'general', conversation: [] };
+  const localState = { enabled: false, preferences: { colors: '', style: '', fragrance: '' }, saved: [] };
   const form = $('#butyComposer');
   const input = $('#butyInput');
   const messages = $('#butyMessages');
@@ -72,6 +75,11 @@
   const chatTitle = $('#buty-chat-title');
   const chatMode = $('#butyChatMode');
   const newChatButton = $('#butyNewChat');
+  const localConsent = $('#butyLocalConsent');
+  const localWorkspace = $('#butyLocalWorkspace');
+  const preferencesForm = $('#butyPreferencesForm');
+  const savedIdeas = $('#butySavedIdeas');
+  const savedCount = $('#butySavedCount');
 
   function showToast(message) {
     toast.textContent = message;
@@ -112,6 +120,14 @@
         }
       });
       actions.append(copy);
+    }
+    if (options.save && localState.enabled) {
+      const save = document.createElement('button');
+      save.type = 'button';
+      save.textContent = 'ذخیره ایده';
+      save.setAttribute('aria-label', 'ذخیره این پاسخ در فضای شخصی');
+      save.addEventListener('click', () => saveLocalIdea(article.querySelector('p').textContent));
+      actions.append(save);
     }
     if (typeof options.retry === 'function') {
       const retry = document.createElement('button');
@@ -157,6 +173,183 @@
     resetStudio();
     showToast('گفت‌وگوی تازه آماده است.');
     input.focus();
+  }
+
+  function emptyLocalData() {
+    return { preferences: { colors: '', style: '', fragrance: '' }, saved: [] };
+  }
+
+  function loadLocalData() {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(LOCAL_DATA_KEY) || 'null');
+      if (!parsed || typeof parsed !== 'object') return;
+      const preferences = parsed.preferences && typeof parsed.preferences === 'object' ? parsed.preferences : {};
+      localState.preferences = {
+        colors: typeof preferences.colors === 'string' ? preferences.colors.slice(0, 160) : '',
+        style: typeof preferences.style === 'string' ? preferences.style.slice(0, 40) : '',
+        fragrance: typeof preferences.fragrance === 'string' ? preferences.fragrance.slice(0, 40) : ''
+      };
+      localState.saved = Array.isArray(parsed.saved)
+        ? parsed.saved.filter(item => item && typeof item.content === 'string').slice(0, 50).map(item => ({
+          id: String(item.id || Date.now()),
+          content: item.content.slice(0, 4000),
+          savedAt: typeof item.savedAt === 'string' ? item.savedAt : ''
+        }))
+        : [];
+    } catch {
+      Object.assign(localState, emptyLocalData());
+      showToast('داده‌های محلی قابل خواندن نبودند.');
+    }
+  }
+
+  function persistLocalData() {
+    if (!localState.enabled) return false;
+    try {
+      localStorage.setItem(LOCAL_DATA_KEY, JSON.stringify({
+        version: 1,
+        preferences: localState.preferences,
+        saved: localState.saved.slice(0, 50)
+      }));
+      return true;
+    } catch {
+      showToast('ذخیره‌سازی در این دستگاه در دسترس نیست.');
+      return false;
+    }
+  }
+
+  function renderSavedIdeas() {
+    savedIdeas.replaceChildren();
+    savedCount.textContent = localState.saved.length.toLocaleString('fa-IR') + ' مورد';
+    if (!localState.saved.length) {
+      const empty = document.createElement('p');
+      empty.className = 'buty-local-empty';
+      empty.textContent = 'هنوز ایده‌ای ذخیره نکرده‌ای. می‌توانی پاسخ‌های BUTY را به این بخش اضافه کنی.';
+      savedIdeas.append(empty);
+      return;
+    }
+    localState.saved.forEach(item => {
+      const card = document.createElement('article');
+      card.className = 'buty-saved-item';
+      const paragraph = document.createElement('p');
+      paragraph.textContent = item.content;
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.textContent = 'حذف';
+      remove.setAttribute('aria-label', 'حذف ایده ذخیره‌شده');
+      remove.addEventListener('click', () => {
+        localState.saved = localState.saved.filter(saved => saved.id !== item.id);
+        persistLocalData();
+        renderSavedIdeas();
+      });
+      card.append(paragraph, remove);
+      savedIdeas.append(card);
+    });
+  }
+
+  function renderPreferences() {
+    $('#butyFavoriteColors').value = localState.preferences.colors;
+    $('#butyPreferredStyle').value = localState.preferences.style;
+    $('#butyPreferredFragrance').value = localState.preferences.fragrance;
+  }
+
+  function saveLocalPreferences(event) {
+    event.preventDefault();
+    if (!localState.enabled) return;
+    localState.preferences = {
+      colors: $('#butyFavoriteColors').value.trim().slice(0, 160),
+      style: $('#butyPreferredStyle').value,
+      fragrance: $('#butyPreferredFragrance').value
+    };
+    if (persistLocalData()) showToast('ترجیحاتت روی همین دستگاه ذخیره شد.');
+  }
+
+  function saveLocalIdea(value) {
+    if (!localState.enabled) {
+      showToast('برای ذخیره ایده، ابتدا ذخیره‌سازی محلی را فعال کن.');
+      return;
+    }
+    const idea = String(value || '').trim().slice(0, 4000);
+    if (!idea) return;
+    localState.saved.unshift({
+      id: crypto.randomUUID(),
+      content: idea,
+      savedAt: new Date().toISOString()
+    });
+    localState.saved = localState.saved.slice(0, 50);
+    if (persistLocalData()) {
+      renderSavedIdeas();
+      showToast('ایده به فضای شخصی اضافه شد.');
+    }
+  }
+
+  function setLocalConsent(enabled) {
+    if (enabled) {
+      try {
+        localStorage.setItem(LOCAL_CONSENT_KEY, 'true');
+        localState.enabled = true;
+        loadLocalData();
+        localWorkspace.hidden = false;
+        renderPreferences();
+        renderSavedIdeas();
+        showToast('فضای شخصی محلی فعال شد.');
+      } catch {
+        localConsent.checked = false;
+        showToast('ذخیره‌سازی محلی در این مرورگر در دسترس نیست.');
+      }
+      return;
+    }
+    if (localState.enabled && !window.confirm('ذخیره‌سازی محلی غیرفعال شود و داده‌های BUTY این دستگاه پاک شوند؟')) {
+      localConsent.checked = true;
+      return;
+    }
+    localStorage.removeItem(LOCAL_CONSENT_KEY);
+    localStorage.removeItem(LOCAL_DATA_KEY);
+    localState.enabled = false;
+    Object.assign(localState, emptyLocalData());
+    localWorkspace.hidden = true;
+    renderPreferences();
+    renderSavedIdeas();
+    showToast('ذخیره‌سازی محلی غیرفعال شد.');
+  }
+
+  function exportLocalData() {
+    if (!localState.enabled) return;
+    const blob = new Blob([JSON.stringify({ version: 1, exportedAt: new Date().toISOString(), ...emptyLocalData(), preferences: localState.preferences, saved: localState.saved }, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'my-buty-data.json';
+    link.click();
+    URL.revokeObjectURL(url);
+    showToast('خروجی داده‌ها آماده شد.');
+  }
+
+  function deleteLocalData() {
+    if (!window.confirm('همه ترجیحات و ایده‌های ذخیره‌شده BUTY از این دستگاه پاک شوند؟')) return;
+    localStorage.removeItem(LOCAL_CONSENT_KEY);
+    localStorage.removeItem(LOCAL_DATA_KEY);
+    localState.enabled = false;
+    Object.assign(localState, emptyLocalData());
+    localConsent.checked = false;
+    localWorkspace.hidden = true;
+    renderPreferences();
+    renderSavedIdeas();
+    showToast('داده‌های محلی پاک شدند.');
+  }
+
+  function initLocalWorkspace() {
+    try {
+      localState.enabled = localStorage.getItem(LOCAL_CONSENT_KEY) === 'true';
+      localConsent.checked = localState.enabled;
+      localWorkspace.hidden = !localState.enabled;
+      if (localState.enabled) loadLocalData();
+      renderPreferences();
+      renderSavedIdeas();
+    } catch {
+      localState.enabled = false;
+      localConsent.checked = false;
+      localWorkspace.hidden = true;
+    }
   }
 
   function selectMode(mode) {
@@ -244,7 +437,7 @@
       state.conversation.push({ role: 'assistant', content: answer });
       pending.querySelector('p').textContent = answer;
       pending.classList.remove('buty-message-pending');
-      addMessageActions(pending, { copy: true });
+      addMessageActions(pending, { copy: true, save: true });
     } catch (error) {
       pending.querySelector('p').textContent = error?.name === 'AbortError'
         ? 'زمان پاسخ‌گویی تمام شد. می‌تونی دوباره تلاش کنی.'
@@ -309,5 +502,10 @@
   });
 
   newChatButton.addEventListener('click', startNewChat);
+  localConsent.addEventListener('change', () => setLocalConsent(localConsent.checked));
+  preferencesForm.addEventListener('submit', saveLocalPreferences);
+  $('#butyExportLocalData').addEventListener('click', exportLocalData);
+  $('#butyDeleteLocalData').addEventListener('click', deleteLocalData);
+  initLocalWorkspace();
   checkSession();
 })();
