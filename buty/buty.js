@@ -62,12 +62,15 @@
     setSending(true);
     const pending = appendMessage('assistant', 'دارم به پرسشت فکر می‌کنم…');
     pending.classList.add('buty-message-pending');
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 90000);
     try {
       const response = await fetch('/api/buty/chat', {
         method: 'POST',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message })
+        body: JSON.stringify({ message }),
+        signal: controller.signal
       });
       const payload = await response.json().catch(() => ({}));
       if (response.status === 401) {
@@ -81,10 +84,13 @@
       pending.querySelector('p').textContent = payload.message || 'پاسخی دریافت نشد.';
       pending.classList.remove('buty-message-pending');
     } catch (error) {
-      pending.querySelector('p').textContent = error.message || 'ارتباط با BUTY برقرار نشد. دوباره تلاش کن.';
+      pending.querySelector('p').textContent = error?.name === 'AbortError'
+        ? 'زمان پاسخ‌گویی تمام شد. می‌تونی دوباره تلاش کنی.'
+        : (error.message || 'ارتباط با BUTY برقرار نشد. دوباره تلاش کن.');
       pending.classList.remove('buty-message-pending');
       pending.classList.add('buty-message-error');
     } finally {
+      clearTimeout(timeout);
       setSending(false);
       input.focus();
     }
