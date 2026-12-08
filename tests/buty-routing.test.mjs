@@ -133,3 +133,18 @@ test('BUTY local profile is opt-in, device-only, and excludes chat history', () 
   assert.match(html, /متن پیام‌ها برای پاسخ‌گویی به سرویس هوش مصنوعی ارسال می‌شود/);
   assert.match(html, /تصویر پذیرفته نمی‌شود/);
 });
+
+
+test('BUTY Discover contains searchable, filterable educational cards with authoritative sources', () => {
+  const html = read('buty/index.html');
+  const source = read('buty/buty.js');
+  assert.match(html, /id="buty-learn"/);
+  assert.match(html, /id="butyLearnSearch"/);
+  assert.match(html, /data-buty-filter="skin"/);
+  assert.match(html, /data-buty-filter="makeup"/);
+  assert.match(html, /data-buty-lesson/);
+  assert.match(html, /href="https:\/\/www\.aad\.org\//);
+  assert.match(html, /href="https:\/\/www\.fda\.gov\//);
+  assert.match(source, /function filterLearnCards\(/);
+  assert.match(source, /data-buty-filter/);
+});
