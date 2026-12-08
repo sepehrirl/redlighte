@@ -228,6 +228,13 @@
 .buty-routine-form button,.buty-routine-step-form button,.buty-routine-actions button,.buty-routine-step>button{min-height:34px;padding:6px 10px;border:1px solid var(--buty-border);border-radius:9px;background:var(--buty-surface-muted);color:var(--buty-text);font:inherit;font-size:10px;font-weight:800;cursor:pointer}
 .buty-routine-list{display:grid;gap:10px}
 .buty-routine-card{display:grid;gap:10px;padding:13px;border:1px solid var(--buty-border);border-radius:13px;background:var(--buty-surface-muted)}
+
+.buty-routine-notifications{display:grid;gap:6px}
+.buty-routine-notifications button{justify-self:start;min-height:36px;padding:7px 12px;border:1px solid var(--buty-border);border-radius:9px;background:var(--buty-surface-muted);color:var(--buty-text);font:inherit;font-size:10px;font-weight:800;cursor:pointer}
+.buty-routine-notifications p{margin:0;color:var(--buty-text-muted);font-size:10px;line-height:1.8}
+.buty-routine-card-heading input[type=time]{width:120px;min-height:34px;padding:6px 9px;border:1px solid var(--buty-border);border-radius:9px;background:var(--buty-surface);color:var(--buty-text);font:inherit;font-size:10px}
+.buty-routine-notifications button:focus-visible,.buty-routine-card-heading input:focus-visible{outline:2px solid var(--buty-brand-600);outline-offset:2px}
+
 .buty-routine-card-heading{display:grid;gap:5px}
 .buty-routine-card-heading h4{margin:0;font-size:12px}
 .buty-routine-card-heading>span{font-size:10px;color:var(--buty-text-muted)}
