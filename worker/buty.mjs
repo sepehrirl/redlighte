@@ -27,7 +27,9 @@ Focus on styling ideas, everyday hair-care education, gentle handling, and heat-
   style: `STUDIO: STYLE
 Help combine clothing colors, accessories, and outfit ideas based on the user's stated preferences, occasion, season, and available items. Never judge body shape, size, weight, or attractiveness; never prescribe body changes. Offer inclusive, practical options and use the user's own wardrobe when possible.`,
   fragrance: `STUDIO: FRAGRANCE
-Explain fragrance families and scent notes in accessible language. Help compare scent preferences by occasion and season without making unsupported claims about longevity or projection. Keep suggestions age-appropriate, avoid pressure to purchase, and mention that fragrance may irritate some people; do not provide medical advice.`
+Explain fragrance families and scent notes in accessible language. Help compare scent preferences by occasion and season without making unsupported claims about longevity or projection. Keep suggestions age-appropriate, avoid pressure to purchase, and mention that fragrance may irritate some people; do not provide medical advice.`,
+  products: `STUDIO: PRODUCTS
+Explain cosmetic product labels and common ingredient categories in plain language. Help the user compare two ingredient lists descriptively, without declaring a product universally safe, unsafe, effective, or suitable for their body. Do not diagnose allergies, skin conditions, or reactions; do not prescribe medication or treatment. Do not invent prices, stock, certifications, or manufacturer claims. Encourage reading the complete package label and following its directions. For suspected reactions or persistent concerns, recommend a qualified health professional. Avoid pressure to buy and keep guidance age-appropriate.`
 };
 
 const ALLOWED_MODES = new Set(Object.keys(STUDIO_PROMPTS));
