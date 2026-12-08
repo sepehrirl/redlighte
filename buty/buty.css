@@ -142,6 +142,31 @@
 .buty-sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .buty-page [hidden]{display:none!important}
 
+
+.buty-chat-top-actions{display:flex;align-items:center;gap:8px;margin-inline-start:auto}
+.buty-chat-mode{padding:5px 9px;border-radius:var(--buty-radius-pill);background:var(--buty-brand-100);color:var(--buty-brand-700);font-size:10px;font-weight:800}
+.buty-new-chat{min-height:34px;padding:6px 10px;border:1px solid var(--buty-border);border-radius:11px;background:var(--buty-surface);color:var(--buty-text-muted);font-size:10px;font-weight:700;cursor:pointer}
+.buty-new-chat:hover:not(:disabled){border-color:var(--buty-brand-500);color:var(--buty-brand-700)}
+.buty-new-chat:disabled{opacity:.5;cursor:not-allowed}
+.buty-studio-panel{display:grid;grid-template-columns:1fr 1.1fr;gap:12px 24px;margin:17px 0;padding:17px;border:1px solid #e6d3e7;border-radius:18px;background:linear-gradient(120deg,rgba(249,239,249,.9),rgba(245,240,252,.86))}
+.buty-studio-panel h3{margin:5px 0;font-size:16px}
+.buty-studio-panel>div>p{margin:0;color:var(--buty-text-muted);font-size:11px;line-height:1.9}
+.buty-studio-form{display:grid;grid-template-columns:1fr auto;align-content:center;gap:7px}
+.buty-studio-form label{grid-column:1/-1;color:var(--buty-text);font-size:11px;font-weight:800}
+.buty-studio-form input{width:100%;min-width:0;min-height:43px;padding:9px 12px;border:1px solid var(--buty-border);border-radius:11px;background:var(--buty-surface);color:var(--buty-text);font:inherit;font-size:12px}
+.buty-studio-form input::placeholder{color:var(--buty-text-muted)}
+.buty-studio-submit{min-height:43px;padding:8px 12px;border:0;border-radius:11px;background:linear-gradient(130deg,#b96da7,#8065bd);color:#fff;font-size:11px;font-weight:800;white-space:nowrap;cursor:pointer}
+.buty-studio-submit:disabled{opacity:.55;cursor:not-allowed}
+.buty-privacy-note{grid-column:1/-1;margin:0;color:var(--buty-text-muted);font-size:10px}
+.buty-message-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
+.buty-message-actions button{min-height:29px;padding:5px 9px;border:1px solid var(--buty-border);border-radius:9px;background:var(--buty-surface);color:var(--buty-text-muted);font-size:10px;cursor:pointer}
+.buty-message-actions button:hover{border-color:var(--buty-brand-500);color:var(--buty-brand-700)}
+.buty-tool-card{appearance:none;width:100%;text-align:start;font:inherit;color:var(--buty-text);cursor:pointer;transition:transform var(--buty-motion-normal),border-color var(--buty-motion-normal),box-shadow var(--buty-motion-normal)}
+.buty-tool-card:hover{transform:translateY(-3px);border-color:#d1a2ca;box-shadow:var(--buty-shadow-md)}
+.buty-tool-card[aria-pressed="true"]{border-color:var(--buty-brand-600);box-shadow:0 0 0 3px rgba(166,77,152,.12),var(--buty-shadow-sm)}
+.buty-tool-card:disabled{opacity:.55;cursor:not-allowed}
+.buty-tool-action{display:flex;align-items:center;gap:8px;margin-top:auto;padding-top:7px;color:var(--buty-brand-700);font-size:10px;font-weight:800}
+
 @media(max-width:900px){
   .buty-shell{width:min(100% - 36px,720px)}
   .buty-hero{padding:34px 36px}
@@ -160,6 +185,11 @@
   .buty-orbit-core{width:90px;height:90px;font-size:54px}
   .buty-workspace{margin-top:30px}
   .buty-chat-card{padding:14px}
+  .buty-studio-panel{grid-template-columns:1fr;gap:12px}
+  .buty-chat-top-actions{gap:5px}
+  .buty-chat-mode{display:none}
+  .buty-studio-form{grid-template-columns:1fr}
+  .buty-studio-submit{width:100%}
   .buty-message{max-width:94%}
   .buty-bottom-nav{position:fixed;inset-inline:12px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:90;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:7px;border:1px solid var(--buty-border);border-radius:20px;background:rgba(255,255,255,.94);box-shadow:var(--buty-shadow-lg);backdrop-filter:blur(18px)}
   .buty-bottom-link{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;min-height:48px;border-radius:14px;color:var(--buty-text-muted);font-size:18px}
@@ -182,6 +212,9 @@
   .buty-hero-copy>p{font-size:13px}
   .buty-workspace-heading h2,.buty-tools-heading h2{font-size:20px}
   .buty-session-state{font-size:10px}
+  .buty-chat-topline{flex-wrap:wrap}
+  .buty-chat-top-actions{width:100%;justify-content:flex-end}
+  .buty-new-chat{min-height:32px}
   .buty-tool-card{padding:14px;min-height:132px}
   .buty-composer-foot{font-size:9px}
 }
@@ -226,6 +259,10 @@
   .buty-page .buty-hero h1 span{background:linear-gradient(100deg,#e1a4d0,#b9a4f0);-webkit-background-clip:text;background-clip:text;color:transparent}
   .buty-page .buty-hero-tags span,.buty-page .buty-orbit-pill{border-color:var(--buty-border);background:var(--buty-surface);color:var(--buty-text-muted)}
   .buty-page .buty-chat-card,.buty-page .buty-login-notice{border-color:var(--buty-border);background:rgba(34,28,40,.94)}
+  .buty-page .buty-studio-panel{border-color:var(--buty-border);background:linear-gradient(120deg,rgba(57,40,61,.9),rgba(48,39,68,.86))}
+  .buty-page .buty-studio-form input,.buty-page .buty-new-chat,.buty-page .buty-message-actions button{border-color:var(--buty-border);background:var(--buty-surface);color:var(--buty-text)}
+  .buty-page .buty-tool-card{border-color:var(--buty-border);background:var(--buty-surface)}
+  .buty-page .buty-tool-card[aria-pressed="true"]{border-color:var(--buty-brand-600)}
   .buty-page .buty-message-user{border-color:#60445e;background:#3a2a3d;color:#f5eaf4}
   .buty-page .buty-composer{border-color:var(--buty-border);background:var(--buty-surface)}
   .buty-page .buty-composer textarea::placeholder{color:#b4a7bc}
