@@ -8,7 +8,7 @@
   <title>REDLIGHTE BUTY — زیبایی با سلیقه تو</title>
   <link rel="stylesheet" href="/ecosystem-font.css?v=20261203-5">
   <link rel="stylesheet" href="/buty/buty.css?v=20261209-help2">
-  <script src="/buty/buty.js?v=20261209-help1" defer></script>
+  <script src="/buty/buty.js?v=20261209-stop1" defer></script>
   <script type="module" src="/buty/color-lab.mjs?v=20261208-colorlab1"></script>
 </head>
 <body class="buty-page">
@@ -256,6 +256,7 @@
           <form class="buty-composer" id="butyComposer">
             <label class="buty-sr-only" for="butyInput">پیام به BUTY</label>
             <textarea id="butyInput" name="message" rows="1" maxlength="6000" placeholder="هرچی دوست داری بپرس…" required></textarea>
+            <button class="buty-stop-button" id="butyStopButton" type="button" hidden aria-label="توقف پاسخ">توقف</button>
             <button class="buty-send-button" id="butySendButton" type="submit" aria-label="ارسال پیام">↑</button>
           </form>
           <div class="buty-composer-foot"><span>گفت‌وگوی هوشمند فعلاً متنی است؛ Color Lab فقط رنگ‌های غالب تصویر را روی دستگاه استخراج می‌کند.</span><span id="butyCharCount">۰ / ۶۰۰۰</span></div>
