@@ -294,7 +294,7 @@
 
   function saveCurrentConversation() {
     if (!localState.enabled || !localState.historyEnabled || !state.conversation.length) return;
-    const messagesToSave = state.conversation.slice(-16)
+    const messagesToSave = getConversationContext()
       .filter(item => item && (item.role === 'user' || item.role === 'assistant') && typeof item.content === 'string')
       .map(item => ({ role: item.role, content: item.content.slice(0, 6000) }));
     if (!messagesToSave.length) return;
@@ -627,7 +627,14 @@
     if (!localState.enabled) return;
     let url = '';
     try {
-      const blob = new Blob([JSON.stringify({ version: 1, exportedAt: new Date().toISOString(), ...emptyLocalData(), preferences: localState.preferences, saved: localState.saved }, null, 2)], { type: 'application/json' });
+      const blob = new Blob([JSON.stringify({
+        version: 2,
+        exportedAt: new Date().toISOString(),
+        preferences: localState.preferences,
+        saved: localState.saved,
+        historyEnabled: localState.historyEnabled,
+        history: localState.historyEnabled ? localState.history : []
+      }, null, 2)], { type: 'application/json' });
       url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
