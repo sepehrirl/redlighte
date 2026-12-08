@@ -372,7 +372,7 @@ test('BUTY My Space supports local collections for organizing saved ideas', () =
   assert.match(source, /collections: localState\.collections/);
   assert.match(source, /collectionId/);
   assert.match(source, /localState\.collections\.slice\(0, 20\)/);
-  assert.match(source, /collectionId: localState\\.collections\\.some/);
-  assert.match(source, /item\\.collectionId === id/);
+  assert.ok(source.includes('collectionId: localState.collections.some'));
+  assert.ok(source.includes('item.collectionId === id'));
   assert.match(html, /فقط در مرورگر همین دستگاه/);
 });
