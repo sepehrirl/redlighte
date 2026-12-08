@@ -39,10 +39,10 @@ test('BUTY sends validated multi-turn user and assistant context to Workers AI',
 
 test('BUTY applies a distinct safe instruction set to every daily studio', async () => {
   for (const [mode, expected] of [
-    ['makeup', /آرایش|makeup/i],
-    ['nails', /ناخن|nail/i],
-    ['skin', /پوست|skin/i],
-    ['hair', /مو|hair/i]
+    ['makeup', /STUDIO: MAKEUP/],
+    ['nails', /STUDIO: NAILS/],
+    ['skin', /STUDIO: SKIN/],
+    ['hair', /STUDIO: HAIR/]
   ]) {
     let system = '';
     const response = await handleButy(request({
