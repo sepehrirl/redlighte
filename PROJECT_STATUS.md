@@ -75,7 +75,7 @@
 - شاخه: `feat/buty-daily-studio`
 - Pull Request: [#65 — feat(buty): build daily beauty studios](https://github.com/sepehrirl/redlighte/pull/65)
 - چت چندمرحله‌ای با تاریخچه موقت در حافظه مرورگر؛ بدون ذخیره‌سازی دائمی.
-- شش حالت متنی تخصصی Makeup، Nails، Skin Care، Hair، Style & Color و Fragrance در API با اعتبارسنجی سمت سرور.
+- هفت حالت متنی تخصصی Makeup، Nails، Skin Care، Hair، Style & Color، Fragrance و Product Guide در API با اعتبارسنجی سمت سرور. Product Guide برای توضیح توصیفی برچسب ترکیبات است، نه تشخیص یا تضمین ایمنی محصول.
 - پنل راهنمای هر استودیو با ورودی اختیاری و prompt اختصاصی؛ کارت‌های هر شش استودیو فعال‌اند.
 - شروع گفت‌وگوی تازه، تلاش مجدد برای خطا و کپی پاسخ.
 - فضای شخصی My BUTY با ذخیره‌سازی محلیِ کاملاً اختیاری برای ترجیحات غیرحساس و ایده‌های منتخب؛ خروجی JSON و حذف داده‌ها در اختیار کاربر است. تاریخچه چت ذخیره نمی‌شود.
