@@ -793,6 +793,7 @@
         historyConsent.checked = localState.historyEnabled;
         historyPanel.hidden = !localState.historyEnabled;
         renderPreferences();
+        renderCollections();
         renderSavedIdeas();
         renderHistory();
         showToast('فضای شخصی محلی فعال شد.');
@@ -849,7 +850,7 @@
   }
 
   function deleteLocalData() {
-    if (!window.confirm('همه ترجیحات، ایده‌ها و گفتگوهای ذخیره‌شده BUTY از این دستگاه پاک شوند؟')) return;
+    if (!window.confirm('همه ترجیحات، مجموعه‌ها، ایده‌ها و گفتگوهای ذخیره‌شده BUTY از این دستگاه پاک شوند؟')) return;
     if (!clearLocalStorage()) return;
     localState.enabled = false;
     Object.assign(localState, emptyLocalData());
@@ -859,6 +860,7 @@
     historyPanel.hidden = true;
     localWorkspace.hidden = true;
     renderPreferences();
+    renderCollections();
     renderSavedIdeas();
     renderHistory();
     showToast('داده‌های محلی پاک شدند.');
