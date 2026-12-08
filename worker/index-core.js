@@ -399,7 +399,7 @@ async function handleChat(request,env){
     memoryData=result.data;
     if(memoryData.enabled){
       const memoryQuery=[input,...messagesForModel.filter(m=>m.role==='user').slice(-3).map(m=>m.content)].join('\n');
-      selectedMemories=retrieveMemories(memoryData,memoryQuery);
+      selectedMemories=retrieveMemories(memoryData,memoryQuery,8,{conversationId});
     }
   }catch(error){console.error(`[${requestId}] MEMORY_RETRIEVAL_ERROR`,error)}
 
