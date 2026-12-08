@@ -116,6 +116,7 @@
 .buty-composer textarea{flex:1;min-width:0;max-height:150px;resize:vertical;border:0;outline:0;background:transparent;color:var(--buty-text);font-family:var(--buty-font);font-size:14px;line-height:1.8}
 .buty-composer textarea::placeholder{color:#817686}
 .buty-composer textarea:focus-visible{outline:0}
+.buty-stop-button{flex:0 0 auto;min-width:52px;height:40px;padding:0 10px;border:1px solid var(--buty-border);border-radius:11px;background:var(--buty-surface-muted);color:var(--buty-text);font:inherit;font-size:10px;font-weight:800;cursor:pointer}.buty-stop-button:disabled{opacity:.5;cursor:not-allowed}.buty-stop-button:focus-visible{outline:2px solid var(--buty-brand-600);outline-offset:2px}
 .buty-send-button{flex:0 0 44px;width:44px;height:44px;border:0;border-radius:14px;background:linear-gradient(140deg,#b96da7,#8065bd);color:#fff;font-size:23px;cursor:pointer;box-shadow:var(--buty-shadow-sm);transition:transform var(--buty-motion-fast),filter var(--buty-motion-fast)}
 .buty-send-button:hover:not(:disabled){filter:brightness(1.05);transform:translateY(-1px)}
 .buty-send-button:disabled{opacity:.55;cursor:not-allowed}
