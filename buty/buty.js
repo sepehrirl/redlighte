@@ -828,7 +828,7 @@
     let url = '';
     try {
       const blob = new Blob([JSON.stringify({
-        version: 2,
+        version: 3,
         exportedAt: new Date().toISOString(),
         preferences: localState.preferences,
         saved: localState.saved,
