@@ -208,3 +208,19 @@ test('BUTY Makeup Studio collects structured preferences before creating a tailo
   assert.match(source, /buildMakeupStudioPrompt\(/);
   assert.match(source, /بدون قضاوت یا تحمیل معیار زیبایی/);
 });
+
+
+test('BUTY Nail Studio collects design preferences and includes hygiene-safe guidance', () => {
+  const html = read('buty/index.html');
+  const source = read('buty/buty.js');
+  assert.match(html, /id="butyNailPanel" hidden/);
+  assert.match(html, /id="butyNailOccasion"/);
+  assert.match(html, /id="butyNailStyle"/);
+  assert.match(html, /id="butyNailPalette"/);
+  assert.match(html, /id="butyNailDetails"/);
+  assert.match(source, /function buildNailStudioPrompt\(preferences\)/);
+  assert.match(source, /nailPanel\.hidden = mode !== 'nails'/);
+  assert.match(source, /if \(state\.mode === 'nails'\)/);
+  assert.match(source, /بدون تحمیل طول یا فرم خاص ناخن/);
+  assert.match(source, /بهداشت ابزار ناخن/);
+});
