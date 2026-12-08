@@ -40,6 +40,8 @@ The README documents memory features such as extraction, retrieval, manual creat
 
 Memory should be relevant, limited, and handled separately from ordinary transient conversation context. Sensitive information should not be stored unless the product has a clear, disclosed, and appropriate basis for doing so.
 
+Explicit Memory V2 records a hierarchical category, source/provenance, account/project/conversation scope, tags, relations, timestamps, optional expiry, and a bounded version history. Legacy v1–v4 records are normalized to v5 when read and written on the next update; their existing user-based file path is retained. Automatic updates that conflict with an existing fact are stored as pending review and excluded from model retrieval until the user accepts or rejects them. Archive/restore and merge operations are authenticated and scoped to the current session username. The current UI exposes category selection, version history, and accept/reject controls for pending updates; search and archive browsing APIs are available for the next UI iteration.
+
 ## 6. Adaptive profile
 
 The adaptive profile is distinct from explicit Memory 2.0 and per-chat continuity context.
