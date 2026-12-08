@@ -412,3 +412,14 @@ test('BUTY Discover filters guides by topic and learning level', () => {
   assert.match(source, /const matchesLevel = activeLevel === 'all'/);
   assert.match(source, /matchesCategory && matchesLevel && matchesQuery/);
 });
+
+
+test('BUTY Discover guides can be bookmarked into My BUTY local collections', () => {
+  const html = read('buty/index.html');
+  const source = read('buty/buty.js');
+  assert.match(html, /data-buty-save-guide/);
+  assert.match(source, /function initLearnBookmarks\(\)/);
+  assert.match(source, /saveLocalIdea\(title \+ '\\n' \+ body\)/);
+  assert.match(source, /button\.closest\('\[data-buty-lesson\]'\)/);
+  assert.match(source, /initLearnBookmarks\(\)/);
+});
