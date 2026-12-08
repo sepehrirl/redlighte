@@ -254,3 +254,18 @@ test('BUTY Hair Studio collects optional styling preferences without medical cla
   assert.match(source, /if \(state\.mode === 'hair'\)/);
   assert.match(source, /بدون تشخیص ریزش یا مشکل پزشکی/);
 });
+
+
+test('BUTY Style & Color Studio bases outfit ideas on preference and available items, not body judgments', () => {
+  const html = read('buty/index.html');
+  const source = read('buty/buty.js');
+  assert.match(html, /id="butyStylePanel" hidden/);
+  assert.match(html, /id="butyStyleOccasion"/);
+  assert.match(html, /id="butyStyleMood"/);
+  assert.match(html, /id="butyStyleColors"/);
+  assert.match(html, /id="butyStyleItems"/);
+  assert.match(source, /function buildStyleStudioPrompt\(preferences\)/);
+  assert.match(source, /stylePanel\.hidden = mode !== 'style'/);
+  assert.match(source, /if \(state\.mode === 'style'\)/);
+  assert.match(source, /بدون قضاوت اندام، سایز یا ظاهر/);
+});
