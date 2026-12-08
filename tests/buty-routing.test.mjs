@@ -7,7 +7,7 @@ const read = path => fs.readFileSync(new URL('../' + path, import.meta.url), 'ut
 
 test('BUTY has a dedicated static page and namespaced assets', () => {
   const html = read('buty/index.html');
-  assert.match(html, /href="\/buty\/buty\.css"/);
+  assert.match(html, /href="\/buty\/buty\.css(?:\?[^"]*)?"/);
   assert.match(html, /src="\/buty\/buty\.js"/);
   assert.match(html, /id="butyComposer"/);
   assert.match(html, /id="butyMessages"/);
