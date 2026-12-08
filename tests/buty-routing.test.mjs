@@ -67,7 +67,7 @@ test('Worker routes only BUTY paths to the dedicated page and handler', () => {
 
 test('BUTY exposes real, accessible daily studio actions instead of disabled placeholders', () => {
   const html = read('buty/index.html');
-  for (const mode of ['makeup', 'nails', 'skin', 'hair']) {
+  for (const mode of ['makeup', 'nails', 'skin', 'hair', 'style', 'fragrance']) {
     assert.match(html, new RegExp('data-buty-mode="' + mode + '"'));
   }
   assert.doesNotMatch(html, /buty-tool-card[^>]*aria-disabled="true"/);
@@ -104,4 +104,13 @@ test('BUTY guided workflow maps every studio to a dedicated prompt and optional 
   assert.match(source, /function buildStudioPrompt\(mode, details\)/);
   assert.match(source, /جزئیات انتخابی من/);
   assert.match(source, /studioForm\.addEventListener\('submit'/);
+});
+
+
+test('BUTY exposes dedicated style and fragrance studio choices', () => {
+  const html = read('buty/index.html');
+  assert.match(html, /data-buty-mode="style"/);
+  assert.match(html, /data-buty-mode="fragrance"/);
+  assert.match(html, /Style &amp; Color/);
+  assert.match(html, /Fragrance Studio/);
 });
