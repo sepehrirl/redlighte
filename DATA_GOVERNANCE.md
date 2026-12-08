@@ -40,17 +40,29 @@ The README documents memory features such as extraction, retrieval, manual creat
 
 Memory should be relevant, limited, and handled separately from ordinary transient conversation context. Sensitive information should not be stored unless the product has a clear, disclosed, and appropriate basis for doing so.
 
-## 6. Retention and deletion
+## 6. Adaptive profile
+
+The adaptive profile is distinct from explicit Memory 2.0 and per-chat continuity context.
+
+- Each profile is stored under the authenticated account's immutable account ID in the private data repository; it is not keyed only by a changeable username.
+- New accounts begin with an empty profile.
+- The analyzer may record short-lived, non-sensitive observations, but communication patterns, interests, and knowledge signals are exposed to model context only after repetition across at least three distinct conversations.
+- Interest and knowledge signals are retrieved only when they are relevant to the current request. A one-off mention of an app or topic must not be treated as proof that the user uses or prefers it.
+- Do not infer or store sensitive personal attributes, credentials, contact details, exact location, device identifiers, or health, political, religious, sexual, racial, or ethnic information.
+- The profile can be disabled or cleared through its authenticated API. A user-facing control surface and disclosure must be completed before this capability is presented as a finished product feature.
+- Pending observations expire from the active profile after 180 days unless they are observed again.
+
+## 7. Retention and deletion
 
 Do not invent retention periods. Document a retention period only after confirming the implementation and product policy. Deletion workflows should define whether data is soft-deleted, recoverable, permanently deleted, or replicated in backups.
 
 Before changing data schemas or deletion behavior, assess all affected products and migration/recovery requirements.
 
-## 7. Public information
+## 8. Public information
 
 Redlighte Now is documented as exposing public project signals only. It must not reveal private user content, account records, chat content, memory, Vault items, credentials, or internal operational secrets.
 
-## 8. Changes to data handling
+## 9. Changes to data handling
 
 Any new data category or collection behavior should have:
 1. a documented product purpose;
