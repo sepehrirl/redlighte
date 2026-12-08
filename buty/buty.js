@@ -339,6 +339,7 @@
     }
     historyPanel.hidden = !enabled;
     renderHistory();
+    if (enabled) saveCurrentConversation();
     showToast(enabled ? 'ذخیره تاریخچه گفتگوها روی همین دستگاه فعال شد.' : 'تاریخچه گفتگوهای این دستگاه پاک شد.');
   }
 
