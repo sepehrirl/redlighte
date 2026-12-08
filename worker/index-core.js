@@ -1,4 +1,4 @@
-import { getMemory, retrieveMemories, buildMemoryContext, extractAndMergeMemory, addManualMemory, updateManualMemory, deleteMemory, clearMemories, setMemoryEnabled } from './memory.js';
+import { getMemory, retrieveMemories, buildMemoryContext, extractAndMergeMemory, addManualMemory, updateManualMemory, deleteMemory, clearMemories, setMemoryEnabled, getMemoryCategories, searchMemories, archiveMemory, restoreMemory, mergeMemories, resolveMemoryConflict } from './memory.js';
 import { getAdaptiveProfile, buildAdaptiveContext, learnAdaptiveProfile, setAdaptiveProfileEnabled, clearAdaptiveProfile } from './adaptive-profile.js';
 import { advanceConversationSummary, CONVERSATION_LIMITS } from './conversation-context.js';
 
@@ -158,7 +158,77 @@ async function changeUsername(request,env,cors,session,data,oldFile){
 }
 function validAvatar(value){return typeof value==='string'&&/^[A-Z]$/.test(value)?value:null}
 
-async function handleMemory(request,env,path){const cors=corsHeaders(request);if(request.method==='OPTIONS')return new Response(null,{status:204,headers:cors});const session=await readSession(request,env);if(!session)return json({error:'Unauthorized.'},401,cors);try{if(path==='/api/memory'&&request.method==='GET'){const {data}=await getMemory(env,session.username);return json({enabled:data.enabled,memories:data.memories},200,cors)}if(path==='/api/memory'&&request.method==='POST'){const body=await readJson(request);const memory=await addManualMemory(env,session.username,body);return json({memory},201,cors)}if(path==='/api/memory/settings'&&(request.method==='PUT'||request.method==='POST')){const body=await readJson(request);const data=await setMemoryEnabled(env,session.username,body?.enabled);return json({enabled:data.enabled},200,cors)}if(path==='/api/memory/clear'&&request.method==='DELETE'){const data=await clearMemories(env,session.username);return json({ok:true,enabled:data.enabled,memories:[]},200,cors)}const match=path.match(/^\/api\/memory\/([^/]+)$/);if(match&&request.method==='PUT'){const body=await readJson(request);const memory=await updateManualMemory(env,session.username,match[1],body);if(!memory)return json({error:'Memory not found.'},404,cors);return json({memory},200,cors)}if(match&&request.method==='DELETE'){const ok=await deleteMemory(env,session.username,match[1]);if(!ok)return json({error:'Memory not found.'},404,cors);return json({ok:true},200,cors)}return json({error:'Not found.'},404,cors)}catch(error){console.error('MEMORY_API_ERROR',error);return json({error:error?.message||'Memory service error.'},500,cors)}}
+async function handleMemory(request,env,path){
+ const cors=corsHeaders(request);
+ if(request.method==='OPTIONS')return new Response(null,{status:204,headers:cors});
+ const session=await readSession(request,env);
+ if(!session)return json({error:'Unauthorized.'},401,cors);
+ try{
+  if(path==='/api/memory/categories'&&request.method==='GET')return json({categories:getMemoryCategories()},200,cors);
+  if(path==='/api/memory'&&request.method==='GET'){
+   const {data}=await getMemory(env,session.username);
+   const url=new URL(request.url);
+   const memories=searchMemories(data,url.searchParams.get('q')||'',{
+    category:url.searchParams.get('category')||'',
+    status:url.searchParams.get('status')||'',
+    type:url.searchParams.get('type')||'',
+    includeArchived:url.searchParams.get('includeArchived')==='true'
+   });
+   return json({version:data.version,enabled:data.enabled,memories,total:memories.length},200,cors);
+  }
+  if(path==='/api/memory'&&request.method==='POST'){
+   const body=await readJson(request);
+   const memory=await addManualMemory(env,session.username,body);
+   return json({memory},201,cors);
+  }
+  if(path==='/api/memory/merge'&&request.method==='POST'){
+   const body=await readJson(request);
+   const memory=await mergeMemories(env,session.username,body?.ids,body?.targetId);
+   return json({memory},200,cors);
+  }
+  if(path==='/api/memory/settings'&&(request.method==='PUT'||request.method==='POST')){
+   const body=await readJson(request);
+   const data=await setMemoryEnabled(env,session.username,body?.enabled);
+   return json({enabled:data.enabled},200,cors);
+  }
+  if(path==='/api/memory/clear'&&request.method==='DELETE'){
+   const data=await clearMemories(env,session.username);
+   return json({ok:true,enabled:data.enabled,memories:[]},200,cors);
+  }
+  const match=path.match(/^\/api\/memory\/([^/]+)(?:\/(resolve|archive|restore))?$/);
+  if(match&&match[2]==='resolve'&&request.method==='POST'){
+   const body=await readJson(request);
+   const result=await resolveMemoryConflict(env,session.username,match[1],body?.action);
+   if(!result)return json({error:'Pending memory review not found.'},404,cors);
+   return json(result,200,cors);
+  }
+  if(match&&match[2]==='archive'&&request.method==='POST'){
+   const ok=await archiveMemory(env,session.username,match[1]);
+   if(!ok)return json({error:'Active memory not found.'},404,cors);
+   return json({ok:true},200,cors);
+  }
+  if(match&&match[2]==='restore'&&request.method==='POST'){
+   const ok=await restoreMemory(env,session.username,match[1]);
+   if(!ok)return json({error:'Archived memory not found.'},404,cors);
+   return json({ok:true},200,cors);
+  }
+  if(match&&!match[2]&&request.method==='PUT'){
+   const body=await readJson(request);
+   const memory=await updateManualMemory(env,session.username,match[1],{...body,confirmed:true});
+   if(!memory)return json({error:'Memory not found.'},404,cors);
+   return json({memory},200,cors);
+  }
+  if(match&&!match[2]&&request.method==='DELETE'){
+   const ok=await deleteMemory(env,session.username,match[1]);
+   if(!ok)return json({error:'Memory not found.'},404,cors);
+   return json({ok:true},200,cors);
+  }
+  return json({error:'Not found.'},404,cors);
+ }catch(error){
+  console.error('MEMORY_API_ERROR',error?.name||'Error');
+  return json({error:error?.message||'Memory service error.'},500,cors);
+ }
+}
 
 async function handleIntelligence(request,env,path){
  const cors=corsHeaders(request);
