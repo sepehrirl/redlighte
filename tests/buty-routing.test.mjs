@@ -341,6 +341,11 @@ test('BUTY chat history is opt-in, local-only, and supports full conversation ma
   }
   assert.match(source, /historyEnabled/);
   assert.match(source, /history: localState\.historyEnabled/);
-  assert.match(source, /messages: state\.conversation/);
+  assert.match(source, /messages: messagesToSave/);
+  assert.match(source, /getConversationContext\(\)/);
+  assert.match(source, /history\.slice\(0, 30\)/);
+  assert.match(source, /slice\(-16\)/);
+  assert.match(source, /historyEnabled: localState\.historyEnabled/);
+  assert.match(source, /history: localState\.historyEnabled \? localState\.history/);
   assert.doesNotMatch(source, /\/api\/buty\/history/);
 });
