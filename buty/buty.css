@@ -197,6 +197,23 @@
 .buty-history-actions button{min-height:32px;padding:6px 10px;border:1px solid var(--buty-border);border-radius:9px;background:var(--buty-surface);color:var(--buty-text);font:inherit;font-size:10px;font-weight:700;cursor:pointer}
 .buty-history-actions button:focus-visible,.buty-history-controls input:focus-visible,.buty-history-controls select:focus-visible{outline:2px solid var(--buty-brand-600);outline-offset:2px}
 
+
+.buty-collections{display:grid;gap:10px;padding:16px;border:1px solid var(--buty-border);border-radius:16px;background:var(--buty-surface)}
+.buty-collection-form{display:grid;gap:7px}
+.buty-collection-form label,.buty-collection-filter-label{font-size:10px;font-weight:800;color:var(--buty-text)}
+.buty-collection-create{display:flex;gap:7px}
+.buty-collection-create input,.buty-collection-filter{width:100%;min-width:0;min-height:40px;padding:8px 11px;border:1px solid var(--buty-border);border-radius:10px;background:var(--buty-surface-muted);color:var(--buty-text);font:inherit;font-size:11px}
+.buty-collection-create button,.buty-collection-actions button{min-height:36px;padding:7px 11px;border:1px solid var(--buty-border);border-radius:10px;background:var(--buty-surface-muted);color:var(--buty-text);font:inherit;font-size:10px;font-weight:800;cursor:pointer;white-space:nowrap}
+.buty-collection-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
+.buty-collection-item{display:grid;gap:7px;padding:11px;border:1px solid var(--buty-border);border-radius:12px;background:var(--buty-surface-muted)}
+.buty-collection-item strong{font-size:11px;overflow-wrap:anywhere}
+.buty-collection-item>span{font-size:10px;color:var(--buty-text-muted)}
+.buty-collection-actions{display:flex;flex-wrap:wrap;gap:5px}
+.buty-collection-actions button{min-height:30px;padding:5px 8px;font-size:9px}
+.buty-saved-item select{width:100%;min-height:34px;padding:6px 9px;border:1px solid var(--buty-border);border-radius:9px;background:var(--buty-surface-muted);color:var(--buty-text);font:inherit;font-size:10px}
+.buty-collection-create button:focus-visible,.buty-collection-actions button:focus-visible,.buty-saved-item select:focus-visible{outline:2px solid var(--buty-brand-600);outline-offset:2px}
+@media(max-width:420px){.buty-collection-create{flex-direction:column}.buty-collection-list{grid-template-columns:1fr}}
+
 .buty-saved-ideas{display:flex;flex-direction:column;gap:9px;padding:17px;border:1px solid var(--buty-border);border-radius:18px;background:var(--buty-surface);box-shadow:var(--buty-shadow-sm)}
 .buty-local-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:3px}
 .buty-local-heading h3{margin:0;font-size:15px}
