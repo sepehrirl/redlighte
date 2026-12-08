@@ -377,3 +377,22 @@ test('BUTY My Space supports local collections for organizing saved ideas', () =
   assert.match(source, /version: 3/);
   assert.match(html, /فقط در مرورگر همین دستگاه/);
 });
+
+
+test('BUTY My Space supports user-defined local routines with daily checklist state', () => {
+  const html = read('buty/index.html');
+  const source = read('buty/buty.js');
+  assert.match(html, /id="butyRoutineForm"/);
+  assert.match(html, /id="butyRoutineName"/);
+  assert.match(html, /id="butyRoutineTiming"/);
+  assert.match(html, /id="butyRoutineList"/);
+  assert.match(html, /یادآور اعلان‌دار در این نسخه فعال نیست/);
+  for (const fn of ['createRoutine', 'renderRoutines', 'addRoutineStep', 'toggleRoutineStep', 'deleteRoutine']) {
+    assert.match(source, new RegExp('function ' + fn + '\\('));
+  }
+  assert.match(source, /routines: localState\.routines/);
+  assert.match(source, /localState\.routines\.slice\(0, 10\)/);
+  assert.match(source, /steps\.slice\(0, 20\)/);
+  assert.match(source, /completedOn/);
+  assert.match(source, /getRoutineDateKey\(\)/);
+});
