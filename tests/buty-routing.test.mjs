@@ -478,4 +478,5 @@ test('BUTY routine reminders require explicit browser permission and only run wh
   assert.match(source, /new Notification\(/);
   assert.match(source, /setInterval\(check, 60000\)/);
   assert.match(source, /reminderTime/);
+  assert.match(source, /زمان برنامه شخصی‌ات رسیده/);
 });
