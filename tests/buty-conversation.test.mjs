@@ -42,7 +42,9 @@ test('BUTY applies a distinct safe instruction set to every daily studio', async
     ['makeup', /STUDIO: MAKEUP/],
     ['nails', /STUDIO: NAILS/],
     ['skin', /STUDIO: SKIN/],
-    ['hair', /STUDIO: HAIR/]
+    ['hair', /STUDIO: HAIR/],
+    ['style', /STUDIO: STYLE/],
+    ['fragrance', /STUDIO: FRAGRANCE/]
   ]) {
     let system = '';
     const response = await handleButy(request({
