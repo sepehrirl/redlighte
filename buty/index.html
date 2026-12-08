@@ -7,8 +7,8 @@
   <meta name="description" content="REDLIGHTE BUTY — راهنمای هوشمند زیبایی، آرایش، ناخن و مو">
   <title>REDLIGHTE BUTY — زیبایی با سلیقه تو</title>
   <link rel="stylesheet" href="/ecosystem-font.css?v=20261203-5">
-  <link rel="stylesheet" href="/buty/buty.css?v=20261209-history1">
-  <script src="/buty/buty.js?v=20261209-history1" defer></script>
+  <link rel="stylesheet" href="/buty/buty.css?v=20261209-collections1">
+  <script src="/buty/buty.js?v=20261209-collections1" defer></script>
   <script type="module" src="/buty/color-lab.mjs?v=20261208-colorlab1"></script>
 </head>
 <body class="buty-page">
@@ -366,7 +366,7 @@
         <div class="buty-local-consent">
           <label for="butyLocalConsent">
             <input id="butyLocalConsent" type="checkbox">
-            ذخیره ترجیحات و ایده‌های منتخب روی همین دستگاه را فعال می‌کنم
+            ذخیره ترجیحات، مجموعه‌ها و ایده‌های منتخب روی همین دستگاه را فعال می‌کنم
           </label>
           <p>این گزینه پیش‌فرض خاموش است. ترجیحات و ایده‌های منتخب فقط در مرورگر همین دستگاه ذخیره می‌شوند؛ متن پیام‌ها برای پاسخ‌گویی به سرویس هوش مصنوعی ارسال می‌شود؛ تاریخچه فقط با روشن‌کردن گزینه جداگانه، روی همین دستگاه ذخیره می‌شود. تصاویر Color Lab فقط روی همین دستگاه پردازش می‌شوند و در فضای شخصی ذخیره نمی‌شوند؛ از وارد کردن اطلاعات پزشکی یا حساس خودداری کن.</p>
         </div>
@@ -426,6 +426,27 @@
               <div id="butyHistoryList" class="buty-history-list" aria-live="polite">
                 <p class="buty-local-empty">هنوز گفتگویی ذخیره نشده است.</p>
               </div>
+            </div>
+          </section>
+          <section class="buty-collections" aria-labelledby="butyCollectionsTitle">
+            <div class="buty-local-heading">
+              <h3 id="butyCollectionsTitle">مجموعه‌های من</h3>
+              <span>سازمان‌دهی ایده‌ها</span>
+            </div>
+            <form id="butyCollectionForm" class="buty-collection-form">
+              <label for="butyCollectionName">ساخت مجموعه تازه</label>
+              <div class="buty-collection-create">
+                <input id="butyCollectionName" maxlength="32" placeholder="مثلاً ایده‌های روزمره" autocomplete="off">
+                <button type="submit">ساخت مجموعه</button>
+              </div>
+            </form>
+            <label for="butyCollectionFilter" class="buty-collection-filter-label">نمایش ایده‌ها</label>
+            <select id="butyCollectionFilter" class="buty-collection-filter">
+              <option value="all">همه ایده‌ها</option>
+              <option value="none">بدون مجموعه</option>
+            </select>
+            <div id="butyCollectionList" class="buty-collection-list" aria-live="polite">
+              <p class="buty-local-empty">هنوز مجموعه‌ای نساخته‌ای.</p>
             </div>
           </section>
           <div class="buty-saved-ideas">
