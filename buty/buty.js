@@ -839,7 +839,7 @@
         if (!routine.reminderTime || currentTime < routine.reminderTime || routine.lastNotifiedOn === today) return;
         if (routine.steps.length && routine.steps.every(step => step.completedOn === today)) return;
         try {
-          new Notification('یادآور BUTY', { body: 'زمان برنامه «' + routine.name + '» رسیده؛ هر موردی را که خواستی انجام بده.' });
+          new Notification('یادآور BUTY', { body: 'زمان برنامه شخصی‌ات رسیده؛ هر موردی را که خواستی انجام بده.' });
           routine.lastNotifiedOn = today;
           persistLocalData();
         } catch {
@@ -847,7 +847,9 @@
         }
       });
     };
-    routineReminderStatus.textContent = 'اجازه اعلان فعال است؛ یادآوری فقط هنگام باز بودن BUTY بررسی می‌شود.';
+    routineReminderStatus.textContent = localState.routines.some(item => item.reminderTime)
+      ? 'اجازه اعلان فعال است؛ یادآوری فقط هنگام باز بودن BUTY بررسی می‌شود.'
+      : 'اجازه اعلان فعال است؛ برای یادآوری، ساعت هر برنامه را انتخاب کن.';
     check();
     routineReminderTimer = setInterval(check, 60000);
   }
