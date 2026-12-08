@@ -93,7 +93,7 @@ export async function extractAndMergeMemory(env, username, userMessage, recentMe
     }
     if (targetId) {
       memory = await core.updateManualMemory(env, username, targetId, {
-        key, type, content, evidence, confidence, importance, source, confirmed: isClearCorrection(input)
+        key, type, category: normalizeCategory(candidate.category, type, key), content, evidence, confidence, importance, source, confirmed: isClearCorrection(input)
       });
       if (!memory) {
         memory = await core.addManualMemory(env, username, { key, type, category: normalizeCategory(candidate.category, type, key), content, evidence, confidence, importance, source });
@@ -101,7 +101,7 @@ export async function extractAndMergeMemory(env, username, userMessage, recentMe
       }
       return { memory, action: 'updated' };
     }
-    memory = await core.addManualMemory(env, username, { key, type, content, evidence, confidence, importance, source });
+    memory = await core.addManualMemory(env, username, { key, type, category: normalizeCategory(candidate.category, type, key), content, evidence, confidence, importance, source });
     return memory ? { memory, action: 'created' } : null;
   } catch (error) {
     console.error('MEMORY_SECOND_PASS_SAVE_ERROR', error);
