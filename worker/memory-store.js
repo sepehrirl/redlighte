@@ -151,7 +151,7 @@ export async function addManualMemory(env, username, input) {
     existing.confidence = 1;
     existing.importance = 1;
     existing.status = 'active';
-    existing.source = { manual: true, kind: 'user' };
+    existing.source = input?.source?.automatic === true ? normalizeSource(input.source) : { manual: true, kind: 'user' };
     existing.updatedAt = new Date().toISOString();
     existing.reviewedAt = existing.updatedAt;
     await saveMemory(env, username, data, file, 'Update memory');
@@ -162,8 +162,10 @@ export async function addManualMemory(env, username, input) {
     id: crypto.randomUUID(), key: key || null, type, category,
     parentId: cleanOptional(input?.parentId, 128),
     content, evidence: cleanCaptured(input?.evidence || ''),
-    confidence: 1, importance: 1, status: 'active',
-    source: { manual: true, kind: 'user' },
+    confidence: input?.source?.automatic === true ? clamp(Number(input?.confidence), 0.65, 1) : 1,
+    importance: input?.source?.automatic === true ? clamp(Number(input?.importance), 0.65, 1) : 1,
+    status: 'active',
+    source: input?.source?.automatic === true ? normalizeSource(input.source) : { manual: true, kind: 'user' },
     scope: MEMORY_SCOPES.has(input?.scope) ? input.scope : 'account',
     scopeId: cleanOptional(input?.scopeId, 128),
     tags: normalizeTags(input?.tags), relations: normalizeRelations(input?.relations),
@@ -196,6 +198,9 @@ export async function updateManualMemory(env, username, id, patch) {
   if (Array.isArray(patch?.tags)) memory.tags = normalizeTags(patch.tags);
   if (Array.isArray(patch?.relations)) memory.relations = normalizeRelations(patch.relations);
   if (typeof patch?.expiresAt === 'string' || patch?.expiresAt === null) memory.expiresAt = patch.expiresAt ? validDate(patch.expiresAt) : null;
+  if (patch?.source && typeof patch.source === 'object') memory.source = normalizeSource(patch.source);
+  if (Number.isFinite(Number(patch?.confidence))) memory.confidence = clamp(Number(patch.confidence), 0, 1);
+  if (Number.isFinite(Number(patch?.importance))) memory.importance = clamp(Number(patch.importance), 0, 1);
   if (patch?.confirmed === true) memory.reviewedAt = new Date().toISOString();
   memory.status = 'active';
   memory.updatedAt = new Date().toISOString();
