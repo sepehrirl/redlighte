@@ -322,7 +322,7 @@ test('BUTY Discover supports topic filters and live text search', () => {
   assert.match(source, /function filterLearnCards\(\)/);
   assert.match(source, /const matchesCategory = activeFilter === 'all'/);
   assert.match(source, /const matchesQuery = !query/);
-  assert.match(source, /card\\.hidden = !\\(matchesCategory && matchesLevel && matchesQuery\\)/);
+  assert.ok(source.includes('card.hidden = !(matchesCategory && matchesLevel && matchesQuery)'));
   assert.match(source, /setAttribute\('aria-pressed'/);
 });
 
