@@ -184,7 +184,7 @@ test('BUTY Product Guide accepts two separate user-provided ingredient lists for
   assert.match(html, /id="butyProductComparePanel" hidden/);
   assert.match(html, /id="butyProductA"/);
   assert.match(html, /id="butyProductB"/);
-  assert.match(html, /مقایسه فقط بر اساس فهرست‌هایی که خودت وارد می‌کنی/);
+  assert.match(html, /مقایسه فقط بر اساس فهرست‌هایی است که خودت وارد می‌کنی/);
   assert.match(source, /function buildProductComparisonPrompt\(first, second\)/);
   assert.match(source, /productComparePanel\.hidden = mode !== 'products'/);
   assert.match(source, /if \(state\.mode === 'products'\)/);
