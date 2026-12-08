@@ -63,7 +63,7 @@
   };
 
   const state = { sending: false, authenticated: false, mode: 'general', conversation: [], activeHistoryId: null };
-  const localState = { enabled: false, historyEnabled: false, history: [], collections: [], preferences: { colors: '', style: '', fragrance: '' }, saved: [] };
+  const localState = { enabled: false, historyEnabled: false, history: [], collections: [], routines: [], preferences: { colors: '', style: '', fragrance: '' }, saved: [] };
   const form = $('#butyComposer');
   const input = $('#butyInput');
   const messages = $('#butyMessages');
@@ -107,6 +107,10 @@
   const collectionName = $('#butyCollectionName');
   const collectionFilter = $('#butyCollectionFilter');
   const collectionList = $('#butyCollectionList');
+  const routineForm = $('#butyRoutineForm');
+  const routineName = $('#butyRoutineName');
+  const routineTiming = $('#butyRoutineTiming');
+  const routineList = $('#butyRoutineList');
 
   function showToast(message) {
     toast.textContent = message;
@@ -240,7 +244,7 @@
   }
 
   function emptyLocalData() {
-    return { preferences: { colors: '', style: '', fragrance: '' }, saved: [], historyEnabled: false, history: [], collections: [] };
+    return { preferences: { colors: '', style: '', fragrance: '' }, saved: [], historyEnabled: false, history: [], collections: [], routines: [] };
   }
 
   function loadLocalData() {
@@ -259,6 +263,21 @@
             id: item.id.slice(0, 80),
             name: item.name.trim().replace(/\s+/g, ' ').slice(0, 32),
             createdAt: typeof item.createdAt === 'string' ? item.createdAt : ''
+          })).filter(item => item.name.length > 0)
+        : [];
+      localState.routines = Array.isArray(parsed.routines)
+        ? parsed.routines.filter(item => item && typeof item.id === 'string' && typeof item.name === 'string')
+          .slice(0, 10).map(item => ({
+            id: item.id.slice(0, 80),
+            name: item.name.trim().replace(/\s+/g, ' ').slice(0, 40),
+            timing: ['morning', 'evening', 'event', 'anytime'].includes(item.timing) ? item.timing : 'anytime',
+            createdAt: typeof item.createdAt === 'string' ? item.createdAt : '',
+            steps: Array.isArray(item.steps) ? item.steps.filter(step => step && typeof step.id === 'string' && typeof step.title === 'string')
+              .slice(0, 20).map(step => ({
+                id: step.id.slice(0, 80),
+                title: step.title.trim().slice(0, 120),
+                completedOn: typeof step.completedOn === 'string' && /^\\d{4}-\\d{2}-\\d{2}$/.test(step.completedOn) ? step.completedOn : ''
+              })).filter(step => step.title.length > 0) : []
           })).filter(item => item.name.length > 0)
         : [];
       const collectionIds = new Set(localState.collections.map(item => item.id));
@@ -293,10 +312,11 @@
     if (!localState.enabled) return false;
     try {
       localStorage.setItem(LOCAL_DATA_KEY, JSON.stringify({
-        version: 3,
+        version: 4,
         preferences: localState.preferences,
         saved: localState.saved.slice(0, 50),
         collections: localState.collections.slice(0, 20),
+        routines: localState.routines.slice(0, 10),
         historyEnabled: localState.historyEnabled,
         history: localState.historyEnabled ? localState.history.slice(0, 30) : []
       }));
@@ -554,6 +574,198 @@
     });
   }
 
+  function getRoutineDateKey() {
+    const date = new Date();
+    return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-');
+  }
+
+  function renderRoutines() {
+    routineList.replaceChildren();
+    if (!localState.routines.length) {
+      const empty = document.createElement('p');
+      empty.className = 'buty-local-empty';
+      empty.textContent = 'هنوز برنامه‌ای نساخته‌ای. می‌توانی یک چک‌لیست ساده و دلخواه بسازی.';
+      routineList.append(empty);
+      return;
+    }
+    const today = getRoutineDateKey();
+    const timingLabels = { anytime: 'هر زمان', morning: 'صبح', evening: 'عصر یا شب', event: 'پیش از مناسبت' };
+    localState.routines.forEach(routine => {
+      const card = document.createElement('article');
+      card.className = 'buty-routine-card';
+      const header = document.createElement('div');
+      header.className = 'buty-routine-card-heading';
+      const heading = document.createElement('h4');
+      heading.textContent = routine.name;
+      const completed = routine.steps.filter(step => step.completedOn === today).length;
+      const meta = document.createElement('span');
+      meta.textContent = (timingLabels[routine.timing] || timingLabels.anytime) + ' · ' + completed.toLocaleString('fa-IR') + ' از ' + routine.steps.length.toLocaleString('fa-IR') + ' مورد امروز';
+      const actions = document.createElement('div');
+      actions.className = 'buty-routine-actions';
+      const rename = document.createElement('button');
+      rename.type = 'button';
+      rename.textContent = 'تغییر نام';
+      rename.addEventListener('click', () => renameRoutine(routine.id));
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.textContent = 'حذف برنامه';
+      remove.addEventListener('click', () => deleteRoutine(routine.id));
+      actions.append(rename, remove);
+      header.append(heading, meta, actions);
+
+      const stepForm = document.createElement('form');
+      stepForm.className = 'buty-routine-step-form';
+      const stepInput = document.createElement('input');
+      stepInput.type = 'text';
+      stepInput.maxLength = 120;
+      stepInput.placeholder = 'افزودن یک کار دلخواه…';
+      stepInput.setAttribute('aria-label', 'کار تازه برای ' + routine.name);
+      const add = document.createElement('button');
+      add.type = 'submit';
+      add.textContent = 'افزودن';
+      stepForm.append(stepInput, add);
+      stepForm.addEventListener('submit', event => addRoutineStep(event, routine.id, stepInput));
+
+      const steps = document.createElement('div');
+      steps.className = 'buty-routine-steps';
+      if (!routine.steps.length) {
+        const emptySteps = document.createElement('p');
+        emptySteps.className = 'buty-local-empty';
+        emptySteps.textContent = 'هنوز موردی به این برنامه اضافه نشده است.';
+        steps.append(emptySteps);
+      }
+      routine.steps.forEach(step => {
+        const row = document.createElement('div');
+        row.className = 'buty-routine-step';
+        const label = document.createElement('label');
+        const checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        checkbox.checked = step.completedOn === today;
+        checkbox.addEventListener('change', () => toggleRoutineStep(routine.id, step.id, checkbox.checked));
+        const title = document.createElement('span');
+        title.textContent = step.title;
+        label.append(checkbox, title);
+        const deleteStep = document.createElement('button');
+        deleteStep.type = 'button';
+        deleteStep.textContent = 'حذف';
+        deleteStep.setAttribute('aria-label', 'حذف مورد ' + step.title);
+        deleteStep.addEventListener('click', () => removeRoutineStep(routine.id, step.id));
+        row.append(label, deleteStep);
+        steps.append(row);
+      });
+      card.append(header, stepForm, steps);
+      routineList.append(card);
+    });
+  }
+
+  function createRoutine(event) {
+    event.preventDefault();
+    if (!localState.enabled) return;
+    const name = routineName.value.trim().replace(/\s+/g, ' ').slice(0, 40);
+    if (name.length < 2) {
+      showToast('نام برنامه باید دست‌کم دو نویسه باشد.');
+      return;
+    }
+    if (localState.routines.length >= 10) {
+      showToast('حداکثر ۱۰ برنامه می‌توانی بسازی.');
+      return;
+    }
+    if (localState.routines.some(item => item.name.toLocaleLowerCase('fa-IR') === name.toLocaleLowerCase('fa-IR'))) {
+      showToast('برنامه‌ای با این نام وجود دارد.');
+      return;
+    }
+    const previous = localState.routines;
+    localState.routines = [...localState.routines, {
+      id: (typeof crypto !== 'undefined' && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now()),
+      name,
+      timing: ['morning', 'evening', 'event', 'anytime'].includes(routineTiming.value) ? routineTiming.value : 'anytime',
+      createdAt: new Date().toISOString(),
+      steps: []
+    }];
+    if (persistLocalData()) {
+      routineName.value = '';
+      renderRoutines();
+      showToast('برنامه شخصی ساخته شد.');
+    } else {
+      localState.routines = previous;
+    }
+  }
+
+  function addRoutineStep(event, routineId, inputElement) {
+    event.preventDefault();
+    const routine = localState.routines.find(item => item.id === routineId);
+    const title = inputElement.value.trim().slice(0, 120);
+    if (!routine || !title) return;
+    if (routine.steps.length >= 20) {
+      showToast('هر برنامه حداکثر ۲۰ مورد می‌تواند داشته باشد.');
+      return;
+    }
+    const previous = routine.steps;
+    routine.steps = [...routine.steps, {
+      id: (typeof crypto !== 'undefined' && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now()),
+      title,
+      completedOn: ''
+    }];
+    if (persistLocalData()) {
+      renderRoutines();
+      showToast('مورد به برنامه اضافه شد.');
+    } else {
+      routine.steps = previous;
+    }
+  }
+
+  function toggleRoutineStep(routineId, stepId, checked) {
+    const routine = localState.routines.find(item => item.id === routineId);
+    const step = routine?.steps.find(item => item.id === stepId);
+    if (!step) return;
+    const previous = step.completedOn;
+    step.completedOn = checked ? getRoutineDateKey() : '';
+    if (persistLocalData()) renderRoutines();
+    else step.completedOn = previous;
+  }
+
+  function removeRoutineStep(routineId, stepId) {
+    const routine = localState.routines.find(item => item.id === routineId);
+    if (!routine) return;
+    const previous = routine.steps;
+    routine.steps = routine.steps.filter(item => item.id !== stepId);
+    if (persistLocalData()) renderRoutines();
+    else routine.steps = previous;
+  }
+
+  function renameRoutine(id) {
+    const routine = localState.routines.find(item => item.id === id);
+    if (!routine) return;
+    const nextName = window.prompt('نام تازه برنامه را وارد کن:', routine.name);
+    if (typeof nextName !== 'string') return;
+    const name = nextName.trim().replace(/\s+/g, ' ').slice(0, 40);
+    if (name.length < 2) {
+      showToast('نام برنامه باید دست‌کم دو نویسه باشد.');
+      return;
+    }
+    if (localState.routines.some(item => item.id !== id && item.name.toLocaleLowerCase('fa-IR') === name.toLocaleLowerCase('fa-IR'))) {
+      showToast('برنامه‌ای با این نام وجود دارد.');
+      return;
+    }
+    const previous = routine.name;
+    routine.name = name;
+    if (persistLocalData()) renderRoutines();
+    else routine.name = previous;
+  }
+
+  function deleteRoutine(id) {
+    const routine = localState.routines.find(item => item.id === id);
+    if (!routine || !window.confirm('برنامه «' + routine.name + '» و موارد داخل آن حذف شوند؟')) return;
+    const previous = localState.routines;
+    localState.routines = localState.routines.filter(item => item.id !== id);
+    if (persistLocalData()) {
+      renderRoutines();
+      showToast('برنامه حذف شد.');
+    } else {
+      localState.routines = previous;
+    }
+  }
+
   function renderCollections() {
     const selected = collectionFilter.value || 'all';
     collectionFilter.replaceChildren();
@@ -796,6 +1008,7 @@
         renderCollections();
         renderSavedIdeas();
         renderHistory();
+        renderRoutines();
         showToast('فضای شخصی محلی فعال شد.');
       } catch {
         localConsent.checked = false;
@@ -828,11 +1041,12 @@
     let url = '';
     try {
       const blob = new Blob([JSON.stringify({
-        version: 3,
+        version: 4,
         exportedAt: new Date().toISOString(),
         preferences: localState.preferences,
         saved: localState.saved,
         collections: localState.collections,
+        routines: localState.routines,
         historyEnabled: localState.historyEnabled,
         history: localState.historyEnabled ? localState.history : []
       }, null, 2)], { type: 'application/json' });
@@ -863,6 +1077,7 @@
     renderCollections();
     renderSavedIdeas();
     renderHistory();
+    renderRoutines();
     showToast('داده‌های محلی پاک شدند.');
   }
 
@@ -878,6 +1093,7 @@
       renderCollections();
       renderSavedIdeas();
       renderHistory();
+      renderRoutines();
     } catch {
       localState.enabled = false;
       localConsent.checked = false;
@@ -1330,6 +1546,7 @@
   preferencesForm.addEventListener('submit', saveLocalPreferences);
   collectionForm.addEventListener('submit', createCollection);
   collectionFilter.addEventListener('change', renderSavedIdeas);
+  routineForm.addEventListener('submit', createRoutine);
   $('#butyExportLocalData').addEventListener('click', exportLocalData);
   $('#butyDeleteLocalData').addEventListener('click', deleteLocalData);
   $('#butyUsePreferences').addEventListener('click', applyPreferencesToComposer);
