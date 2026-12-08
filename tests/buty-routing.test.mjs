@@ -68,7 +68,7 @@ test('Worker routes only BUTY paths to the dedicated page and handler', () => {
 
 test('BUTY exposes real, accessible daily studio actions instead of disabled placeholders', () => {
   const html = read('buty/index.html');
-  for (const mode of ['makeup', 'nails', 'skin', 'hair', 'style', 'fragrance']) {
+  for (const mode of ['makeup', 'nails', 'skin', 'hair', 'style', 'fragrance', 'products']) {
     assert.match(html, new RegExp('data-buty-mode="' + mode + '"'));
   }
   assert.doesNotMatch(html, /buty-tool-card[^>]*aria-disabled="true"/);
@@ -99,7 +99,7 @@ test('BUTY makes text-only image and privacy limits clear', () => {
 
 test('BUTY guided workflow maps every studio to a dedicated prompt and optional detail input', () => {
   const source = read('buty/buty.js');
-  for (const mode of ['general', 'makeup', 'nails', 'skin', 'hair', 'style', 'fragrance']) {
+  for (const mode of ['general', 'makeup', 'nails', 'skin', 'hair', 'style', 'fragrance', 'products']) {
     assert.match(source, new RegExp('^    ' + mode + ':', 'm'));
   }
   assert.match(source, /function buildStudioPrompt\(mode, details\)/);
@@ -148,4 +148,16 @@ test('BUTY Discover contains searchable, filterable educational cards with autho
   assert.match(html, /href="https:\/\/www\.fda\.gov\//);
   assert.match(source, /function filterLearnCards\(/);
   assert.match(source, /data-buty-filter/);
+});
+
+
+test('BUTY Product Guide explains cosmetic labels without diagnosing or claiming verified safety', () => {
+  const html = read('buty/index.html');
+  const source = read('worker/buty.mjs');
+  assert.match(html, /data-buty-mode="products"/);
+  assert.match(html, /Product Guide/);
+  assert.match(html, /فهرست ترکیبات/);
+  assert.match(source, /STUDIO: PRODUCTS/);
+  assert.match(source, /diagnos|تشخیص/i);
+  assert.match(source, /qualified health professional/);
 });
