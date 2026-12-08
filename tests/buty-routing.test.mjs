@@ -459,7 +459,7 @@ test('BUTY chat supports editing a user message by branching from that point', (
   const source = read('buty/buty.js');
   assert.ok(source.includes('function editUserMessage(article)'));
   assert.match(source, /options\.edit/);
-  assert.match(source, /data-conversation-index/);
+  assert.ok(source.includes('article.dataset.conversationIndex'));
   assert.match(source, /state\.conversation = state\.conversation\.slice\(0, index\)/);
   assert.match(source, /state\.activeHistoryId = null/);
   assert.match(source, /نسخه ذخیره‌شده قبلی در تاریخچه می‌ماند/);
