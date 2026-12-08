@@ -305,3 +305,17 @@ test('BUTY never reports local deletion or export as successful after a storage 
   assert.match(exportData, /catch/);
   assert.match(exportData, /خروجی داده‌ها آماده شد/);
 });
+
+
+test('BUTY Discover supports topic, difficulty, and product-label learning filters', () => {
+  const html = read('buty/index.html');
+  const source = read('buty/buty.js');
+  assert.match(html, /data-buty-filter="products"/);
+  assert.match(html, /data-buty-level-filter="beginner"/);
+  assert.match(html, /data-buty-level-filter="intermediate"/);
+  assert.match(html, /data-buty-level="beginner"/);
+  assert.match(html, /data-buty-level="intermediate"/);
+  assert.match(source, /const activeLevel = document\.querySelector\('\[data-buty-level-filter/);
+  assert.match(source, /const matchesLevel = activeLevel === 'all'/);
+  assert.match(source, /matchesCategory && matchesLevel && matchesQuery/);
+});
