@@ -3,7 +3,7 @@ export const MAX_IMAGE_EDGE = 1280;
 export const MAX_UPLOAD_BYTES = 3_200_000;
 export const SUPPORTED_FOCI = Object.freeze(['auto', 'nails', 'face', 'skin', 'hair', 'outfit', 'product']);
 
-const $ = (id) => document.getElementById(id);
+const $ = (id) => typeof document !== 'undefined' ? document.getElementById(id) : null;
 const input = $('butyVisionUpload');
 const preview = $('butyVisionPreview');
 const status = $('butyVisionStatus');
@@ -179,6 +179,6 @@ transferNails?.addEventListener('click', () => transferPalette('butyNailPalette'
 transferMakeup?.addEventListener('click', () => transferPalette('butyMakeupPalette', 'butyMakeupPanel'));
 transferStyle?.addEventListener('click', () => transferPalette('butyStyleColors', 'butyStylePanel'));
 
-window.addEventListener('pagehide', () => {
+if (typeof window !== 'undefined') window.addEventListener('pagehide', () => {
   if (selectedObjectUrl) URL.revokeObjectURL(selectedObjectUrl);
 });
