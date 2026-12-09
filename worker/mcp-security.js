@@ -3,27 +3,28 @@ const ALLOWED_SCOPES = new Set([
   'profile',
   'settings:read',
   'settings:write',
-  'chats:read', 'chats:write',
+  'chats:read',
+  'chats:write',
   'memory:read',
-  'memory:write',
+  'memory:write'
 ]);
 
 export function base64url(bytes) {
   let binary = '';
   for (const byte of bytes) binary += String.fromCharCode(byte);
-  return btoa(binary).replace(/=/g, '').replace(/\\+/g, '-').replace(/\\//g, '_');
+  return btoa(binary).replaceAll('=', '').replaceAll('+', '-').replaceAll('/', '_');
 }
 
 export function normalizeScopes(input) {
   const values = Array.isArray(input)
-    ? input.flatMap((value) => typeof value === 'string' ? value.split(/\\s+/) : [])
-    : typeof input === 'string' ? input.split(/\\s+/) : [];
-  return [...new Set(values.filter((scope) => ALLOWED_SCOPES.has(scope)))].sort();
+    ? input.flatMap(value => typeof value === 'string' ? value.trim().split(' ') : [])
+    : typeof input === 'string' ? input.trim().split(' ') : [];
+  return [...new Set(values.filter(scope => ALLOWED_SCOPES.has(scope)))].sort();
 }
 
 export function hasRequiredScopes(granted, required) {
   const grantedSet = new Set(granted);
-  return required.every((scope) => grantedSet.has(scope));
+  return required.every(scope => grantedSet.has(scope));
 }
 
 export async function createPkceChallenge(verifier) {
