@@ -3,7 +3,7 @@ const ALLOWED_SCOPES = new Set([
   'profile',
   'settings:read',
   'settings:write',
-  'chats',
+  'chats:read', 'chats:write',
   'memory:read',
   'memory:write',
 ]);
