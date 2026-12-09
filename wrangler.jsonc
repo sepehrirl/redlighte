@@ -86,7 +86,10 @@
     "run_worker_first": [
       "/api/*",
       "/articles/*",
-      "/sitemap.xml"
+      "/sitemap.xml",
+      "/.well-known/*",
+      "/oauth/*",
+      "/mcp"
     ],
     "not_found_handling": "single-page-application"
   },
