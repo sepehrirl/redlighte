@@ -48,7 +48,7 @@ The integration must preserve Redlighte's current identity, account data, chat c
 
 ## 6. Proposed architecture
 
-- **MCP endpoint:** https://redlighte.ir/mcp using Streamable HTTP.
+- **MCP endpoint:** https://redlighte.ir/mcp using Streamable HTTP, with the OAuth resource identifier https://redlighte.ir.
 - **OAuth:** OAuth 2.1 Authorization Code with PKCE (S256), short-lived authorization codes, short-lived access tokens, rotating refresh tokens, exact redirect URI validation, and explicit consent. Support the MCP client's compatible client-registration mode; do not hardcode a ChatGPT client secret into the package.
 - **Authorization UI:** a Redlighte-hosted consent page. The user first signs into Redlighte using the existing session, reviews the requested scopes, and approves or rejects the connection.
 - **OAuth storage:** a dedicated D1 database (redlighte-oauth) with a Worker binding such as OAUTH_DB. Store only hashes of bearer tokens and authorization codes. Keep client registrations, grants, expiry, revocation, and refresh-token rotation state in this database.
