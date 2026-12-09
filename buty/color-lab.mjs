@@ -44,6 +44,42 @@ export function extractPaletteFromPixels(pixels, limit = 5) {
     });
 }
 
+export function extractPaletteFromRegions(pixels, width, height, regions, limit = 5) {
+  if (!pixels || !Number.isInteger(width) || !Number.isInteger(height) || width < 1 || height < 1) return [];
+  if (pixels.length !== width * height * 4 || !Array.isArray(regions) || !regions.length) return [];
+
+  const validRegions = regions.filter(region =>
+    region && [region.x, region.y, region.width, region.height].every(value => Number.isFinite(Number(value))) &&
+    Number(region.x) >= 0 && Number(region.y) >= 0 && Number(region.width) > 0 && Number(region.height) > 0 &&
+    Number(region.x) + Number(region.width) <= 1 && Number(region.y) + Number(region.height) <= 1
+  );
+  if (!validRegions.length) return [];
+
+  const selected = new Uint8ClampedArray(pixels.length);
+  for (let y = 0; y < height; y++) {
+    const normalizedY = (y + 0.5) / height;
+    for (let x = 0; x < width; x++) {
+      const normalizedX = (x + 0.5) / width;
+      const inTarget = validRegions.some(region => {
+        const inset = Math.min(0.35, Math.max(0, Number(region.inset) || 0));
+        const left = Number(region.x) + Number(region.width) * inset;
+        const top = Number(region.y) + Number(region.height) * inset;
+        const right = Number(region.x) + Number(region.width) * (1 - inset);
+        const bottom = Number(region.y) + Number(region.height) * (1 - inset);
+        return normalizedX >= left && normalizedX <= right && normalizedY >= top && normalizedY <= bottom;
+      });
+      if (inTarget) {
+        const offset = (y * width + x) * 4;
+        selected[offset] = pixels[offset];
+        selected[offset + 1] = pixels[offset + 1];
+        selected[offset + 2] = pixels[offset + 2];
+        selected[offset + 3] = pixels[offset + 3];
+      }
+    }
+  }
+  return extractPaletteFromPixels(selected, limit);
+}
+
 function initializeColorLab() {
   const input = document.querySelector('#butyVisionUpload');
   const preview = document.querySelector('#butyVisionPreview');
@@ -54,8 +90,9 @@ function initializeColorLab() {
   const useMakeupButton = document.querySelector('#butyColorUseMakeup');
   const useStyleButton = document.querySelector('#butyColorUseStyle');
   const status = document.querySelector('#butyVisionStatus');
+  const focusInput = document.querySelector('#butyVisionFocus');
 
-  if (!input || !preview || !analyzeButton || !removeButton || !paletteContainer || !status) return;
+  if (!input || !preview || !analyzeButton || !removeButton || !paletteContainer || !status || !focusInput) return;
 
   let selectedFile = null;
   let previewUrl = '';
@@ -123,9 +160,31 @@ function initializeColorLab() {
     if (!selectedFile) return;
     analyzeButton.disabled = true;
     clearPalette();
-    setStatus('در حال استخراج رنگ‌ها روی همین دستگاه…');
+    const focus = focusInput.value;
+    setStatus('در حال شناسایی ناحیهٔ موردنظر با Workers AI کلادفلر…');
     let bitmap;
+    let timeoutId;
     try {
+      const formData = new FormData();
+      formData.append('image', selectedFile, selectedFile.name || 'buty-image');
+      formData.append('focus', focus);
+      const controller = new AbortController();
+      timeoutId = window.setTimeout(() => controller.abort(), 45000);
+      const response = await fetch('/api/buty/vision', {
+        method: 'POST',
+        credentials: 'include',
+        body: formData,
+        signal: controller.signal
+      });
+      const payload = await response.json().catch(() => ({}));
+      if (response.status === 401) {
+        window.location.replace('/account/?next=' + encodeURIComponent('/buty/'));
+        return;
+      }
+      if (!response.ok) throw new Error(payload?.code || 'VISION_REQUEST_FAILED');
+      const regions = Array.isArray(payload.regions) ? payload.regions : [];
+      if (!regions.length) throw new Error('NO_TARGET_FOUND');
+
       if (typeof createImageBitmap !== 'function') throw new Error('UNSUPPORTED_IMAGE_DECODER');
       bitmap = await createImageBitmap(selectedFile);
       if (!bitmap.width || !bitmap.height || bitmap.width * bitmap.height > MAX_IMAGE_PIXELS) {
@@ -141,20 +200,27 @@ function initializeColorLab() {
       if (!context) throw new Error('CANVAS_UNAVAILABLE');
       context.drawImage(bitmap, 0, 0, width, height);
       const pixels = context.getImageData(0, 0, width, height).data;
-      palette = extractPaletteFromPixels(pixels, 5);
+      const inset = focus === 'nails' ? 0.2 : focus === 'makeup' ? 0.06 : 0.1;
+      const focusedRegions = regions.map(region => ({ ...region, inset }));
+      palette = extractPaletteFromRegions(pixels, width, height, focusedRegions, 5);
       if (!palette.length) throw new Error('NO_COLORS_FOUND');
       renderPalette(palette);
-      setStatus('پنج رنگ غالب استخراج شد؛ می‌توانی آن‌ها را کپی کنی یا به استودیو بفرستی.');
+      const focusLabels = { nails: 'ناحیهٔ ناخن‌ها', makeup: 'ناحیهٔ صورت و آرایش', hair: 'مو', clothing: 'لباس و استایل', product: 'محصول' };
+      setStatus('رنگ‌ها فقط از ' + (focusLabels[focus] || 'ناحیهٔ انتخاب‌شده') + ' استخراج شدند؛ می‌توانی آن‌ها را کپی کنی یا به استودیو بفرستی.');
     } catch (error) {
       clearPalette();
       const messages = {
-        UNSUPPORTED_IMAGE_DECODER: 'این مرورگر امکان پردازش محلی این تصویر را ندارد.',
+        UNSUPPORTED_IMAGE_DECODER: 'این مرورگر امکان نمونه‌برداری رنگ از تصویر را ندارد.',
         IMAGE_DIMENSIONS_NOT_SUPPORTED: 'ابعاد تصویر بیش از حد بزرگ است؛ تصویر کوچک‌تری انتخاب کن.',
-        CANVAS_UNAVAILABLE: 'پردازش تصویر در این مرورگر در دسترس نیست.',
-        NO_COLORS_FOUND: 'رنگ قابل استفاده‌ای از تصویر استخراج نشد.'
+        CANVAS_UNAVAILABLE: 'نمونه‌برداری رنگ در این مرورگر در دسترس نیست.',
+        NO_TARGET_FOUND: 'ناحیهٔ موردنظر در تصویر پیدا نشد. تصویر واضح‌تری بگیر یا بخش دیگری را انتخاب کن.',
+        NO_COLORS_FOUND: 'از ناحیهٔ شناسایی‌شده رنگ قابل استفاده‌ای استخراج نشد.',
+        UNAUTHORIZED: 'برای تحلیل تصویر ابتدا وارد حساب Redlighte شو.',
+        BUTY_VISION_ERROR: 'تحلیل هوشمند تصویر موقتاً در دسترس نیست؛ کمی بعد دوباره تلاش کن.'
       };
-      setStatus(messages[error?.message] || 'پردازش تصویر انجام نشد؛ فرمت یا فایل دیگری را امتحان کن.');
+      setStatus(messages[error?.message] || 'تحلیل تصویر انجام نشد؛ فرمت یا تصویر دیگری را امتحان کن.');
     } finally {
+      if (timeoutId) window.clearTimeout(timeoutId);
       if (bitmap && typeof bitmap.close === 'function') bitmap.close();
       analyzeButton.disabled = !selectedFile;
     }
@@ -211,9 +277,13 @@ function initializeColorLab() {
     preview.hidden = false;
     analyzeButton.disabled = false;
     removeButton.hidden = false;
-    setStatus('تصویر انتخاب شد؛ برای استخراج رنگ‌ها دکمه را بزن.');
+    setStatus('تصویر انتخاب شد؛ بخش موردنظر را انتخاب کن و تحلیل هوشمند را بزن.');
   });
 
+  focusInput.addEventListener('change', () => {
+    clearPalette();
+    if (selectedFile) setStatus('بخش موردنظر تغییر کرد؛ برای تحلیل دوباره دکمه را بزن.');
+  });
   analyzeButton.addEventListener('click', analyzeSelectedImage);
   removeButton.addEventListener('click', clearSelection);
   if (copyButton) {
