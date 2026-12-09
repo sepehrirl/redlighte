@@ -50,7 +50,7 @@ test('BUTY exposes AI-assisted focus-region extraction with explicit user contro
   assert.match(source, /MAX_FILE_BYTES = 5 \\* 1024 \\* 1024/);
   assert.match(source, /createImageBitmap/);
   assert.match(source, /getImageData/);
-  assert.match(source, /fetch\\('\/api\/buty\/vision'/);
+  assert.ok(source.includes("fetch('/api/buty/vision'"));
   assert.match(source, /extractPaletteFromRegions/);
   assert.match(source, /function transferPaletteToStudio/);
   assert.doesNotMatch(source, /localStorage/);
