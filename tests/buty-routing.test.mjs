@@ -135,7 +135,7 @@ test('BUTY local profile is opt-in, device-only, and excludes chat history', () 
   assert.match(html, /id="butyDeleteLocalData"/);
   assert.match(html, /متن پیام‌ها برای پاسخ‌گویی به سرویس هوش مصنوعی ارسال می‌شود/);
   assert.match(html, /تصویر انتخابی برای تشخیص ناحیه به Workers AI کلادفلر ارسال می‌شود/);
-  assert.match(html, /در فضای شخصی ذخیره نمی‌شوند/);
+  assert.match(html, /در فضای شخصی BUTY ذخیره نمی‌شود/);
 });
 
 
