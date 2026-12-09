@@ -44,7 +44,7 @@ async function registerClient(request, env) {
   }
   const grants = Array.isArray(body.grant_types) ? body.grant_types : ['authorization_code', 'refresh_token'];
   const responses = Array.isArray(body.response_types) ? body.response_types : ['code'];
-  if (!grants.includes('authorization_code') || grants.some(x => !['authorization_code', 'refresh_token'].includes(x)) ||
+  if (!grants.includes('authorization_code') || !grants.includes('refresh_token') || grants.some(x => !['authorization_code', 'refresh_token'].includes(x)) ||
       !responses.includes('code') || responses.some(x => x !== 'code') ||
       (body.token_endpoint_auth_method && body.token_endpoint_auth_method !== 'none')) {
     return oauthError('invalid_client_metadata', 'Only public authorization-code clients using PKCE are supported.');
@@ -94,6 +94,7 @@ async function consent(request, env) {
   if (!db) return new Response('OAuth storage unavailable.', { status: 503 });
   const session = await readSession(request, env);
   if (!session) return Response.redirect(ORIGIN + '/account/', 302);
+  if (Number(request.headers.get('content-length') || 0) > 8192) return new Response('Consent request too large.', { status: 413 });
   const form = await request.formData();
   const requestId = String(form.get('request_id') || '');
   const csrf = String(form.get('csrf') || '');
@@ -128,13 +129,16 @@ async function token(request, env) {
   if (!String(request.headers.get('content-type') || '').includes('application/x-www-form-urlencoded')) {
     return oauthError('invalid_request', 'Use form-encoded token requests.');
   }
-  const form = new URLSearchParams(await request.text());
+  const tokenBody = await limitedText(request, 16384);
+  if (tokenBody === null) return oauthError('invalid_request', 'Token request too large.');
+  const form = new URLSearchParams(tokenBody);
   const clientId = form.get('client_id') || '';
   const resource = form.get('resource') || '';
   const grantType = form.get('grant_type') || '';
   if (!clientId || resource !== RESOURCE) return oauthError('invalid_request', 'client_id and exact resource are required.');
-  const client = await db.prepare('SELECT client_id FROM oauth_clients WHERE client_id = ?').bind(clientId).first();
+  const client = await db.prepare('SELECT * FROM oauth_clients WHERE client_id = ?').bind(clientId).first();
   if (!client) return oauthError('invalid_client', 'Unknown OAuth client.', 401);
+  if (!jsonArray(client.grant_types_json).includes(grantType)) return oauthError('unauthorized_client', 'This client is not registered for the requested grant.');
   if (grantType === 'authorization_code') return exchangeCode(db, form, clientId, resource);
   if (grantType === 'refresh_token') return rotateRefresh(db, form, clientId, resource);
   return oauthError('unsupported_grant_type', 'Unsupported grant type.');
@@ -190,14 +194,19 @@ async function issueTokens(db, grant, familyId) {
 async function revoke(request, env) {
   const db = env.OAUTH_DB;
   if (!db) return oauthError('server_error', 'OAuth storage unavailable.', 503);
-  const form = new URLSearchParams(await request.text());
+  const revokeBody = await limitedText(request, 16384);
+  if (revokeBody === null) return oauthError('invalid_request', 'Revocation request too large.');
+  const form = new URLSearchParams(revokeBody);
   const raw = form.get('token') || '';
   if (!raw) return new Response(null, { status: 200, headers: noStore() });
   const tokenHash = await hashSecret(raw);
   const hint = form.get('token_type_hint');
   if (hint === 'refresh_token') {
     const row = await db.prepare('SELECT family_id FROM oauth_refresh_tokens WHERE token_hash = ?').bind(tokenHash).first();
-    if (row) await db.prepare('UPDATE oauth_refresh_tokens SET revoked_at = ? WHERE family_id = ? AND revoked_at IS NULL').bind(now(), row.family_id).run();
+    if (row) {
+      await db.prepare('UPDATE oauth_refresh_tokens SET revoked_at = ? WHERE family_id = ? AND revoked_at IS NULL').bind(now(), row.family_id).run();
+      await db.prepare('UPDATE oauth_access_tokens SET revoked_at = ? WHERE family_id = ? AND revoked_at IS NULL').bind(now(), row.family_id).run();
+    }
   } else {
     await db.prepare('UPDATE oauth_access_tokens SET revoked_at = ? WHERE token_hash = ? AND revoked_at IS NULL').bind(now(), tokenHash).run();
   }
@@ -206,6 +215,7 @@ async function revoke(request, env) {
 
 async function mcpEndpoint(request, env) {
   if (request.method !== 'POST') return new Response('Use POST for MCP requests.', { status: 405, headers: { Allow: 'POST', 'Cache-Control': 'no-store' } });
+  if (!String(request.headers.get('content-type') || '').toLowerCase().includes('application/json')) return new Response('MCP requests must use application/json.', { status: 415 });
   const raw = await limitedText(request, MAX_BODY);
   if (raw === null) return json({ error: 'Request body too large.' }, 413);
   let message;
