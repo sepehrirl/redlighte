@@ -176,8 +176,8 @@ removeButton?.addEventListener('click', () => {
   setStatus('تصویری انتخاب نشده است.');
 });
 transferNails?.addEventListener('click', () => transferPalette('butyNailPalette', 'butyNailPanel'));
-transferMakeup?.addEventListener('click', () => transferPalette('butyMakeupDetails', 'butyMakeupPanel'));
-transferStyle?.addEventListener('click', () => transferPalette('butyStyleDetails', 'butyStylePanel'));
+transferMakeup?.addEventListener('click', () => transferPalette('butyMakeupPalette', 'butyMakeupPanel'));
+transferStyle?.addEventListener('click', () => transferPalette('butyStyleColors', 'butyStylePanel'));
 
 window.addEventListener('pagehide', () => {
   if (selectedObjectUrl) URL.revokeObjectURL(selectedObjectUrl);
