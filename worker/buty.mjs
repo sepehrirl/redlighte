@@ -157,13 +157,14 @@ Select 2 to 5 colors that are actually visible INSIDE the target region only. Do
 }
 
 function parseVisionResult(raw) {
-  if (typeof raw !== 'string' || !raw.trim()) return null;
-  const cleaned = raw.trim().replace(/^\x60{3}(?:json)?\s*/i, '').replace(/\s*\x60{3}$/i, '');
-  const first = cleaned.indexOf('{');
-  const last = cleaned.lastIndexOf('}');
-  if (first < 0 || last <= first) return null;
-  let value;
-  try { value = JSON.parse(cleaned.slice(first, last + 1)); } catch { return null; }
+  let value = raw && typeof raw === 'object' ? raw : null;
+  if (!value && typeof raw === 'string' && raw.trim()) {
+    const cleaned = raw.trim().replace(/^\x60{3}(?:json)?\s*/i, '').replace(/\s*\x60{3}$/i, '');
+    const first = cleaned.indexOf('{');
+    const last = cleaned.lastIndexOf('}');
+    if (first < 0 || last <= first) return null;
+    try { value = JSON.parse(cleaned.slice(first, last + 1)); } catch { return null; }
+  }
   if (!value || typeof value !== 'object' || !Array.isArray(value.palette)) return null;
   const palette = value.palette
     .filter(item => item && typeof item.hex === 'string' && /^#[0-9a-f]{6}$/i.test(item.hex))
