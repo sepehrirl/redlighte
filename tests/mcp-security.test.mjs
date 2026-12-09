@@ -51,7 +51,7 @@ test('bearer token parser accepts only a single well-formed bearer credential', 
 });
 
 test('scope normalization deduplicates known scopes and ignores unknown scopes', () => {
-  assert.deepEqual(normalizeScopes('profile chats profile admin'), ['profile', 'chats']);
+  assert.deepEqual(normalizeScopes('profile chats:read chats:write profile admin'), ['chats:read', 'chats:write', 'profile']);
   assert.deepEqual(normalizeScopes(['memory:read', 'memory:write', 'unknown']), ['memory:read', 'memory:write']);
 });
 
