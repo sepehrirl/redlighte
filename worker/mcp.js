@@ -4,12 +4,12 @@ import { handleMcpJsonRpc, MCP_TOOLS } from './mcp-protocol.js';
 import { base64url, hashSecret, normalizeScopes, hasRequiredScopes, parseBearerToken, safeEqual, verifyPkce } from './mcp-security.js';
 
 const ORIGIN = 'https://redlighte.ir';
-const RESOURCE = 'https://redlighte.ir/mcp';
+const RESOURCE = ORIGIN;
 const CODE_TTL = 300;
 const ACCESS_TTL = 900;
 const REFRESH_TTL = 2592000;
 const MAX_BODY = 98304;
-const SCOPES = ['profile', 'settings:read', 'settings:write', 'chats', 'memory:read', 'memory:write'];
+const SCOPES = ['profile', 'settings:read', 'settings:write', 'chats:read', 'chats:write', 'memory:read', 'memory:write'];
 
 export async function handleMcp(request, env, url = new URL(request.url)) {
   const path = url.pathname;
@@ -73,7 +73,7 @@ async function authorize(request, env, url) {
   }
   const challenge = p.get('code_challenge') || '';
   const state = p.get('state') || '';
-  const scopes = (p.get('scope') || 'profile chats').split(/\s+/).filter(Boolean);
+  const scopes = (p.get('scope') || 'profile chats:read chats:write').split(/\s+/).filter(Boolean);
   if (p.get('response_type') !== 'code' || p.get('code_challenge_method') !== 'S256' ||
       !/^[A-Za-z0-9_-]{43}$/.test(challenge) || state.length < 8 || state.length > 512 ||
       p.get('resource') !== RESOURCE || !scopes.length || scopes.some(s => !SCOPES.includes(s))) {
@@ -163,7 +163,7 @@ async function rotateRefresh(db, form, clientId, resource) {
   if (!row || row.resource !== resource) return oauthError('invalid_grant', 'Refresh token invalid.');
   if (row.used_at || row.revoked_at) {
     await db.prepare('UPDATE oauth_refresh_tokens SET revoked_at = ? WHERE family_id = ? AND revoked_at IS NULL').bind(now(), row.family_id).run();
-    await db.prepare('UPDATE oauth_access_tokens SET revoked_at = ? WHERE client_id = ? AND account_id = ? AND revoked_at IS NULL').bind(now(), clientId, row.account_id).run();
+    await db.prepare('UPDATE oauth_access_tokens SET revoked_at = ? WHERE family_id = ? AND revoked_at IS NULL').bind(now(), row.family_id).run();
     return oauthError('invalid_grant', 'Refresh-token reuse detected. Reconnect Redlighte.');
   }
   if (row.expires_at <= now()) return oauthError('invalid_grant', 'Refresh token expired.');
@@ -179,8 +179,8 @@ async function issueTokens(db, grant, familyId) {
   const family = familyId || crypto.randomUUID();
   const timestamp = now();
   await db.batch([
-    db.prepare('INSERT INTO oauth_access_tokens (token_hash,client_id,account_id,username,display_name,scope,resource,expires_at,created_at) VALUES (?,?,?,?,?,?,?,?,?)')
-      .bind(await hashSecret(access), grant.client_id, grant.account_id, grant.username, grant.display_name, grant.scope, grant.resource, timestamp + ACCESS_TTL, timestamp),
+    db.prepare('INSERT INTO oauth_access_tokens (token_hash,family_id,client_id,account_id,username,display_name,scope,resource,expires_at,created_at) VALUES (?,?,?,?,?,?,?,?,?,?)')
+      .bind(await hashSecret(access), family, grant.client_id, grant.account_id, grant.username, grant.display_name, grant.scope, grant.resource, timestamp + ACCESS_TTL, timestamp),
     db.prepare('INSERT INTO oauth_refresh_tokens (token_hash,family_id,client_id,account_id,username,display_name,scope,resource,expires_at,created_at) VALUES (?,?,?,?,?,?,?,?,?,?)')
       .bind(await hashSecret(refresh), family, grant.client_id, grant.account_id, grant.username, grant.display_name, grant.scope, grant.resource, timestamp + REFRESH_TTL, timestamp)
   ]);
