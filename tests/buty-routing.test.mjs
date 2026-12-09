@@ -482,3 +482,28 @@ test('BUTY routine reminders require explicit browser permission and only run wh
   assert.match(source, /reminderTime/);
   assert.match(source, /زمان برنامه شخصی‌ات رسیده/);
 });
+
+test('BUTY redirects guests and expired sessions to the shared login with a safe return path', () => {
+  const worker = read('worker/index.js');
+  const route = worker.slice(worker.indexOf("url.pathname==='/buty'"), worker.indexOf("url.pathname==='/buty'") + 900);
+  assert.match(route, /readSession\(request,env\)/);
+  assert.match(route, /Response\.redirect/);
+  assert.match(route, /\/account\//);
+  assert.match(route, /next/);
+  assert.ok(route.indexOf('readSession(request,env)') < route.indexOf('env.ASSETS.fetch'));
+});
+
+test('BUTY vision endpoint is routed through the shared authenticated handler', () => {
+  const worker = read('worker/index.js');
+  assert.match(worker, /url\.pathname\.startsWith\(['"]\/api\/buty\/['"]\)/);
+  assert.match(worker, /handleButy\(request,env,readSession\)/);
+});
+
+test('BUTY motion design includes lightweight 3D depth, entry animation, and reduced-motion support', () => {
+  const css = read('buty/buty.css');
+  assert.match(css, /@keyframes\s+buty-/);
+  assert.match(css, /perspective:/);
+  assert.match(css, /transform-style:\s*preserve-3d/);
+  assert.match(css, /prefers-reduced-motion/);
+  assert.match(css, /will-change:/);
+});
