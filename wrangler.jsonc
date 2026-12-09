@@ -102,6 +102,12 @@
       "database_name": "redlighte-articles",
       "database_id": "914b273d-6e99-4b41-988a-40c0f3e56f87",
       "migrations_dir": "migrations/articles"
+    },
+    {
+      "binding": "OAUTH_DB",
+      "database_name": "redlighte-oauth",
+      "database_id": "614b41a5-a53f-494b-bdb4-a4e39cbcf79f",
+      "migrations_dir": "migrations/oauth"
     }
   ],
   "compatibility_flags": [
