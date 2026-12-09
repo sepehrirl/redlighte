@@ -47,7 +47,7 @@ test('BUTY exposes AI-assisted focus-region extraction with explicit user contro
   assert.match(html, /id="butyColorPalette"/);
   assert.match(html, /id="butyColorUseMakeup"/);
   assert.match(html, /تصویر برای شناسایی ناحیه به Workers AI کلادفلر ارسال می‌شود/);
-  assert.match(source, /MAX_FILE_BYTES = 5 \\* 1024 \\* 1024/);
+  assert.ok(source.includes('MAX_FILE_BYTES = 5 * 1024 * 1024'));
   assert.match(source, /createImageBitmap/);
   assert.match(source, /getImageData/);
   assert.ok(source.includes("fetch('/api/buty/vision'"));
