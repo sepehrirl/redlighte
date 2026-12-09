@@ -444,6 +444,7 @@
   transform-style: preserve-3d;
 }
 .buty-hero {
+  position: relative;
   perspective: 1100px;
   isolation: isolate;
 }
