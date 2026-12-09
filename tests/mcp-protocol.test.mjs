@@ -24,7 +24,7 @@ test('tools list declares OAuth scopes for each account-specific tool', async ()
   for (const tool of tools) {
     assert.ok(tool._meta.securitySchemes.some(scheme => scheme.type === 'oauth2'));
   }
-  assert.ok(tools.find(tool => tool.name === 'redlighte_chat')._meta.securitySchemes[0].scopes.includes('chats'));
+  assert.ok(tools.find(tool => tool.name === 'redlighte_chat')._meta.securitySchemes[0].scopes.includes('chats:write'));
 });
 
 test('tool calls dispatch only registered tools and return structured content', async () => {
