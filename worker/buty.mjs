@@ -100,6 +100,10 @@ export async function handleButy(request, env, readSession) {
 
 
 async function handleVisionRequest(request, env, cors) {
+  const declaredLength = Number(request.headers.get('Content-Length') || 0);
+  if (Number.isFinite(declaredLength) && declaredLength > 4_450_000) {
+    return json({ error: 'حجم درخواست تصویر بیش از حد مجاز است.', code: 'IMAGE_TOO_LARGE' }, 413, cors);
+  }
   let body;
   try {
     body = await request.json();
