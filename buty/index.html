@@ -1,0 +1,593 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fcfafc">
+  <meta name="description" content="REDLIGHTE BUTY — راهنمای هوشمند زیبایی، آرایش، ناخن و مو">
+  <title>REDLIGHTE BUTY — زیبایی با سلیقه تو</title>
+  <link rel="stylesheet" href="/ecosystem-font.css?v=20261203-5">
+  <link rel="stylesheet" href="/buty/buty.css?v=20261209-helpstatus1">
+  <script src="/buty/buty.js?v=20261209-reminders1" defer></script>
+  <script type="module" src="/buty/color-lab.mjs?v=20261208-colorlab1"></script>
+</head>
+<body class="buty-page">
+  <a class="buty-skip-link" href="#butyMain">رفتن به محتوای اصلی</a>
+  <div class="buty-shell buty-app-shell">
+    <header class="buty-header">
+      <a class="buty-brand" href="/buty/" aria-label="REDLIGHTE BUTY، خانه">
+        <span class="buty-brand-mark" aria-hidden="true">B</span>
+        <span class="buty-brand-copy"><strong>REDLIGHTE</strong><small>BUTY</small></span>
+      </a>
+      <nav class="buty-nav" aria-label="ناوبری اصلی">
+        <a class="buty-nav-link is-active" href="/buty/" aria-current="page"><span aria-hidden="true">⌂</span>خانه</a>
+        <a class="buty-nav-link" href="#buty-tools"><span aria-hidden="true">✧</span>ابزارها</a>
+        <a class="buty-nav-link" href="#buty-vision"><span aria-hidden="true">◉</span>Color Lab</a>
+        <a class="buty-nav-link" href="#buty-my-buty"><span aria-hidden="true">♡</span>فضای من</a>
+        <a class="buty-nav-link" href="#buty-learn"><span aria-hidden="true">◇</span>کشف</a>
+        <a class="buty-nav-link" href="/account/"><span aria-hidden="true">◉</span>حساب کاربری</a>
+      </nav>
+    </header>
+
+    <main class="buty-main" id="butyMain">
+      <section class="buty-hero" aria-labelledby="butyHeroTitle">
+        <div class="buty-hero-copy">
+          <span class="buty-eyebrow"><span class="buty-live-dot" aria-hidden="true"></span> BEAUTY, YOUR WAY</span>
+          <h1 id="butyHeroTitle">زیبایی، با <span>سلیقه‌ی تو.</span></h1>
+          <p>برای ایده‌های آرایش، ناخن، مو و مراقبت روزمره؛ با یک همراه هوشمند، بدون قضاوت و بدون نسخه‌ی واحد برای همه.</p>
+          <div class="buty-hero-tags" aria-label="ویژگی‌ها">
+            <span>✦ ایده‌های تازه</span><span>✦ پیشنهادهای شخصی</span><span>✦ گفت‌وگوی فارسی</span>
+          </div>
+        </div>
+        <div class="buty-orbit" aria-hidden="true">
+          <div class="buty-orbit-ring"></div>
+          <div class="buty-orbit-core">B</div>
+          <span class="buty-orbit-spark buty-spark-one">✦</span>
+          <span class="buty-orbit-spark buty-spark-two">✧</span>
+          <span class="buty-orbit-pill">YOUR BEAUTY SPACE</span>
+        </div>
+      </section>
+
+      <section class="buty-workspace" aria-labelledby="buty-chat-title">
+        <div class="buty-workspace-heading">
+          <div>
+            <span class="buty-section-kicker">BUTY CHAT</span>
+            <h2 id="buty-chat-title">از چی شروع کنیم؟</h2>
+          </div>
+          <span class="buty-session-state" id="butySessionState" role="status" aria-live="polite">در حال بررسی حساب…</span>
+        </div>
+
+        <div class="buty-login-notice" id="butyLoginNotice" hidden>
+          <div class="buty-notice-icon" aria-hidden="true">✦</div>
+          <h3>برای شروع وارد ردلایت شو</h3>
+          <p>BUTY از همان حساب کاربری Redlighte استفاده می‌کند و حساب جداگانه‌ای ندارد.</p>
+          <a class="buty-primary-link" href="/account/">ورود به حساب Redlighte <span aria-hidden="true">←</span></a>
+        </div>
+
+        <div class="buty-chat-card" id="butyChatCard" hidden>
+          <div class="buty-chat-topline">
+            <div class="buty-assistant-avatar" aria-hidden="true">B</div>
+            <div><strong>BUTY Assistant</strong><small>همراه هوشمند زیبایی تو</small></div>
+            <span class="buty-online-label"><i aria-hidden="true"></i> آماده</span>
+            <div class="buty-chat-top-actions">
+              <span class="buty-chat-mode" id="butyChatMode">حالت عمومی</span>
+              <button class="buty-new-chat" id="butyNewChat" type="button">گفت‌وگوی تازه</button>
+            </div>
+          </div>
+          <section class="buty-studio-panel" id="butyStudioPanel" hidden aria-labelledby="butyStudioTitle">
+            <div>
+              <span class="buty-section-kicker">GUIDED STUDIO</span>
+              <h3 id="butyStudioTitle">راهنمای تخصصی BUTY</h3>
+              <p id="butyStudioDescription">چند جزئیات دلخواهت را بنویس تا راهنمایی متناسب با سلیقه‌ات بگیری.</p>
+            </div>
+            <form class="buty-studio-form" id="butyStudioForm">
+              <label for="butyStudioDetails" id="butyStudioDetailsLabel">چه چیزی مدنظرت است؟</label>
+              <input id="butyStudioDetails" name="details" maxlength="500" placeholder="اختیاری؛ هر جزئیاتی که دوست داری…" autocomplete="off">
+              <div class="buty-product-compare" id="butyProductComparePanel" hidden>
+                <label for="butyProductA">فهرست ترکیبات محصول اول</label>
+                <textarea id="butyProductA" rows="4" maxlength="2500" placeholder="ترکیبات درج‌شده روی برچسب محصول اول را وارد کن…"></textarea>
+                <label for="butyProductB">فهرست ترکیبات محصول دوم (اختیاری)</label>
+                <textarea id="butyProductB" rows="4" maxlength="2500" placeholder="اگر می‌خواهی مقایسه کنی، فهرست محصول دوم را هم وارد کن…"></textarea>
+                <p class="buty-privacy-note">مقایسه فقط بر اساس فهرست‌هایی است که خودت وارد می‌کنی؛ اطلاعات کامل، ایمنی قطعی یا اثربخشی پزشکی از آن‌ها نتیجه‌گیری نمی‌شود.</p>
+              </div>
+              <div class="buty-product-compare" id="butyMakeupPanel" hidden>
+                <label for="butyMakeupOccasion">موقعیت مورد نظر</label>
+                <select id="butyMakeupOccasion">
+                  <option value="">هنوز مشخص نیست</option>
+                  <option value="everyday">روزمره</option>
+                  <option value="event">مهمانی یا دورهمی</option>
+                  <option value="formal">موقعیت رسمی</option>
+                  <option value="creative">ایده هنری و خلاقانه</option>
+                </select>
+                <label for="butyMakeupMood">حال‌وهوای دلخواه</label>
+                <select id="butyMakeupMood">
+                  <option value="">انتخاب با BUTY</option>
+                  <option value="simple">ساده و ملایم</option>
+                  <option value="classic">کلاسیک</option>
+                  <option value="colorful">رنگی و شاد</option>
+                  <option value="creative">خلاقانه</option>
+                </select>
+                <label for="butyMakeupPalette">رنگ‌های مورد علاقه (اختیاری)</label>
+                <input id="butyMakeupPalette" maxlength="120" placeholder="مثلاً یاسی، قهوه‌ای و صورتی…">
+                <label for="butyMakeupProducts">محصولاتی که در اختیار داری (اختیاری)</label>
+                <input id="butyMakeupProducts" maxlength="250" placeholder="مثلاً مرطوب‌کننده، رژلب و ریمل…">
+              </div>
+              <div class="buty-product-compare" id="butyNailPanel" hidden>
+                <label for="butyNailOccasion">موقعیت یا مناسبت</label>
+                <select id="butyNailOccasion">
+                  <option value="">هنوز مشخص نیست</option>
+                  <option value="everyday">روزمره</option>
+                  <option value="event">مهمانی یا دورهمی</option>
+                  <option value="formal">موقعیت رسمی</option>
+                  <option value="seasonal">حال‌وهوای فصلی</option>
+                </select>
+                <label for="butyNailStyle">سبک طراحی دلخواه</label>
+                <select id="butyNailStyle">
+                  <option value="">انتخاب با BUTY</option>
+                  <option value="minimal">مینیمال</option>
+                  <option value="french">فرنچ</option>
+                  <option value="floral">گل‌دار</option>
+                  <option value="geometric">هندسی</option>
+                  <option value="abstract">انتزاعی</option>
+                  <option value="playful">فانتزی و بازیگوش</option>
+                </select>
+                <label for="butyNailPalette">رنگ‌های مورد علاقه (اختیاری)</label>
+                <input id="butyNailPalette" maxlength="120" placeholder="مثلاً سفید، یاسی و نقره‌ای…">
+                <label for="butyNailDetails">جزئیات یا طرحی که در ذهن داری (اختیاری)</label>
+                <textarea id="butyNailDetails" rows="3" maxlength="300" placeholder="هر ایده‌ای داری اینجا بنویس…"></textarea>
+              </div>
+              <div class="buty-product-compare" id="butySkinPanel" hidden>
+                <label for="butySkinFocus">موضوع راهنما</label>
+                <select id="butySkinFocus">
+                  <option value="">راهنمای ساده و عمومی</option>
+                  <option value="basic">اصول پایه مراقبت</option>
+                  <option value="morning">ترتیب محصولات در صبح</option>
+                  <option value="evening">ترتیب محصولات در شب</option>
+                  <option value="labels">شناخت برچسب و ترکیبات</option>
+                  <option value="sun">اطلاعات عمومی محافظت در برابر آفتاب</option>
+                </select>
+                <label for="butySkinRoutine">میزان سادگی مورد علاقه</label>
+                <select id="butySkinRoutine">
+                  <option value="minimal">تا حد ممکن ساده</option>
+                  <option value="basic">چند مرحله پایه</option>
+                  <option value="explain">توضیح مرحله‌به‌مرحله</option>
+                </select>
+                <label for="butySkinProducts">محصولاتی که می‌خواهی درباره‌شان بدانی (اختیاری)</label>
+                <input id="butySkinProducts" maxlength="300" placeholder="نام یا نوع محصول؛ بدون اطلاعات پزشکی…">
+                <p class="buty-privacy-note">این بخش فقط برای آموزش عمومی است؛ BUTY بیماری را تشخیص نمی‌دهد و درمان یا دارو تجویز نمی‌کند.</p>
+              </div>
+              <div class="buty-product-compare" id="butyHairPanel" hidden>
+                <label for="butyHairLength">طول مو (اختیاری)</label>
+                <select id="butyHairLength">
+                  <option value="">انتخاب نشده</option>
+                  <option value="short">کوتاه</option>
+                  <option value="medium">متوسط</option>
+                  <option value="long">بلند</option>
+                </select>
+                <label for="butyHairTexture">بافت مو (اختیاری)</label>
+                <select id="butyHairTexture">
+                  <option value="">مطمئن نیستم / انتخاب نشده</option>
+                  <option value="straight">صاف</option>
+                  <option value="wavy">موج‌دار</option>
+                  <option value="curly">فر</option>
+                  <option value="coily">فر ریز و متراکم</option>
+                </select>
+                <label for="butyHairGoal">هدفت از راهنما</label>
+                <select id="butyHairGoal">
+                  <option value="everyday">مدل ساده روزمره</option>
+                  <option value="event">مدل برای مناسبت</option>
+                  <option value="care">اصول مراقبت عمومی</option>
+                  <option value="heatfree">حالت‌دهی بدون حرارت</option>
+                </select>
+                <label for="butyHairTools">ابزار یا محصولاتی که در اختیار داری (اختیاری)</label>
+                <input id="butyHairTools" maxlength="250" placeholder="مثلاً شانه، گیره یا کرم حالت‌دهنده…">
+              </div>
+              <div class="buty-product-compare" id="butyStylePanel" hidden>
+                <label for="butyStyleOccasion">موقعیت</label>
+                <select id="butyStyleOccasion">
+                  <option value="">هنوز مشخص نیست</option>
+                  <option value="everyday">روزمره</option>
+                  <option value="school">مدرسه یا دانشگاه</option>
+                  <option value="casual">دورهمی دوستانه</option>
+                  <option value="event">مهمانی یا مناسبت</option>
+                  <option value="formal">موقعیت رسمی</option>
+                </select>
+                <label for="butyStyleMood">حال‌وهوای استایل</label>
+                <select id="butyStyleMood">
+                  <option value="">انتخاب با BUTY</option>
+                  <option value="casual">راحت و روزمره</option>
+                  <option value="classic">کلاسیک</option>
+                  <option value="minimal">مینیمال</option>
+                  <option value="colorful">رنگی و شاد</option>
+                  <option value="creative">خلاقانه</option>
+                </select>
+                <label for="butyStyleColors">رنگ‌های مورد علاقه (اختیاری)</label>
+                <input id="butyStyleColors" maxlength="140" placeholder="مثلاً سبز، سفید و مشکی…">
+                <label for="butyStyleItems">لباس‌ها یا اکسسوری‌های در دسترس (اختیاری)</label>
+                <textarea id="butyStyleItems" rows="3" maxlength="400" placeholder="مثلاً شلوار جین، پیراهن سفید و کتانی…"></textarea>
+              </div>
+              <div class="buty-product-compare" id="butyFragrancePanel" hidden>
+                <label for="butyFragranceFamily">خانواده بویایی مورد علاقه</label>
+                <select id="butyFragranceFamily">
+                  <option value="">هنوز مشخص نیست</option>
+                  <option value="fresh">تازه و مرکباتی</option>
+                  <option value="floral">گلی</option>
+                  <option value="woody">چوبی</option>
+                  <option value="sweet">شیرین و گرم</option>
+                  <option value="soft">ملایم و تمیز</option>
+                  <option value="spicy">ادویه‌ای</option>
+                </select>
+                <label for="butyFragranceIntensity">شدت رایحه دلخواه</label>
+                <select id="butyFragranceIntensity">
+                  <option value="light">ملایم</option>
+                  <option value="moderate">متوسط</option>
+                  <option value="open">ترجیح مشخصی ندارم</option>
+                </select>
+                <label for="butyFragranceOccasion">موقعیت استفاده</label>
+                <select id="butyFragranceOccasion">
+                  <option value="">انتخاب نشده</option>
+                  <option value="everyday">روزمره</option>
+                  <option value="event">مهمانی یا مناسبت</option>
+                  <option value="warm">هوای گرم</option>
+                  <option value="cool">هوای خنک</option>
+                </select>
+                <label for="butyFragranceNotes">نت‌ها یا توصیف‌هایی که دوست داری (اختیاری)</label>
+                <input id="butyFragranceNotes" maxlength="180" placeholder="مثلاً مرکبات، چوب صندل یا رایحه تمیز…">
+              </div>
+              <button id="butyStudioSubmit" type="submit" class="buty-studio-submit">ساخت راهنما <span aria-hidden="true">←</span></button>
+            </form>
+            <p class="buty-privacy-note">این توضیحات فقط برای همین گفت‌وگو استفاده می‌شوند و در این نسخه ذخیره نمی‌شوند.</p>
+          </section>
+          <div class="buty-messages" id="butyMessages" role="log" aria-live="polite" aria-relevant="additions" aria-label="گفت‌وگو با BUTY">
+            <article class="buty-message buty-message-ai">
+              <span class="buty-message-label">BUTY</span>
+              <p>سلام! ✨ دوست داری درباره‌ی آرایش، طراحی ناخن، مو یا مراقبت عمومی زیبایی صحبت کنیم؟ هرچی توی ذهنته بپرس.</p>
+            </article>
+          </div>
+          <div class="buty-prompts" aria-label="پیشنهاد برای شروع">
+            <button type="button" data-buty-mode="makeup" data-prompt="برای یک آرایش ساده و روزمره چند ایده بده.">آرایش روزمره</button>
+            <button type="button" data-buty-mode="nails" data-prompt="چند ایده‌ی طراحی ناخن با رنگ‌های ملایم پیشنهاد بده.">ایده ناخن</button>
+            <button type="button" data-buty-mode="hair" data-prompt="برای مراقبت عمومی و ملایم از مو چه نکاتی مهم‌اند؟">مراقبت مو</button>
+            <button type="button" data-buty-mode="skin" data-prompt="یک روتین ساده و عمومی مراقبت از پوست را توضیح بده.">مراقبت پوست</button>
+            <button type="button" data-buty-mode="style" data-prompt="چند ترکیب رنگ لباس برای یک موقعیت روزمره پیشنهاد بده.">استایل و رنگ</button>
+            <button type="button" data-buty-mode="fragrance" data-prompt="خانواده‌های بویایی عطر را ساده توضیح بده.">شناخت رایحه</button>
+            <button type="button" data-buty-mode="products" data-prompt="چطور فهرست ترکیبات یک محصول آرایشی را بخوانم؟">شناخت ترکیبات</button>
+          </div>
+          <form class="buty-composer" id="butyComposer">
+            <label class="buty-sr-only" for="butyInput">پیام به BUTY</label>
+            <textarea id="butyInput" name="message" rows="1" maxlength="6000" placeholder="هرچی دوست داری بپرس…" required></textarea>
+            <button class="buty-stop-button" id="butyStopButton" type="button" hidden aria-label="توقف پاسخ">توقف</button>
+            <button class="buty-send-button" id="butySendButton" type="submit" aria-label="ارسال پیام">↑</button>
+          </form>
+          <div class="buty-composer-foot"><span>گفت‌وگوی هوشمند فعلاً متنی است؛ Color Lab فقط رنگ‌های غالب تصویر را روی دستگاه استخراج می‌کند.</span><span id="butyCharCount">۰ / ۶۰۰۰</span></div>
+        </div>
+      </section>
+
+      <section class="buty-vision" id="buty-vision" aria-labelledby="butyVisionTitle">
+        <div class="buty-tools-heading">
+          <span class="buty-section-kicker">BUTY VISION · COLOR LAB</span>
+          <h2 id="butyVisionTitle">از تصویرت پالت رنگ بساز</h2>
+          <p>رنگ‌های غالب یک تصویر الهام، لباس یا محصول را استخراج کن و با انتخاب خودت به استودیوهای آرایش یا استایل بفرست.</p>
+        </div>
+        <div class="buty-vision-card">
+          <label for="butyVisionUpload">انتخاب تصویر (JPG، PNG یا WebP؛ حداکثر ۵ مگابایت)</label>
+          <input id="butyVisionUpload" type="file" accept="image/jpeg,image/png,image/webp">
+          <div class="buty-vision-preview">
+            <img id="butyVisionPreview" alt="پیش‌نمایش تصویر انتخاب‌شده" hidden>
+          </div>
+          <div class="buty-vision-controls">
+            <button id="butyColorAnalyze" type="button" class="buty-studio-submit" disabled>استخراج پالت رنگ</button>
+            <button id="butyColorRemove" type="button" hidden>حذف تصویر</button>
+          </div>
+          <p id="butyVisionStatus" class="buty-vision-status" role="status" aria-live="polite">تصویری انتخاب نشده است.</p>
+          <div id="butyColorPalette" class="buty-color-grid" aria-label="پالت رنگ استخراج‌شده" hidden></div>
+          <div class="buty-vision-actions">
+            <button id="butyColorCopyAll" type="button" disabled>کپی همه رنگ‌ها</button>
+            <button id="butyColorUseMakeup" type="button" disabled>استفاده در Makeup Studio</button>
+            <button id="butyColorUseStyle" type="button" disabled>استفاده در Style &amp; Color</button>
+          </div>
+        </div>
+        <p class="buty-vision-privacy">تصویر فقط در همین دستگاه پردازش می‌شود؛ به سرور ارسال نمی‌شود و ذخیره دائمی ندارد. این ابزار فقط پالت رنگ را استخراج می‌کند، نه تشخیص چهره یا تحلیل پزشکی.</p>
+      </section>
+
+      <section class="buty-tools" aria-labelledby="buty-tools-title">
+        <div class="buty-tools-heading">
+          <span class="buty-section-kicker">THE BUTY SPACE</span>
+          <h2 id="buty-tools-title">استودیوهای روزمره</h2>
+          <p>یک فضا را انتخاب کن و راهنمایی متنی متناسب با سلیقه‌ات بگیر.</p>
+        </div>
+        <div class="buty-tool-grid">
+          <button class="buty-tool-card" type="button" data-buty-mode="makeup" aria-pressed="false"><span class="buty-tool-icon" aria-hidden="true">✧</span><strong>Makeup Studio</strong><small>ایده آرایش و ترکیب رنگ</small><span class="buty-tool-action">شروع راهنما <span aria-hidden="true">←</span></span></button>
+          <button class="buty-tool-card" type="button" data-buty-mode="nails" aria-pressed="false"><span class="buty-tool-icon" aria-hidden="true">◇</span><strong>Nail Studio</strong><small>طرح، رنگ و مراقبت ناخن</small><span class="buty-tool-action">شروع راهنما <span aria-hidden="true">←</span></span></button>
+          <button class="buty-tool-card" type="button" data-buty-mode="skin" aria-pressed="false"><span class="buty-tool-icon" aria-hidden="true">❀</span><strong>Skin Care</strong><small>آموزش عمومی و روتین ساده</small><span class="buty-tool-action">شروع راهنما <span aria-hidden="true">←</span></span></button>
+          <button class="buty-tool-card" type="button" data-buty-mode="hair" aria-pressed="false"><span class="buty-tool-icon" aria-hidden="true">⌁</span><strong>Hair Studio</strong><small>ایده استایل و مراقبت مو</small><span class="buty-tool-action">شروع راهنما <span aria-hidden="true">←</span></span></button>
+          <button class="buty-tool-card" type="button" data-buty-mode="style" aria-pressed="false"><span class="buty-tool-icon" aria-hidden="true">◈</span><strong>Style &amp; Color</strong><small>هماهنگی رنگ لباس و اکسسوری</small><span class="buty-tool-action">شروع راهنما <span aria-hidden="true">←</span></span></button>
+          <button class="buty-tool-card" type="button" data-buty-mode="fragrance" aria-pressed="false"><span class="buty-tool-icon" aria-hidden="true">❋</span><strong>Fragrance Studio</strong><small>شناخت خانواده‌های بویایی</small><span class="buty-tool-action">شروع راهنما <span aria-hidden="true">←</span></span></button>
+          <button class="buty-tool-card" type="button" data-buty-mode="products" aria-pressed="false"><span class="buty-tool-icon" aria-hidden="true">⌕</span><strong>Product Guide</strong><small>خواندن و مقایسه برچسب ترکیبات</small><span class="buty-tool-action">شروع راهنما <span aria-hidden="true">←</span></span></button>
+        </div>
+      </section>
+      <section class="buty-learn" id="buty-learn" aria-labelledby="butyLearnTitle">
+        <div class="buty-tools-heading">
+          <span class="buty-section-kicker">DISCOVER &amp; LEARN</span>
+          <h2 id="butyLearnTitle">کشف و یادگیری</h2>
+          <p>راهنماهای کوتاه و بی‌قضاوت برای شناخت بهتر محصولات و سلیقه شخصی.</p>
+        </div>
+        <div class="buty-learn-controls">
+          <label for="butyLearnSearch">جست‌وجو در راهنماها</label>
+          <input id="butyLearnSearch" type="search" placeholder="مثلاً مراقبت پوست، رنگ یا رایحه…" autocomplete="off">
+          <div class="buty-learn-filters" role="group" aria-label="فیلتر موضوع راهنما">
+            <button type="button" data-buty-filter="all" aria-pressed="true">همه</button>
+            <button type="button" data-buty-filter="makeup" aria-pressed="false">آرایش</button>
+            <button type="button" data-buty-filter="nails" aria-pressed="false">ناخن</button>
+            <button type="button" data-buty-filter="skin" aria-pressed="false">پوست</button>
+            <button type="button" data-buty-filter="hair" aria-pressed="false">مو</button>
+            <button type="button" data-buty-filter="style" aria-pressed="false">استایل</button>
+            <button type="button" data-buty-filter="fragrance" aria-pressed="false">رایحه</button>
+            <button type="button" data-buty-filter="products" aria-pressed="false">محصولات</button>
+          </div>
+          <div class="buty-learn-filters" role="group" aria-label="فیلتر سطح آموزش">
+            <button type="button" data-buty-level-filter="all" aria-pressed="true">همه سطح‌ها</button>
+            <button type="button" data-buty-level-filter="beginner" aria-pressed="false">مبتدی</button>
+            <button type="button" data-buty-level-filter="intermediate" aria-pressed="false">متوسط</button>
+            <button type="button" data-buty-level-filter="advanced" aria-pressed="false">پیشرفته</button>
+          </div>
+        </div>
+        <p class="buty-learn-count" id="butyLearnCount" role="status" aria-live="polite">۶ راهنما</p>
+        <div class="buty-learn-grid" id="butyLearnGrid">
+          <article class="buty-learn-card" data-buty-lesson data-buty-category="makeup" data-buty-level="beginner">
+            <span>MAKEUP BASICS</span><h3>چند اصل ساده برای استفاده از لوازم آرایش</h3>
+            <p>قبل از آرایش دست‌ها را بشوی، ابزارها را تمیز نگه دار و محصولات چشم و لب را با دیگران به اشتراک نگذار. دستور و هشدار روی بسته‌بندی را بخوان و از هر محصول فقط در کاربردی که برایش ساخته شده استفاده کن.</p>
+            <a href="https://www.fda.gov/cosmetics/resources-consumers-cosmetics/using-cosmetics-safely" target="_blank" rel="noopener noreferrer">راهنمای ایمنی لوازم آرایش از FDA</a>
+          <button type="button" class="buty-learn-save" data-buty-save-guide>ذخیره در فضای من</button>
+          </article>
+          <article class="buty-learn-card" data-buty-lesson data-buty-category="skin" data-buty-level="beginner">
+            <span>SKIN CARE</span><h3>مراقبت روزمره لازم نیست پیچیده باشد</h3>
+            <p>برای شروع، سراغ روتین ساده و ملایم برو: پاک‌سازی بدون سابیدن، مرطوب‌کننده و محافظت مناسب در برابر آفتاب. اضافه کردن تعداد زیادی محصول یا دنبال کردن ترندهای قوی، لزوماً بهتر نیست. اگر مشکلی ماندگار یا نگران‌کننده داری، از متخصص کمک بگیر.</p>
+            <a href="https://www.aad.org/news/dermatologist-guide-skincare" target="_blank" rel="noopener noreferrer">راهنمای متخصصان پوست برای نوجوانان از AAD</a>
+          <button type="button" class="buty-learn-save" data-buty-save-guide>ذخیره در فضای من</button>
+          </article>
+          <article class="buty-learn-card" data-buty-lesson data-buty-category="nails" data-buty-level="beginner">
+            <span>NAIL STUDIO</span><h3>طراحی ناخن با ابزار تمیز</h3>
+            <p>برای ایده‌های ساده از ترکیب دو رنگ، نقطه‌های کوچک یا خطوط مینیمال شروع کن. ابزار را تمیز نگه دار، محصولات را طبق برچسب مصرف کن و اگر محصولی باعث ناراحتی شد استفاده از آن را متوقف کن.</p>
+            <a href="https://www.fda.gov/cosmetics/resources-consumers-cosmetics/using-cosmetics-safely" target="_blank" rel="noopener noreferrer">نکات عمومی ایمنی محصولات آرایشی از FDA</a>
+          <button type="button" class="buty-learn-save" data-buty-save-guide>ذخیره در فضای من</button>
+          </article>
+          <article class="buty-learn-card" data-buty-lesson data-buty-category="hair" data-buty-level="beginner">
+            <span>HAIR STUDIO</span><h3>ایده‌های ساده برای استایل مو</h3>
+            <p>برای انتخاب مدل، راحتی و سلیقه خودت را در اولویت بگذار. می‌توانی از بافت ساده، گیره‌های سبک یا فرق متفاوت شروع کنی و برای تغییر ظاهر لازم نیست از روش‌های سخت یا آسیب‌زا استفاده کنی.</p>
+          <button type="button" class="buty-learn-save" data-buty-save-guide>ذخیره در فضای من</button>
+          </article>
+          <article class="buty-learn-card" data-buty-lesson data-buty-category="style" data-buty-level="intermediate">
+            <span>STYLE &amp; COLOR</span><h3>ساخت ترکیب رنگ هماهنگ</h3>
+            <p>یک رنگ اصلی انتخاب کن، یک رنگ مکمل یا خنثی کنارش بگذار و اگر دوست داشتی با یک جزئیات کوچک رنگی تنوع بده. این فقط یک روش پیشنهادی است؛ بهترین ترکیب همان چیزی است که خودت دوست داری.</p>
+          <button type="button" class="buty-learn-save" data-buty-save-guide>ذخیره در فضای من</button>
+          </article>
+          <article class="buty-learn-card" data-buty-lesson data-buty-category="fragrance" data-buty-level="beginner">
+            <span>FRAGRANCE</span><h3>آشنایی با خانواده‌های بویایی</h3>
+            <p>رایحه‌ها را می‌توان به گروه‌هایی مثل گلی، مرکباتی، چوبی و شیرین تقسیم کرد. برای شناخت سلیقه‌ات، توصیف نت‌ها را بخوان و به یاد داشته باش که عطر انتخابی کاملاً شخصی است و لازم نیست از ترندها پیروی کنی.</p>
+          <button type="button" class="buty-learn-save" data-buty-save-guide>ذخیره در فضای من</button>
+          </article>
+          <article class="buty-learn-card" data-buty-lesson data-buty-category="products" data-buty-level="advanced">
+            <span>PRODUCT LABELS</span><h3>خواندن دقیق‌تر برچسب محصولات</h3>
+            <p>نام ترکیبات را از روی بسته‌بندی کامل و بدون حدس‌زدن رونویسی کن. ترتیب و نام مواد می‌تواند برای شناخت کلی فرمول مفید باشد، اما به‌تنهایی ایمنی، اثربخشی یا سازگاری محصول با هر فرد را ثابت نمی‌کند. ادعاهای تبلیغاتی را از اطلاعات درج‌شده روی برچسب جدا نگه دار.</p>
+            <a href="https://www.fda.gov/cosmetics/cosmetics-labeling-regulations/cosmetics-labeling-guide" target="_blank" rel="noopener noreferrer">راهنمای برچسب‌گذاری محصولات آرایشی از FDA</a>
+          <button type="button" class="buty-learn-save" data-buty-save-guide>ذخیره در فضای من</button>
+          </article>
+        </div>
+        <p class="buty-learn-empty" id="butyLearnEmpty" hidden>راهنمایی با این عبارت پیدا نشد؛ عبارت دیگری را امتحان کن.</p>
+        <p class="buty-learn-sources">محتوای آموزشی عمومی است و جایگزین نظر متخصص سلامت نمی‌شود. منابع بیرونی در زبانه جدید باز می‌شوند.</p>
+      </section>
+      <section class="buty-my-buty" id="buty-my-buty" aria-labelledby="butyMyTitle">
+        <div class="buty-tools-heading">
+          <span class="buty-section-kicker">MY BUTY</span>
+          <h2 id="butyMyTitle">فضای شخصی من</h2>
+          <p>ترجیحات و ایده‌های منتخب را فقط روی همین دستگاه نگه دار؛ کنترلش همیشه دست خودت است.</p>
+        </div>
+        <div class="buty-local-consent">
+          <label for="butyLocalConsent">
+            <input id="butyLocalConsent" type="checkbox">
+            ذخیره ترجیحات، مجموعه‌ها و ایده‌های منتخب روی همین دستگاه را فعال می‌کنم
+          </label>
+          <p>این گزینه پیش‌فرض خاموش است. ترجیحات، مجموعه‌ها، برنامه‌ها و ایده‌های منتخب فقط در مرورگر همین دستگاه ذخیره می‌شوند؛ متن پیام‌ها برای پاسخ‌گویی به سرویس هوش مصنوعی ارسال می‌شود؛ تاریخچه فقط با روشن‌کردن گزینه جداگانه، روی همین دستگاه ذخیره می‌شود. تصاویر Color Lab فقط روی همین دستگاه پردازش می‌شوند و در فضای شخصی ذخیره نمی‌شوند؛ از وارد کردن اطلاعات پزشکی یا حساس خودداری کن.</p>
+        </div>
+        <div class="buty-local-workspace" id="butyLocalWorkspace" hidden>
+          <form class="buty-preferences-form" id="butyPreferencesForm">
+            <div class="buty-local-heading">
+              <h3>ترجیحات من</h3>
+              <span>اختیاری</span>
+            </div>
+            <label for="butyFavoriteColors">رنگ‌های مورد علاقه</label>
+            <input id="butyFavoriteColors" maxlength="160" placeholder="مثلاً سبز، یاسی و سفید">
+            <label for="butyPreferredStyle">حال‌وهوای استایل</label>
+            <select id="butyPreferredStyle">
+              <option value="">هنوز انتخاب نکرده‌ام</option>
+              <option value="simple">ساده و روزمره</option>
+              <option value="classic">کلاسیک</option>
+              <option value="creative">خلاقانه و رنگی</option>
+              <option value="minimal">مینیمال</option>
+              <option value="varied">متنوع؛ بسته به موقعیت</option>
+            </select>
+            <label for="butyPreferredFragrance">خانواده رایحه مورد علاقه</label>
+            <select id="butyPreferredFragrance">
+              <option value="">هنوز انتخاب نکرده‌ام</option>
+              <option value="fresh">تازه و مرکباتی</option>
+              <option value="floral">گلی</option>
+              <option value="woody">چوبی</option>
+              <option value="sweet">شیرین و گرم</option>
+              <option value="soft">ملایم و تمیز</option>
+            </select>
+            <button type="submit" class="buty-studio-submit">ذخیره ترجیحات</button>
+          </form>
+          <section class="buty-routines" aria-labelledby="butyRoutineTitle">
+            <div class="buty-local-heading">
+              <h3 id="butyRoutineTitle">برنامه‌های شخصی من</h3>
+              <span>چک‌لیست‌های دلخواه</span>
+            </div>
+            <form id="butyRoutineForm" class="buty-routine-form">
+              <label for="butyRoutineName">نام برنامه</label>
+              <input id="butyRoutineName" maxlength="40" placeholder="مثلاً آماده‌شدن برای روز جدید" autocomplete="off">
+              <label for="butyRoutineTiming">زمان دلخواه</label>
+              <select id="butyRoutineTiming">
+                <option value="anytime">هر زمان</option>
+                <option value="morning">صبح</option>
+                <option value="evening">عصر یا شب</option>
+                <option value="event">پیش از یک مناسبت</option>
+              </select>
+              <button type="submit">ساخت برنامه</button>
+            </form>
+            <div class="buty-routine-notifications">
+              <button id="butyRoutineNotifications" type="button">فعال‌کردن اعلان‌های یادآور</button>
+              <p id="butyRoutineReminderStatus" role="status" aria-live="polite">اعلان‌ها خاموش‌اند.</p>
+            </div>
+            <p class="buty-privacy-note">برنامه‌ها کاملاً انتخابی و عمومی‌اند؛ هیچ روتین اجباری یا توصیه درمانی ساخته نمی‌شود. اعلان‌ها فقط وقتی BUTY در مرورگر باز است بررسی می‌شوند؛ با بستن صفحه یا مرورگر، یادآوری اجرا نمی‌شود. متن اعلان نام برنامه را نمایش نمی‌دهد.</p>
+            <div id="butyRoutineList" class="buty-routine-list" aria-live="polite">
+              <p class="buty-local-empty">هنوز برنامه‌ای نساخته‌ای.</p>
+            </div>
+          </section>
+          <div class="buty-memory-bridge">
+            <button id="butyUsePreferences" type="button" class="buty-studio-submit">افزودن ترجیحات ذخیره‌شده به پیام</button>
+            <p class="buty-privacy-note">فقط با انتخاب خودت، ترجیحات ذخیره‌شده به متن پیام اضافه می‌شوند؛ چیزی به‌صورت خودکار ارسال نمی‌شود و پیش از ارسال می‌توانی متن را ویرایش کنی.</p>
+          </div>
+          <section class="buty-history" aria-labelledby="butyHistoryTitle">
+            <div class="buty-local-heading">
+              <h3 id="butyHistoryTitle">تاریخچه گفتگوها</h3>
+              <span id="butyHistoryCount">۰ گفتگو</span>
+            </div>
+            <label class="buty-history-consent" for="butyHistoryConsent">
+              <input id="butyHistoryConsent" type="checkbox">
+              ذخیره گفتگوهای جدید روی همین دستگاه
+            </label>
+            <p class="buty-privacy-note">این قابلیت پیش‌فرض خاموش است. فقط پس از فعال‌سازی، حداکثر ۳۰ گفت‌وگو در مرورگر همین دستگاه ذخیره می‌شود؛ به حساب یا سرور ارسال نمی‌شود. هر زمان می‌توانی گفتگوها را حذف یا خروجی بگیری. روی دستگاه مشترک فعالش نکن و اطلاعات حساس وارد نکن.</p>
+            <div id="butyHistoryPanel" hidden>
+              <div class="buty-history-controls">
+                <label for="butyHistorySearch">جست‌وجو در گفتگوها</label>
+                <input id="butyHistorySearch" type="search" maxlength="80" placeholder="عنوان یا متن گفتگو…">
+                <label for="butyHistoryFilter">نمایش</label>
+                <select id="butyHistoryFilter">
+                  <option value="active">گفتگوهای فعال</option>
+                  <option value="archived">بایگانی‌شده‌ها</option>
+                  <option value="all">همه گفتگوها</option>
+                </select>
+              </div>
+              <div id="butyHistoryList" class="buty-history-list" aria-live="polite">
+                <p class="buty-local-empty">هنوز گفتگویی ذخیره نشده است.</p>
+              </div>
+            </div>
+          </section>
+          <section class="buty-collections" aria-labelledby="butyCollectionsTitle">
+            <div class="buty-local-heading">
+              <h3 id="butyCollectionsTitle">مجموعه‌های من</h3>
+              <span>سازمان‌دهی ایده‌ها</span>
+            </div>
+            <form id="butyCollectionForm" class="buty-collection-form">
+              <label for="butyCollectionName">ساخت مجموعه تازه</label>
+              <div class="buty-collection-create">
+                <input id="butyCollectionName" maxlength="32" placeholder="مثلاً ایده‌های روزمره" autocomplete="off">
+                <button type="submit">ساخت مجموعه</button>
+              </div>
+            </form>
+            <label for="butyCollectionFilter" class="buty-collection-filter-label">نمایش ایده‌ها</label>
+            <select id="butyCollectionFilter" class="buty-collection-filter">
+              <option value="all">همه ایده‌ها</option>
+              <option value="none">بدون مجموعه</option>
+            </select>
+            <div id="butyCollectionList" class="buty-collection-list" aria-live="polite">
+              <p class="buty-local-empty">هنوز مجموعه‌ای نساخته‌ای.</p>
+            </div>
+          </section>
+          <div class="buty-saved-ideas">
+            <div class="buty-local-heading"><h3>ایده‌های ذخیره‌شده</h3><span id="butySavedCount">۰ مورد</span></div>
+            <div id="butySavedIdeas" class="buty-saved-list" aria-live="polite">
+              <p class="buty-local-empty">هنوز ایده‌ای ذخیره نکرده‌ای. می‌توانی پاسخ‌های BUTY را به این بخش اضافه کنی.</p>
+            </div>
+          </div>
+          <div class="buty-local-actions">
+            <button id="butyExportLocalData" type="button">خروجی گرفتن از داده‌ها</button>
+            <button id="butyDeleteLocalData" type="button">پاک کردن داده‌های این دستگاه</button>
+          </div>
+        </div>
+      </section>
+      <section class="buty-help" id="butyHelp" aria-labelledby="butyHelpTitle">
+        <div class="buty-tools-heading">
+          <span class="buty-section-kicker">HELP &amp; TRUST</span>
+          <h2 id="butyHelpTitle">راهنما، حریم خصوصی و اعتماد</h2>
+          <p>بدان چه چیزی فعال است، چه چیزی ذخیره می‌شود و در صورت بروز مشکل چطور گزارش آماده کنی.</p>
+        </div>
+        <div class="buty-help-status-grid">
+          <article class="buty-help-status">
+            <strong>گفت‌وگوی هوشمند</strong>
+            <span class="buty-status-active">متنی · نیازمند ورود</span>
+            <p>پاسخ‌ها از مدل هوش مصنوعی فعلی Redlighte دریافت می‌شوند.</p>
+          </article>
+          <article class="buty-help-status">
+            <strong>Color Lab</strong>
+            <span class="buty-status-active">پردازش محلی</span>
+            <p>فقط رنگ‌های غالب تصویر را در مرورگر استخراج می‌کند؛ Vision AI نیست.</p>
+          </article>
+          <article class="buty-help-status">
+            <strong>Vision AI و ساخت تصویر</strong>
+            <span class="buty-status-unavailable">فعال نیست</span>
+            <p>تحلیل معنایی تصویر و تولید تصویر در این نسخه در دسترس نیستند.</p>
+          </article>
+          <article class="buty-help-status">
+            <strong>کاتالوگ و رزرو</strong>
+            <span class="buty-status-unavailable">فعال نیست</span>
+            <p>قیمت، موجودی یا ظرفیت خدمات بدون منبع معتبر نمایش داده نمی‌شود.</p>
+          </article>
+          <article class="buty-help-status">
+            <strong>Community و BUTY Admin</strong>
+            <span class="buty-status-unavailable">فعال نیست</span>
+            <p>انتشار عمومی، تعامل کاربران و مدیریت نقش‌محور تا آماده‌شدن تعدیل محتوا و مجوزهای امن فعال نمی‌شوند.</p>
+          </article>
+          <article class="buty-help-status">
+            <strong>همگام‌سازی بین دستگاه‌ها</strong>
+            <span class="buty-status-unavailable">فعال نیست</span>
+            <p>ترجیحات، مجموعه‌ها، برنامه‌ها و تاریخچه فعلی فقط در مرورگر همین دستگاه‌اند.</p>
+          </article>
+        </div>
+        <div class="buty-help-faq">
+          <details>
+            <summary>آیا گفتگوها ذخیره می‌شوند؟</summary>
+            <p>به‌صورت پیش‌فرض خیر. فقط اگر فضای شخصی و گزینه جداگانه تاریخچه را روشن کنی، حداکثر ۳۰ گفتگو در مرورگر همین دستگاه ذخیره می‌شوند. همگام‌سازی ابری فعال نیست.</p>
+          </details>
+          <details>
+            <summary>تصویر من کجا پردازش می‌شود؟</summary>
+            <p>Color Lab تصویر را فقط در همین دستگاه پردازش می‌کند و آن را به سرور نمی‌فرستد. این ابزار چهره، پوست یا بیماری را تحلیل نمی‌کند.</p>
+          </details>
+          <details>
+            <summary>آیا BUTY تشخیص یا درمان پزشکی ارائه می‌کند؟</summary>
+            <p>خیر. راهنمایی‌ها عمومی و آموزشی‌اند. برای مشکل ماندگار، دردناک یا نگران‌کننده از متخصص واجد صلاحیت کمک بگیر.</p>
+          </details>
+          <details>
+            <summary>چطور اطلاعات محلی را حذف یا دریافت کنم؟</summary>
+            <p>از بخش فضای شخصی می‌توانی خروجی JSON بگیری یا همه اطلاعات همین دستگاه را پاک کنی. پاک‌سازی داده‌های محلی، تاریخچه ابری را حذف نمی‌کند چون چنین تاریخچه‌ای در این نسخه وجود ندارد.</p>
+          </details>
+        </div>
+        <form id="butySupportForm" class="buty-support-form">
+          <label for="butySupportIssue">شرح کوتاه مشکل یا بازخورد</label>
+          <textarea id="butySupportIssue" rows="4" maxlength="1000" placeholder="چه اتفاقی افتاد؟ چه چیزی انتظار داشتی؟"></textarea>
+          <button type="submit" class="buty-studio-submit">ساخت گزارش مشکل</button>
+        </form>
+        <div id="butySupportOutput" class="buty-support-output" hidden>
+          <label for="butySupportReport">متن گزارش آماده</label>
+          <textarea id="butySupportReport" rows="7" readonly></textarea>
+          <button id="butySupportCopy" type="button">کپی گزارش</button>
+          <p>گزارش به‌صورت خودکار ارسال نمی‌شود. متن را بررسی کن و فقط از مسیر ارتباطی مورد اعتماد خودت بفرست. تاریخچه گفتگو، تصویر و اطلاعات حساب به گزارش اضافه نمی‌شوند.</p>
+        </div>
+      </section>
+      <p class="buty-disclaimer">BUTY برای اطلاعات و ایده‌های عمومی طراحی شده و جایگزین نظر متخصص سلامت نیست. تحلیل هوشمند معنایی تصویر و تشخیص پزشکی فعال نیست؛ Color Lab فقط رنگ‌های غالب را استخراج می‌کند.</p>
+    </main>
+    <footer class="buty-footer"><span>REDLIGHTE BUTY</span><span>Made for your own style ✦</span><a href="#butyHelp">راهنما و اعتماد</a></footer>
+  </div>
+
+  <nav class="buty-bottom-nav" aria-label="ناوبری موبایل">
+    <a class="buty-bottom-link is-active" href="/buty/" aria-current="page"><span aria-hidden="true">⌂</span><small>خانه</small></a>
+    <a class="buty-bottom-link" href="#buty-tools"><span aria-hidden="true">✧</span><small>ابزارها</small></a>
+    <a class="buty-bottom-link" href="#buty-vision"><span aria-hidden="true">◉</span><small>رنگ</small></a>
+    <a class="buty-bottom-link" href="#buty-my-buty"><span aria-hidden="true">♡</span><small>فضای من</small></a>
+    <a class="buty-bottom-link" href="#buty-learn"><span aria-hidden="true">◇</span><small>کشف</small></a>
+    <a class="buty-bottom-link" href="/account/"><span aria-hidden="true">◉</span><small>حساب</small></a>
+  </nav>
+  <div class="buty-toast" id="butyToast" role="status" aria-live="polite"></div>
+</body>
+</html>
