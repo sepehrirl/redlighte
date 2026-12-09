@@ -75,7 +75,7 @@ test('BUTY image vision uses Cloudflare Workers AI and returns a target-focused 
   const response = await handleButy(makeRequest({ image, focus: 'nails' }, 'POST', '/api/buty/vision'), {
     AI: { run: async (model, input) => {
       invocation = { model, input };
-      return { response: JSON.stringify({ focus: 'nails', region: 'nail plates', palette: [{ hex: '#B86A91', label: 'رز ملایم' }], confidence: 'high', notes: 'رنگ پوست و پس‌زمینه نادیده گرفته شد.' }) };
+      return { response: { focus: 'nails', region: 'nail plates', palette: [{ hex: '#B86A91', label: 'رز ملایم' }], confidence: 'high', notes: 'رنگ پوست و پس‌زمینه نادیده گرفته شد.' } };
     } }
   }, authenticated);
   const payload = await response.json();
