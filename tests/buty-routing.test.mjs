@@ -17,6 +17,7 @@ test('BUTY has a dedicated static page and namespaced assets', () => {
 test('BUTY frontend verifies the shared Redlighte session and uses its namespaced API', () => {
   const source = read('buty/buty.js');
   assert.match(source, /fetch\('\/api\/auth\/me'/);
+  assert.match(source, /window\.location\.replace\('\/account\/\?next=' \+ encodeURIComponent\(returnPath/);
   assert.match(source, /credentials:\s*'include'/);
   assert.match(source, /\/api\/buty\/chat/);
   assert.match(read('buty/index.html'), /href="\/account\//);
