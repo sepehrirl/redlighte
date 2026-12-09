@@ -11,7 +11,7 @@ test('BUTY Color Lab sends an optimized image to the Cloudflare vision API with 
   assert.match(html, /id="butyVisionUpload"/);
   assert.match(html, /id="butyVisionFocus"/);
   assert.match(html, /value="nails"/);
-  assert.match(html, /تصویر برای تحلیل به زیرساخت هوش مصنوعی Cloudflare ارسال می‌شود/);
+  assert.match(html, /برای تحلیل، تصویر فشرده‌شده به Cloudflare Workers AI ارسال می‌شود/);
   assert.match(source, /fetch\(['"]\/api\/buty\/vision/);
   assert.match(source, /createImageBitmap/);
   assert.match(source, /canvas\.toBlob/);
