@@ -1276,6 +1276,11 @@
     } catch {
       state.authenticated = false;
     }
+    if (!state.authenticated) {
+      const next = encodeURIComponent(window.location.pathname + window.location.search + window.location.hash);
+      window.location.replace('/account/?next=' + next);
+      return;
+    }
     if (!state.authenticated && (wasAuthenticated || state.conversation.length)) {
       clearConversation();
       resetStudio();
