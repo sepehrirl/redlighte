@@ -45,6 +45,7 @@ CREATE INDEX IF NOT EXISTS oauth_authorization_codes_expiry
 
 CREATE TABLE IF NOT EXISTS oauth_access_tokens (
   token_hash TEXT PRIMARY KEY,
+  family_id TEXT NOT NULL,
   client_id TEXT NOT NULL,
   account_id TEXT NOT NULL,
   username TEXT NOT NULL,
@@ -76,3 +77,6 @@ CREATE TABLE IF NOT EXISTS oauth_refresh_tokens (
 
 CREATE INDEX IF NOT EXISTS oauth_refresh_tokens_family
   ON oauth_refresh_tokens(family_id, revoked_at);
+
+CREATE INDEX IF NOT EXISTS oauth_access_tokens_family
+  ON oauth_access_tokens(family_id, revoked_at);
