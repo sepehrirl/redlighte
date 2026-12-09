@@ -137,8 +137,10 @@ Select 2 to 5 colors that are actually visible INSIDE the target region only. Do
 
   try {
     const result = await env.AI.run(VISION_MODEL, {
-      messages: [{ role: 'user', content: prompt }],
-      image,
+      messages: [{ role: 'user', content: [
+        { type: 'text', text: prompt },
+        { type: 'image_url', image_url: { url: image } }
+      ] }],
       max_tokens: 650,
       temperature: 0.1
     });
