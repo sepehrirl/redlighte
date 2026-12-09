@@ -25,6 +25,7 @@ on:
       - "tests/**"
       - "wrangler.jsonc"
       - "migrations/articles/**"
+      - "migrations/oauth/**"
       - ".github/workflows/worker-validation.yml"
   push:
     branches: [main]
@@ -153,6 +154,28 @@ jobs:
           if (!sql.includes('length(trim(text)) BETWEEN 1 AND 1000')) throw new Error('Missing comment length constraint');
           if (!sql.includes('PRIMARY KEY(article_slug, user_id)')) throw new Error('Missing unique user/article like key');
           console.log('Articles D1 binding, migration schema, and unchanged Messenger binding are valid.');
+          NODE
+      - name: Validate Redlighte MCP OAuth storage and routing
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const config = JSON.parse(fs.readFileSync('wrangler.jsonc', 'utf8'));
+          const oauth = (config.d1_databases || []).find(item => item.binding === 'OAUTH_DB');
+          if (oauth?.database_name !== 'redlighte-oauth') throw new Error('Missing OAuth D1 database binding');
+          if (oauth?.database_id !== '614b41a5-a53f-494b-bdb4-a4e39cbcf79f') throw new Error('OAuth D1 database ID mismatch');
+          if (oauth?.migrations_dir !== 'migrations/oauth') throw new Error('OAuth migration directory mismatch');
+          const sql = fs.readFileSync('migrations/oauth/0001_initial.sql', 'utf8');
+          for (const table of ['oauth_clients', 'oauth_authorization_requests', 'oauth_authorization_codes', 'oauth_access_tokens', 'oauth_refresh_tokens']) {
+            if (!sql.includes('CREATE TABLE IF NOT EXISTS ' + table)) throw new Error('Missing OAuth table: ' + table);
+          }
+          if (!sql.includes('family_id TEXT NOT NULL')) throw new Error('Access/refresh token family binding is missing');
+          const worker = fs.readFileSync('worker/index.js', 'utf8');
+          const core = fs.readFileSync('worker/index-core.js', 'utf8');
+          const mcp = fs.readFileSync('worker/mcp.js', 'utf8');
+          if (!worker.includes("import { handleMcp } from './mcp.js'") || !worker.includes('handleMcp(request,env,url)')) throw new Error('MCP route is not wired into the Worker');
+          if (!core.includes('export async function createMcpSessionCookie')) throw new Error('Internal MCP session bridge is missing');
+          if (!mcp.includes('/.well-known/oauth-protected-resource') || !mcp.includes('/oauth/token') || !mcp.includes('/mcp')) throw new Error('OAuth/MCP endpoints are incomplete');
+          console.log('Redlighte OAuth D1 binding, migration, identity bridge, and routes are valid.');
           NODE
       - name: Validate conversation Durable Object binding
         run: |
