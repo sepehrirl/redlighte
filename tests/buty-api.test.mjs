@@ -81,7 +81,9 @@ test('BUTY image vision uses Cloudflare Workers AI and returns a target-focused 
   const payload = await response.json();
   assert.equal(response.status, 200);
   assert.equal(invocation.model, '@cf/meta/llama-4-scout-17b-16e-instruct');
+  assert.equal(invocation.input.messages[0].content[1].type, 'image_url');
   assert.equal(invocation.input.messages[0].content[1].image_url.url, image);
+  assert.deepEqual(invocation.input.response_format, { type: 'json_object' });
   assert.match(invocation.input.messages[0].content[0].text, /nail|ناخن/i);
   assert.equal(payload.focus, 'nails');
   assert.equal(payload.palette[0].hex, '#B86A91');
@@ -100,7 +102,7 @@ test('BUTY image vision validates image data and focus before calling Workers AI
   for (const body of [
     { image: 'https://example.com/image.jpg', focus: 'nails' },
     { image: 'data:image/svg+xml;base64,PHN2Zz4=', focus: 'nails' },
-    { image: 'data:image/jpeg;base64,ZmFrZQ==', focus: 'unknown' }
+    { image: 'data:image/jpeg;base64,ZmFrZS1pbWFnZQ==', focus: 'unknown' }
   ]) {
     let called = false;
     const response = await handleButy(makeRequest(body, 'POST', '/api/buty/vision'), {
