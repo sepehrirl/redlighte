@@ -259,7 +259,7 @@
             <button class="buty-stop-button" id="butyStopButton" type="button" hidden aria-label="توقف پاسخ">توقف</button>
             <button class="buty-send-button" id="butySendButton" type="submit" aria-label="ارسال پیام">↑</button>
           </form>
-          <div class="buty-composer-foot"><span>گفت‌وگوی هوشمند فعلاً متنی است؛ Color Lab فقط رنگ‌های غالب تصویر را روی دستگاه استخراج می‌کند.</span><span id="butyCharCount">۰ / ۶۰۰۰</span></div>
+          <div class="buty-composer-foot"><span>گفت‌وگو متنی است؛ تحلیل تصویر با مدل بینایی Cloudflare انجام می‌شود و ناحیهٔ هدف را از پس‌زمینه جدا می‌کند.</span><span id="butyCharCount">۰ / ۶۰۰۰</span></div>
         </div>
       </section>
 
@@ -272,6 +272,16 @@
         <div class="buty-vision-card">
           <label for="butyVisionUpload">انتخاب تصویر (JPG، PNG یا WebP؛ حداکثر ۵ مگابایت)</label>
           <input id="butyVisionUpload" type="file" accept="image/jpeg,image/png,image/webp">
+          <label for="butyVisionFocus">روی کدام بخش تمرکز کنم؟</label>
+          <select id="butyVisionFocus">
+            <option value="auto">تشخیص خودکار ناحیه</option>
+            <option value="nails">فقط سطح ناخن‌ها</option>
+            <option value="face">آرایش صورت (لب، چشم و گونه)</option>
+            <option value="skin">فقط رنگ‌های قابل مشاهدهٔ پوست</option>
+            <option value="hair">مو</option>
+            <option value="outfit">لباس</option>
+            <option value="product">خود محصول آرایشی</option>
+          </select>
           <div class="buty-vision-preview">
             <img id="butyVisionPreview" alt="پیش‌نمایش تصویر انتخاب‌شده" hidden>
           </div>
@@ -280,6 +290,10 @@
             <button id="butyColorRemove" type="button" hidden>حذف تصویر</button>
           </div>
           <p id="butyVisionStatus" class="buty-vision-status" role="status" aria-live="polite">تصویری انتخاب نشده است.</p>
+          <div class="buty-vision-actions"><button id="butyVisionAnalyze" type="button" class="buty-button buty-button-primary">تحلیل با هوش مصنوعی</button><button id="butyVisionRemove" type="button" class="buty-button buty-button-quiet">حذف تصویر</button></div>
+          <p id="butyVisionResultMeta" class="buty-vision-result-meta" aria-live="polite"></p>
+          <div id="butyVisionPalette" class="buty-vision-palette" aria-label="پالت رنگ تحلیل‌شده"></div>
+          <div class="buty-vision-transfer"><button id="butyVisionToNails" type="button">ارسال پالت به استودیوی ناخن</button><button id="butyVisionToMakeup" type="button">ارسال به استودیوی آرایش</button><button id="butyVisionToStyle" type="button">ارسال به استودیوی استایل</button></div>
           <div id="butyColorPalette" class="buty-color-grid" aria-label="پالت رنگ استخراج‌شده" hidden></div>
           <div class="buty-vision-actions">
             <button id="butyColorCopyAll" type="button" disabled>کپی همه رنگ‌ها</button>
@@ -287,7 +301,7 @@
             <button id="butyColorUseStyle" type="button" disabled>استفاده در Style &amp; Color</button>
           </div>
         </div>
-        <p class="buty-vision-privacy">تصویر فقط در همین دستگاه پردازش می‌شود؛ به سرور ارسال نمی‌شود و ذخیره دائمی ندارد. این ابزار فقط پالت رنگ را استخراج می‌کند، نه تشخیص چهره یا تحلیل پزشکی.</p>
+        <p class="buty-vision-privacy">برای تحلیل، تصویر فشرده‌شده به Cloudflare Workers AI ارسال می‌شود؛ BUTY آن را در تاریخچه یا فضای شخصی ذخیره نمی‌کند. پردازش محلی مرورگر فقط برای کوچک‌کردن فایل است. این ابزار تشخیص پزشکی یا تحلیل سلامت انجام نمی‌دهد.</p>
       </section>
 
       <section class="buty-tools" aria-labelledby="buty-tools-title">
@@ -388,7 +402,7 @@
             <input id="butyLocalConsent" type="checkbox">
             ذخیره ترجیحات، مجموعه‌ها و ایده‌های منتخب روی همین دستگاه را فعال می‌کنم
           </label>
-          <p>این گزینه پیش‌فرض خاموش است. ترجیحات، مجموعه‌ها، برنامه‌ها و ایده‌های منتخب فقط در مرورگر همین دستگاه ذخیره می‌شوند؛ متن پیام‌ها برای پاسخ‌گویی به سرویس هوش مصنوعی ارسال می‌شود؛ تاریخچه فقط با روشن‌کردن گزینه جداگانه، روی همین دستگاه ذخیره می‌شود. تصاویر Color Lab فقط روی همین دستگاه پردازش می‌شوند و در فضای شخصی ذخیره نمی‌شوند؛ از وارد کردن اطلاعات پزشکی یا حساس خودداری کن.</p>
+          <p>این گزینه پیش‌فرض خاموش است. ترجیحات، مجموعه‌ها، برنامه‌ها و ایده‌های منتخب فقط در مرورگر همین دستگاه ذخیره می‌شوند؛ متن پیام‌ها برای پاسخ‌گویی به سرویس هوش مصنوعی ارسال می‌شود؛ تاریخچه فقط با روشن‌کردن گزینه جداگانه، روی همین دستگاه ذخیره می‌شود. تصاویر انتخاب‌شده برای تحلیل به Cloudflare Workers AI ارسال می‌شوند و در فضای شخصی یا تاریخچهٔ BUTY ذخیره نمی‌شوند؛ از بارگذاری اطلاعات حساس خودداری کن.</p>
         </div>
         <div class="buty-local-workspace" id="butyLocalWorkspace" hidden>
           <form class="buty-preferences-form" id="butyPreferencesForm">
@@ -521,13 +535,13 @@
           </article>
           <article class="buty-help-status">
             <strong>Color Lab</strong>
-            <span class="buty-status-active">پردازش محلی</span>
-            <p>فقط رنگ‌های غالب تصویر را در مرورگر استخراج می‌کند؛ Vision AI نیست.</p>
+            <span class="buty-status-active">Cloudflare Workers AI</span>
+            <p>با Cloudflare Workers AI ناحیهٔ هدف را پیدا می‌کند و پالت رنگ همان بخش را برمی‌گرداند.</p>
           </article>
           <article class="buty-help-status">
-            <strong>Vision AI و ساخت تصویر</strong>
+            <strong>Vision AI</strong>
             <span class="buty-status-unavailable">فعال نیست</span>
-            <p>تحلیل معنایی تصویر و تولید تصویر در این نسخه در دسترس نیستند.</p>
+            <p>تحلیل رنگ هدفمند تصویر فعال است؛ تولید تصویر در این نسخه در دسترس نیست.</p>
           </article>
           <article class="buty-help-status">
             <strong>کاتالوگ و رزرو</strong>
@@ -552,7 +566,7 @@
           </details>
           <details>
             <summary>تصویر من کجا پردازش می‌شود؟</summary>
-            <p>Color Lab تصویر را فقط در همین دستگاه پردازش می‌کند و آن را به سرور نمی‌فرستد. این ابزار چهره، پوست یا بیماری را تحلیل نمی‌کند.</p>
+            <p>BUTY Vision از Cloudflare Workers AI برای یافتن ناحیهٔ هدف و استخراج پالت رنگ استفاده می‌کند. تصویر در تاریخچهٔ BUTY ذخیره نمی‌شود. این ابزار تشخیص پزشکی یا تحلیل سلامت نیست.</p>
           </details>
           <details>
             <summary>آیا BUTY تشخیص یا درمان پزشکی ارائه می‌کند؟</summary>
@@ -575,7 +589,7 @@
           <p>گزارش به‌صورت خودکار ارسال نمی‌شود. متن را بررسی کن و فقط از مسیر ارتباطی مورد اعتماد خودت بفرست. تاریخچه گفتگو، تصویر و اطلاعات حساب به گزارش اضافه نمی‌شوند.</p>
         </div>
       </section>
-      <p class="buty-disclaimer">BUTY برای اطلاعات و ایده‌های عمومی طراحی شده و جایگزین نظر متخصص سلامت نیست. تحلیل هوشمند معنایی تصویر و تشخیص پزشکی فعال نیست؛ Color Lab فقط رنگ‌های غالب را استخراج می‌کند.</p>
+      <p class="buty-disclaimer">BUTY برای اطلاعات و ایده‌های عمومی طراحی شده و جایگزین نظر متخصص سلامت نیست. تحلیل رنگ هدفمند تصویر با Cloudflare Workers AI فعال است؛ تشخیص پزشکی و تولید تصویر فعال نیستند.</p>
     </main>
     <footer class="buty-footer"><span>REDLIGHTE BUTY</span><span>Made for your own style ✦</span><a href="#butyHelp">راهنما و اعتماد</a></footer>
   </div>

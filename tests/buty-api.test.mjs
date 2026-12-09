@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { handleButy } from '../worker/buty.mjs';
 
-const makeRequest = (body, method = 'POST') => new Request('https://redlighte.ir/api/buty/chat', {
+const makeRequest = (body, method = 'POST', path = '/api/buty/chat') => new Request('https://redlighte.ir' + path, {
   method,
   headers: { 'Content-Type': 'application/json', Origin: 'https://redlighte.ir' },
   ...(body === undefined ? {} : { body: JSON.stringify(body) })
@@ -67,4 +67,51 @@ test('BUTY returns a controlled provider error when Workers AI fails', async () 
   assert.equal(response.status, 502);
   assert.equal(payload.code, 'BUTY_AI_ERROR');
   assert.doesNotMatch(JSON.stringify(payload), /provider detail/);
+});
+
+test('BUTY image vision uses Cloudflare Workers AI and returns a target-focused palette', async () => {
+  let invocation;
+  const image = 'data:image/jpeg;base64,ZmFrZS1pbWFnZQ==';
+  const response = await handleButy(makeRequest({ image, focus: 'nails' }, 'POST', '/api/buty/vision'), {
+    AI: { run: async (model, input) => {
+      invocation = { model, input };
+      return { response: { focus: 'nails', region: 'nail plates', palette: [{ hex: '#B86A91', label: 'رز ملایم' }], confidence: 'high', notes: 'رنگ پوست و پس‌زمینه نادیده گرفته شد.' } };
+    } }
+  }, authenticated);
+  const payload = await response.json();
+  assert.equal(response.status, 200);
+  assert.equal(invocation.model, '@cf/meta/llama-4-scout-17b-16e-instruct');
+  assert.equal(invocation.input.image, 'ZmFrZS1pbWFnZQ==');
+  assert.equal(invocation.input.messages[0].content.includes('nail') || invocation.input.messages[0].content.includes('ناخن'), true);
+  assert.equal(payload.focus, 'nails');
+  assert.equal(payload.palette[0].hex, '#B86A91');
+});
+
+test('BUTY image vision rejects unauthenticated requests before calling Workers AI', async () => {
+  let called = false;
+  const response = await handleButy(makeRequest({ image: 'data:image/jpeg;base64,ZmFrZQ==', focus: 'nails' }, 'POST', '/api/buty/vision'), {
+    AI: { run: async () => { called = true; return { response: '{}' }; } }
+  }, async () => null);
+  assert.equal(response.status, 401);
+  assert.equal(called, false);
+});
+
+test('BUTY image vision validates image data and focus before calling Workers AI', async () => {
+  for (const body of [
+    { image: 'https://example.com/image.jpg', focus: 'nails' },
+    { image: 'data:image/svg+xml;base64,PHN2Zz4=', focus: 'nails' },
+    { image: 'data:image/jpeg;base64,ZmFrZS1pbWFnZQ==', focus: 'unknown' }
+  ]) {
+    let called = false;
+    const response = await handleButy(makeRequest(body, 'POST', '/api/buty/vision'), {
+      AI: { run: async () => { called = true; return { response: '{}' }; } }
+    }, authenticated);
+    assert.equal(response.status, 400);
+    assert.equal(called, false);
+  }
+});
+
+test('BUTY image vision reports missing AI configuration without fabricating a palette', async () => {
+  const response = await handleButy(makeRequest({ image: 'data:image/jpeg;base64,ZmFrZS1pbWFnZQ==', focus: 'auto' }, 'POST', '/api/buty/vision'), {}, authenticated);
+  assert.equal(response.status, 503);
 });

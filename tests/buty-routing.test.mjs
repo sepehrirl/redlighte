@@ -17,6 +17,7 @@ test('BUTY has a dedicated static page and namespaced assets', () => {
 test('BUTY frontend verifies the shared Redlighte session and uses its namespaced API', () => {
   const source = read('buty/buty.js');
   assert.match(source, /fetch\('\/api\/auth\/me'/);
+  assert.match(source, /window\.location\.replace\('\/account\/\?next=' \+ encodeURIComponent\(returnPath/);
   assert.match(source, /credentials:\s*'include'/);
   assert.match(source, /\/api\/buty\/chat/);
   assert.match(read('buty/index.html'), /href="\/account\//);
@@ -90,11 +91,11 @@ test('BUTY client sends in-memory multi-turn context and supports studio switchi
   assert.doesNotMatch(source, /sessionStorage/);
 });
 
-test('BUTY distinguishes text AI from local color extraction and discloses privacy limits', () => {
+test('BUTY discloses Cloudflare image processing and local-only preference storage', () => {
   const html = read('buty/index.html');
-  assert.match(html, /گفت‌وگوی هوشمند فعلاً متنی است/);
-  assert.match(html, /Color Lab فقط رنگ‌های غالب تصویر را روی دستگاه استخراج می‌کند/);
-  assert.match(html, /تصویر فقط در همین دستگاه پردازش می‌شود/);
+  assert.match(html, /گفت‌وگو متنی است؛ تحلیل تصویر با مدل بینایی Cloudflare انجام می‌شود/);
+  assert.match(html, /برای تحلیل، تصویر فشرده‌شده به Cloudflare Workers AI ارسال می‌شود/);
+  assert.match(html, /در فضای شخصی یا تاریخچهٔ BUTY ذخیره نمی‌شوند/);
   assert.match(html, /فقط برای همین گفت‌وگو/);
 });
 
@@ -134,8 +135,8 @@ test('BUTY local profile is opt-in, device-only, and excludes chat history', () 
   assert.match(html, /id="butyExportLocalData"/);
   assert.match(html, /id="butyDeleteLocalData"/);
   assert.match(html, /متن پیام‌ها برای پاسخ‌گویی به سرویس هوش مصنوعی ارسال می‌شود/);
-  assert.match(html, /تصاویر Color Lab فقط روی همین دستگاه پردازش می‌شوند/);
-  assert.match(html, /در فضای شخصی ذخیره نمی‌شوند/);
+  assert.match(html, /تصاویر انتخاب‌شده برای تحلیل به Cloudflare Workers AI ارسال می‌شوند/);
+  assert.match(html, /در فضای شخصی یا تاریخچهٔ BUTY ذخیره نمی‌شوند/);
 });
 
 
@@ -481,4 +482,29 @@ test('BUTY routine reminders require explicit browser permission and only run wh
   assert.match(source, /setInterval\(check, 60000\)/);
   assert.match(source, /reminderTime/);
   assert.match(source, /زمان برنامه شخصی‌ات رسیده/);
+});
+
+test('BUTY redirects guests and expired sessions to the shared login with a safe return path', () => {
+  const worker = read('worker/index.js');
+  const route = worker.slice(worker.indexOf("url.pathname==='/buty'"), worker.indexOf("url.pathname==='/buty'") + 900);
+  assert.match(route, /readSession\(request,env\)/);
+  assert.match(route, /Response\.redirect/);
+  assert.match(route, /\/account\//);
+  assert.match(route, /next/);
+  assert.ok(route.indexOf('readSession(request,env)') < route.indexOf('env.ASSETS.fetch'));
+});
+
+test('BUTY vision endpoint is routed through the shared authenticated handler', () => {
+  const worker = read('worker/index.js');
+  assert.match(worker, /url\.pathname\.startsWith\(['"]\/api\/buty\/['"]\)/);
+  assert.match(worker, /handleButy\(request,env,readSession\)/);
+});
+
+test('BUTY motion design includes lightweight 3D depth, entry animation, and reduced-motion support', () => {
+  const css = read('buty/buty.css');
+  assert.match(css, /@keyframes\s+buty-/);
+  assert.match(css, /perspective:/);
+  assert.match(css, /transform-style:\s*preserve-3d/);
+  assert.match(css, /prefers-reduced-motion/);
+  assert.match(css, /will-change:/);
 });
