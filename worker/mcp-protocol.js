@@ -27,11 +27,11 @@ export const MCP_TOOLS = Object.freeze([
     accent: { type: 'string', maxLength: 32 },
     accentPreset: { type: 'string', maxLength: 40 }
   }),
-  tool('list_chats', 'List saved chats', 'List saved Redlighte conversation metadata for the connected account.', ['chats']),
-  tool('get_chat', 'Get a saved chat', 'Read a saved conversation continuity record by its conversation ID.', ['chats'], {
+  tool('list_chats', 'List saved chats', 'List saved Redlighte conversation metadata for the connected account.', ['chats:read']),
+  tool('get_chat', 'Get a saved chat', 'Read a saved conversation continuity record by its conversation ID.', ['chats:read'], {
     conversation_id: { type: 'string', minLength: 1, maxLength: 128 }
   }, ['conversation_id']),
-  tool('redlighte_chat', 'Chat with Redlighte AI', 'Send a message to Redlighte AI and optionally continue a saved conversation.', ['chats'], {
+  tool('redlighte_chat', 'Chat with Redlighte AI', 'Send a message to Redlighte AI and optionally continue a saved conversation.', ['chats:write'], {
     message: { type: 'string', minLength: 1, maxLength: 12000 },
     conversation_id: { type: 'string', minLength: 1, maxLength: 128 }
   }, ['message']),
