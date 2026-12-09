@@ -259,7 +259,7 @@
             <button class="buty-stop-button" id="butyStopButton" type="button" hidden aria-label="توقف پاسخ">توقف</button>
             <button class="buty-send-button" id="butySendButton" type="submit" aria-label="ارسال پیام">↑</button>
           </form>
-          <div class="buty-composer-foot"><span>گفت‌وگوی هوشمند فعلاً متنی است؛ Color Lab فقط رنگ‌های غالب تصویر را روی دستگاه استخراج می‌کند.</span><span id="butyCharCount">۰ / ۶۰۰۰</span></div>
+          <div class="buty-composer-foot"><span>گفت‌وگوی هوشمند متنی است؛ برای تصویر، BUTY با کمک Workers AI کلادفلر ناحیهٔ انتخاب‌شده را پیدا می‌کند.</span><span id="butyCharCount">۰ / ۶۰۰۰</span></div>
         </div>
       </section>
 
@@ -272,11 +272,19 @@
         <div class="buty-vision-card">
           <label for="butyVisionUpload">انتخاب تصویر (JPG، PNG یا WebP؛ حداکثر ۵ مگابایت)</label>
           <input id="butyVisionUpload" type="file" accept="image/jpeg,image/png,image/webp">
+          <label for="butyVisionFocus">روی کدام بخش تصویر تمرکز کنم؟</label>
+          <select id="butyVisionFocus" name="focus">
+            <option value="nails">ناخن‌ها — فقط خود صفحهٔ ناخن</option>
+            <option value="makeup">آرایش و صورت — محدودهٔ صورت</option>
+            <option value="hair">مو</option>
+            <option value="clothing">لباس و استایل</option>
+            <option value="product">محصول آرایشی</option>
+          </select>
           <div class="buty-vision-preview">
             <img id="butyVisionPreview" alt="پیش‌نمایش تصویر انتخاب‌شده" hidden>
           </div>
           <div class="buty-vision-controls">
-            <button id="butyColorAnalyze" type="button" class="buty-studio-submit" disabled>استخراج پالت رنگ</button>
+            <button id="butyColorAnalyze" type="button" class="buty-studio-submit" disabled>شناسایی ناحیه و استخراج رنگ</button>
             <button id="butyColorRemove" type="button" hidden>حذف تصویر</button>
           </div>
           <p id="butyVisionStatus" class="buty-vision-status" role="status" aria-live="polite">تصویری انتخاب نشده است.</p>
@@ -287,7 +295,7 @@
             <button id="butyColorUseStyle" type="button" disabled>استفاده در Style &amp; Color</button>
           </div>
         </div>
-        <p class="buty-vision-privacy">تصویر فقط در همین دستگاه پردازش می‌شود؛ به سرور ارسال نمی‌شود و ذخیره دائمی ندارد. این ابزار فقط پالت رنگ را استخراج می‌کند، نه تشخیص چهره یا تحلیل پزشکی.</p>
+        <p class="buty-vision-privacy">با انتخاب تو، تصویر برای شناسایی ناحیه به Workers AI کلادفلر ارسال می‌شود. BUTY تصویر را در فضای شخصی یا تاریخچه ذخیره نمی‌کند؛ رنگ‌ها فقط از محدودهٔ شناسایی‌شده نمونه‌برداری می‌شوند. این ابزار تشخیص پزشکی یا ارزیابی وضعیت پوست انجام نمی‌دهد.</p>
       </section>
 
       <section class="buty-tools" aria-labelledby="buty-tools-title">
@@ -521,13 +529,13 @@
           </article>
           <article class="buty-help-status">
             <strong>Color Lab</strong>
-            <span class="buty-status-active">پردازش محلی</span>
-            <p>فقط رنگ‌های غالب تصویر را در مرورگر استخراج می‌کند؛ Vision AI نیست.</p>
+            <span class="buty-status-active">Workers AI · تشخیص ناحیه</span>
+            <p>کلادفلر بخش انتخاب‌شده مثل ناخن، صورت، مو یا لباس را شناسایی می‌کند؛ سپس رنگ فقط از همان محدوده نمونه‌برداری می‌شود.</p>
           </article>
           <article class="buty-help-status">
-            <strong>Vision AI و ساخت تصویر</strong>
+            <strong>ساخت تصویر</strong>
             <span class="buty-status-unavailable">فعال نیست</span>
-            <p>تحلیل معنایی تصویر و تولید تصویر در این نسخه در دسترس نیستند.</p>
+            <p>تولید تصویر در این نسخه در دسترس نیست؛ تشخیص ناحیهٔ تصویر در Color Lab فعال است.</p>
           </article>
           <article class="buty-help-status">
             <strong>کاتالوگ و رزرو</strong>
@@ -575,7 +583,7 @@
           <p>گزارش به‌صورت خودکار ارسال نمی‌شود. متن را بررسی کن و فقط از مسیر ارتباطی مورد اعتماد خودت بفرست. تاریخچه گفتگو، تصویر و اطلاعات حساب به گزارش اضافه نمی‌شوند.</p>
         </div>
       </section>
-      <p class="buty-disclaimer">BUTY برای اطلاعات و ایده‌های عمومی طراحی شده و جایگزین نظر متخصص سلامت نیست. تحلیل هوشمند معنایی تصویر و تشخیص پزشکی فعال نیست؛ Color Lab فقط رنگ‌های غالب را استخراج می‌کند.</p>
+      <p class="buty-disclaimer">BUTY برای اطلاعات و ایده‌های عمومی طراحی شده و جایگزین نظر متخصص سلامت نیست. تحلیل تصویر فقط برای شناسایی محدودهٔ انتخاب‌شده و استخراج رنگ است و برای تشخیص بیماری یا ارزیابی پزشکی استفاده نمی‌شود.</p>
     </main>
     <footer class="buty-footer"><span>REDLIGHTE BUTY</span><span>Made for your own style ✦</span><a href="#butyHelp">راهنما و اعتماد</a></footer>
   </div>
