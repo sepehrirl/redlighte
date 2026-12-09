@@ -56,6 +56,6 @@ test('scope normalization deduplicates known scopes and ignores unknown scopes',
 });
 
 test('scope checks require every requested scope', () => {
-  assert.equal(hasRequiredScopes(['profile', 'chats'], ['profile']), true);
-  assert.equal(hasRequiredScopes(['profile'], ['profile', 'chats']), false);
+  assert.equal(hasRequiredScopes(['profile', 'chats:read'], ['profile']), true);
+  assert.equal(hasRequiredScopes(['profile'], ['profile', 'chats:read']), false);
 });
