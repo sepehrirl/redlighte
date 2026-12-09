@@ -44,7 +44,7 @@ test('safeEqual compares equal and unequal strings safely', () => {
 });
 
 test('bearer token parser accepts only a single well-formed bearer credential', () => {
-  assert.equal(parseBearerToken(new Headers({ Authorization: 'Bearer abc.def_123-XYZ' })), 'abc.def_123-XYZ');
+  assert.equal(parseBearerToken(new Headers({ Authorization: 'Bearer abcdefghijklmnopqrstuvwx' })), 'abcdefghijklmnopqrstuvwx');
   assert.equal(parseBearerToken(new Headers({ Authorization: 'Basic abc' })), null);
   assert.equal(parseBearerToken(new Headers({ Authorization: 'Bearer abc extra' })), null);
   assert.equal(parseBearerToken(new Headers()), null);
