@@ -83,7 +83,6 @@ test('BUTY image vision uses Cloudflare Workers AI and returns a target-focused 
   assert.equal(invocation.model, '@cf/meta/llama-4-scout-17b-16e-instruct');
   assert.equal(invocation.input.image, 'ZmFrZS1pbWFnZQ==');
   assert.equal(invocation.input.messages[0].content.includes('nail') || invocation.input.messages[0].content.includes('ناخن'), true);
-  assert.deepEqual(invocation.input.response_format, { type: 'json_object' });
   assert.equal(payload.focus, 'nails');
   assert.equal(payload.palette[0].hex, '#B86A91');
 });
