@@ -90,11 +90,11 @@ test('BUTY client sends in-memory multi-turn context and supports studio switchi
   assert.doesNotMatch(source, /sessionStorage/);
 });
 
-test('BUTY distinguishes text AI from local color extraction and discloses privacy limits', () => {
+test('BUTY discloses Cloudflare image processing and local-only preference storage', () => {
   const html = read('buty/index.html');
-  assert.match(html, /گفت‌وگوی هوشمند فعلاً متنی است/);
-  assert.match(html, /Color Lab فقط رنگ‌های غالب تصویر را روی دستگاه استخراج می‌کند/);
-  assert.match(html, /تصویر فقط در همین دستگاه پردازش می‌شود/);
+  assert.match(html, /گفت‌وگو متنی است؛ تحلیل تصویر با مدل بینایی Cloudflare انجام می‌شود/);
+  assert.match(html, /برای تحلیل، تصویر فشرده‌شده به Cloudflare Workers AI ارسال می‌شود/);
+  assert.match(html, /در فضای شخصی یا تاریخچهٔ BUTY ذخیره نمی‌شوند/);
   assert.match(html, /فقط برای همین گفت‌وگو/);
 });
 
@@ -134,7 +134,7 @@ test('BUTY local profile is opt-in, device-only, and excludes chat history', () 
   assert.match(html, /id="butyExportLocalData"/);
   assert.match(html, /id="butyDeleteLocalData"/);
   assert.match(html, /متن پیام‌ها برای پاسخ‌گویی به سرویس هوش مصنوعی ارسال می‌شود/);
-  assert.match(html, /تصاویر Color Lab فقط روی همین دستگاه پردازش می‌شوند/);
+  assert.match(html, /تصاویر انتخاب‌شده برای تحلیل به Cloudflare Workers AI ارسال می‌شوند/);
   assert.match(html, /در فضای شخصی ذخیره نمی‌شوند/);
 });
 
