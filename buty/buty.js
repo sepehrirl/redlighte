@@ -1267,7 +1267,6 @@
   }
 
   async function checkSession() {
-    const wasAuthenticated = state.authenticated;
     try {
       const response = await fetch('/api/auth/me', { method: 'GET', credentials: 'include', cache: 'no-store' });
       if (!response.ok) throw new Error('SESSION_CHECK_FAILED');
@@ -1277,17 +1276,15 @@
       state.authenticated = false;
     }
     if (!state.authenticated) {
-      const next = encodeURIComponent(window.location.pathname + window.location.search + window.location.hash);
-      window.location.replace('/account/?next=' + next);
-      return;
-    }
-    if (!state.authenticated && (wasAuthenticated || state.conversation.length)) {
       clearConversation();
       resetStudio();
+      const returnPath = window.location.pathname + window.location.search + window.location.hash;
+      window.location.replace('/account/?next=' + encodeURIComponent(returnPath || '/buty/'));
+      return;
     }
-    sessionState.textContent = state.authenticated ? 'حساب Redlighte متصل است' : 'ورود لازم است';
-    chatCard.hidden = !state.authenticated;
-    loginNotice.hidden = state.authenticated;
+    sessionState.textContent = 'حساب Redlighte متصل است';
+    chatCard.hidden = false;
+    loginNotice.hidden = true;
   }
 
   function getConversationContext() {
