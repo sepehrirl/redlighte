@@ -1267,7 +1267,7 @@
   }
 
   function initRevealAnimations() {
-    const targets = document.querySelectorAll('.buty-hero, .buty-workspace, .buty-vision, .buty-tools, .buty-learn, .buty-my-space, .buty-help');
+    const targets = document.querySelectorAll('.buty-hero, .buty-workspace, #buty-vision, #buty-tools, #buty-learn, #buty-my-buty, #butyHelp');
     if (!targets.length) return;
     if (!('IntersectionObserver' in window)) {
       targets.forEach(element => element.classList.add('buty-reveal', 'is-visible'));
