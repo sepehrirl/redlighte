@@ -123,7 +123,7 @@ async function handleVisionRequest(request, env, cors) {
   const focusInstructions = {
     auto: 'First identify the relevant subject area. If the image is of nails, isolate nail plates; if it is makeup, focus on visible makeup on the face; otherwise choose the clearest relevant subject and say what it is.',
     nails: 'Focus ONLY on the nail plates. Ignore fingers, surrounding skin, jewelry, clothes, objects, reflections outside the nail surface, and background.',
-    face: 'Focus on visible makeup areas on the face (lips, eyelids, cheeks). Ignore hair, clothing, neck, background, and unrelated objects. Do not infer identity or sensitive traits.',
+    face: 'Focus on visible color areas on the face, including makeup pigments and visible facial color. Prioritize lipstick, eyeshadow, blush, and foundation when present. Ignore hair, clothing, neck, background, and unrelated objects. Do not infer identity, ethnicity, or health.',
     skin: 'Focus only on visible skin areas requested for a neutral color palette. Ignore hair, clothes, accessories, and background. Do not diagnose, assess health, or infer ethnicity.',
     hair: 'Focus only on visible hair strands. Ignore face, skin, clothes, and background.',
     outfit: 'Focus only on the main clothing fabric. Ignore skin, hair, accessories, and background.',
@@ -142,7 +142,8 @@ Select 2 to 5 colors that are actually visible INSIDE the target region only. Do
         { type: 'image_url', image_url: { url: image } }
       ] }],
       max_tokens: 650,
-      temperature: 0.1
+      temperature: 0.1,
+      response_format: { type: 'json_object' }
     });
     const raw = result?.response || result?.result?.response || result?.choices?.[0]?.message?.content;
     const parsed = parseVisionResult(raw);
