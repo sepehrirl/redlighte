@@ -1266,23 +1266,56 @@
     }
   }
 
+  function initRevealAnimations() {
+    const targets = document.querySelectorAll('.buty-hero, .buty-workspace, #buty-vision, #buty-tools, #buty-learn, #buty-my-buty, #butyHelp');
+    if (!targets.length) return;
+    if (!('IntersectionObserver' in window)) {
+      targets.forEach(element => element.classList.add('buty-reveal', 'is-visible'));
+      return;
+    }
+    const observer = new IntersectionObserver((entries, currentObserver) => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add('is-visible');
+        currentObserver.unobserve(entry.target);
+      });
+    }, { threshold: 0.08, rootMargin: '0px 0px -28px 0px' });
+    targets.forEach((element, index) => {
+      element.classList.add('buty-reveal');
+      element.style.setProperty('--buty-reveal-delay', Math.min(index * 55, 220) + 'ms');
+      observer.observe(element);
+    });
+  }
+
   async function checkSession() {
     const wasAuthenticated = state.authenticated;
+    let data;
     try {
       const response = await fetch('/api/auth/me', { method: 'GET', credentials: 'include', cache: 'no-store' });
       if (!response.ok) throw new Error('SESSION_CHECK_FAILED');
-      const data = await response.json();
-      state.authenticated = data?.authenticated === true;
+      data = await response.json();
     } catch {
       state.authenticated = false;
+      sessionState.textContent = 'بررسی نشست انجام نشد؛ اتصال اینترنت را بررسی کن.';
+      chatCard.hidden = true;
+      loginNotice.hidden = false;
+      return;
     }
-    if (!state.authenticated && (wasAuthenticated || state.conversation.length)) {
-      clearConversation();
-      resetStudio();
+
+    state.authenticated = data?.authenticated === true;
+    if (!state.authenticated) {
+      if (wasAuthenticated || state.conversation.length) {
+        clearConversation();
+        resetStudio();
+      }
+      sessionState.textContent = 'در حال انتقال به ورود یا ثبت‌نام…';
+      window.location.replace('/account/?next=' + encodeURIComponent('/buty/'));
+      return;
     }
-    sessionState.textContent = state.authenticated ? 'حساب Redlighte متصل است' : 'ورود لازم است';
-    chatCard.hidden = !state.authenticated;
-    loginNotice.hidden = state.authenticated;
+
+    sessionState.textContent = 'حساب Redlighte متصل است';
+    chatCard.hidden = false;
+    loginNotice.hidden = true;
   }
 
   function getConversationContext() {
@@ -1753,5 +1786,6 @@
   $('#butyDeleteLocalData').addEventListener('click', deleteLocalData);
   $('#butyUsePreferences').addEventListener('click', applyPreferencesToComposer);
   initLocalWorkspace();
+  initRevealAnimations();
   checkSession();
 })();

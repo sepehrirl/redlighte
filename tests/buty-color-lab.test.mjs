@@ -38,19 +38,20 @@ test('BUTY Color Lab handles invalid pixel buffers and bounds the palette size',
   assert.ok(extractPaletteFromPixels(pixels, 100).length <= 8);
 });
 
-test('BUTY exposes local-only image palette extraction with explicit user controls', () => {
+test('BUTY exposes AI-assisted focus-region extraction with explicit user controls', () => {
   const html = read('buty/index.html');
   const source = read('buty/color-lab.mjs');
   assert.match(html, /id="butyVisionUpload"/);
+  assert.match(html, /id="butyVisionFocus"/);
   assert.match(html, /id="butyColorAnalyze"/);
   assert.match(html, /id="butyColorPalette"/);
   assert.match(html, /id="butyColorUseMakeup"/);
-  assert.match(html, /id="butyColorUseStyle"/);
-  assert.match(html, /تصویر فقط در همین دستگاه پردازش می‌شود/);
-  assert.match(source, /MAX_FILE_BYTES = 5 \* 1024 \* 1024/);
+  assert.match(html, /تصویر برای شناسایی ناحیه به Workers AI کلادفلر ارسال می‌شود/);
+  assert.ok(source.includes('MAX_FILE_BYTES = 5 * 1024 * 1024'));
   assert.match(source, /createImageBitmap/);
   assert.match(source, /getImageData/);
+  assert.ok(source.includes("fetch('/api/buty/vision'"));
+  assert.match(source, /extractPaletteFromRegions/);
   assert.match(source, /function transferPaletteToStudio/);
-  assert.doesNotMatch(source, /\bfetch\s*\(/);
   assert.doesNotMatch(source, /localStorage/);
 });
