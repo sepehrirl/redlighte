@@ -175,8 +175,8 @@ function normalizeVisionRegions(objects) {
       confidence: Number.isFinite(Number(object.confidence ?? object.score)) ? Number(object.confidence ?? object.score) : null,
       x: left,
       y: top,
-      width: right - left,
-      height: bottom - top
+      width: Number((right - left).toFixed(6)),
+      height: Number((bottom - top).toFixed(6))
     }];
   });
 }
