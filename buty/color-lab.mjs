@@ -131,8 +131,9 @@ async function analyzeSelectedImage() {
   }
 }
 
-function transferPalette(targetId, sectionId) {
+function transferPalette(targetId, sectionId, mode) {
   if (!latestPalette.length) return setStatus('اول تصویر را تحلیل کن تا پالت رنگ آماده شود.', 'error');
+  document.querySelector(`[data-buty-mode="${mode}"]`)?.click();
   const field = $(targetId);
   if (field) field.value = latestPalette.map(item => `${item.label || 'رنگ'} ${item.hex}`).join('، ');
   const section = $(sectionId);
@@ -175,9 +176,9 @@ removeButton?.addEventListener('click', () => {
   if (resultMeta) resultMeta.textContent = '';
   setStatus('تصویری انتخاب نشده است.');
 });
-transferNails?.addEventListener('click', () => transferPalette('butyNailPalette', 'butyNailPanel'));
-transferMakeup?.addEventListener('click', () => transferPalette('butyMakeupPalette', 'butyMakeupPanel'));
-transferStyle?.addEventListener('click', () => transferPalette('butyStyleColors', 'butyStylePanel'));
+transferNails?.addEventListener('click', () => transferPalette('butyNailPalette', 'butyNailPanel', 'nails'));
+transferMakeup?.addEventListener('click', () => transferPalette('butyMakeupPalette', 'butyMakeupPanel', 'makeup'));
+transferStyle?.addEventListener('click', () => transferPalette('butyStyleColors', 'butyStylePanel', 'style'));
 
 if (typeof window !== 'undefined') window.addEventListener('pagehide', () => {
   if (selectedObjectUrl) URL.revokeObjectURL(selectedObjectUrl);
