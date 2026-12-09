@@ -487,6 +487,6 @@ test('BUTY routine reminders require explicit browser permission and only run wh
 test('BUTY redirects users without an active shared session to Account with a safe return path', () => {
   const source = read('buty/buty.js');
   const account = read('account/index.html');
-  assert.match(source, /location\\.replace\\('\/account\\/\\?next='\\s*\\+\\s*encodeURIComponent\\('\/buty\\/'\\)\\)/);
-  assert.match(account, /new URLSearchParams\\(location\\.search\\)\\.get\\('next'\\)/);
+  assert.ok(source.includes("location.replace('/account/?next=' + encodeURIComponent('/buty/'))"));
+  assert.ok(account.includes("new URLSearchParams(location.search).get('next')"));
 });
