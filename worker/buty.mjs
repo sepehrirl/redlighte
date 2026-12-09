@@ -144,8 +144,7 @@ Select 2 to 5 colors that are actually visible INSIDE the target region only. Do
       messages: [{ role: 'user', content: prompt }],
       image: match[2],
       max_tokens: 650,
-      temperature: 0.1,
-      response_format: { type: 'json_object' }
+      temperature: 0.1
     });
     const raw = result?.response || result?.result?.response || result?.choices?.[0]?.message?.content;
     const parsed = parseVisionResult(raw);
