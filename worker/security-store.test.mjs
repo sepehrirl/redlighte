@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { consumeRateLimit, getSessionVersion, bumpSessionVersion } from './security-store.js';
+import { readSession } from './index-core.js';
 
 function fakeDb() {
   const limits = new Map();
@@ -63,4 +64,27 @@ test('session versions default to zero and increment monotonically', async () =>
   assert.equal(await bumpSessionVersion(env, 'user-1', 100), 1);
   assert.equal(await getSessionVersion(env, 'user-1'), 1);
   assert.equal(await bumpSessionVersion(env, 'user-1', 200), 2);
+});
+
+async function makeSessionCookie(payload, secret) {
+  const encoded = btoa(JSON.stringify(payload));
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const signature = new Uint8Array(await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(encoded)));
+  const hex = [...signature].map(value => value.toString(16).padStart(2, '0')).join('');
+  return encoded + '.' + hex;
+}
+
+test('password-version changes revoke old signed sessions and allow a newly issued version', async () => {
+  const env = { AUTH_SECRET: 'session-test-secret', MESSENGER_DB: fakeDb() };
+  const base = { id: 'user-1', username: 'alice', name: 'Alice', exp: Date.now() + 60_000 };
+  const oldCookie = await makeSessionCookie({ ...base, sv: 0 }, env.AUTH_SECRET);
+  const oldRequest = new Request('https://redlighte.ir/api/account/data', { headers: { Cookie: 'redlighte_session=' + oldCookie } });
+  assert.equal((await readSession(oldRequest, env))?.username, 'alice');
+
+  await bumpSessionVersion(env, 'user-1');
+  assert.equal(await readSession(oldRequest, env), null);
+
+  const newCookie = await makeSessionCookie({ ...base, sv: 1 }, env.AUTH_SECRET);
+  const newRequest = new Request('https://redlighte.ir/api/account/data', { headers: { Cookie: 'redlighte_session=' + newCookie } });
+  assert.equal((await readSession(newRequest, env))?.username, 'alice');
 });
