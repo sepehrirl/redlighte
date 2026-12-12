@@ -1,3 +1,5 @@
+import { readSession } from './index-core.js';
+import { getSessionVersion } from './security-store.js';
 const DATA_REPO='amirsepehr2020/redlighte-data';
 const GOOGLE_AUTH='https://accounts.google.com/o/oauth2/v2/auth';
 const GOOGLE_TOKEN='https://oauth2.googleapis.com/token';
@@ -29,7 +31,9 @@ async function startGoogle(request,env){
   const redirectUri=googleRedirectUri(url);
   const state=randomToken(32);
   const nonce=randomToken(32);
-  const returnTo=safeReturnTo(url.searchParams.get('next'));const statePayload=await signPayload({state,nonce,returnTo,exp:Date.now()+600000},env.AUTH_SECRET);
+  const codeVerifier=randomToken(32);
+  const codeChallenge=base64url(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(codeVerifier))));
+  const returnTo=safeReturnTo(url.searchParams.get('next'));const statePayload=await signPayload({state,nonce,codeVerifier,returnTo,exp:Date.now()+600000},env.AUTH_SECRET);
   const googleUrl=new URL(GOOGLE_AUTH);
   googleUrl.searchParams.set('client_id',env.GOOGLE_CLIENT_ID);
   googleUrl.searchParams.set('redirect_uri',redirectUri);
@@ -37,6 +41,8 @@ async function startGoogle(request,env){
   googleUrl.searchParams.set('scope','openid email profile');
   googleUrl.searchParams.set('state',state);
   googleUrl.searchParams.set('nonce',nonce);
+  googleUrl.searchParams.set('code_challenge',codeChallenge);
+  googleUrl.searchParams.set('code_challenge_method','S256');
   googleUrl.searchParams.set('prompt','select_account');
   return new Response(null,{status:302,headers:{Location:googleUrl.toString(),'Set-Cookie':cookie(STATE_COOKIE,statePayload,600),'Cache-Control':'no-store'}});
 }
@@ -52,7 +58,7 @@ async function googleCallback(request,env){
   if(!code||!returnedState)return redirect(url,accountAuthPath(returnTo,'invalid_request'));
   if(!statePayload||statePayload.state!==returnedState||statePayload.exp<Date.now())return redirect(url,accountAuthPath('/','state_mismatch'));
   const redirectUri=googleRedirectUri(url);
-  const tokenResponse=await fetch(GOOGLE_TOKEN,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({code,client_id:env.GOOGLE_CLIENT_ID,client_secret:env.GOOGLE_CLIENT_SECRET,redirect_uri:redirectUri,grant_type:'authorization_code'}).toString()});
+  const tokenResponse=await fetch(GOOGLE_TOKEN,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({code,client_id:env.GOOGLE_CLIENT_ID,client_secret:env.GOOGLE_CLIENT_SECRET,redirect_uri:redirectUri,grant_type:'authorization_code',code_verifier:statePayload.codeVerifier}).toString()});
   if(!tokenResponse.ok)return redirect(url,accountAuthPath(returnTo,'token_exchange'));
   const tokens=await tokenResponse.json();
   if(typeof tokens.id_token!=='string')return redirect(url,accountAuthPath(returnTo,'missing_id_token'));
@@ -151,13 +157,13 @@ async function uniqueUsername(env,name){
 function cleanUsername(value){return String(value||'').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'').slice(0,24)}
 function googleRedirectUri(){return 'https://redlighte.ir/api/auth/google/callback'}
 function randomToken(bytes){const a=crypto.getRandomValues(new Uint8Array(bytes));return [...a].map(x=>x.toString(16).padStart(2,'0')).join('')}
+function base64url(bytes){let binary='';for(const byte of bytes)binary+=String.fromCharCode(byte);return btoa(binary).split('+').join('-').split('/').join('_').replace(/=+$/,'')}
 async function hashKey(value){const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value));return [...new Uint8Array(digest)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 async function signPayload(payload,secret){const raw=toBase64(JSON.stringify(payload));const sig=await sign(raw,secret);return `${raw}.${sig}`}
 async function verifyPayload(value,secret){try{const dot=value.lastIndexOf('.');if(dot<1)return null;const raw=value.slice(0,dot),sig=value.slice(dot+1),expected=await sign(raw,secret);if(!timingSafeEqual(sig,expected))return null;return JSON.parse(fromBase64(raw))}catch{return null}}
 async function sign(value,secret){const key=await crypto.subtle.importKey('raw',new TextEncoder().encode(secret),{name:'HMAC',hash:'SHA-256'},false,['sign']);const sig=await crypto.subtle.sign('HMAC',key,new TextEncoder().encode(value));return hex(new Uint8Array(sig))}
 function timingSafeEqual(a,b){if(a.length!==b.length)return false;let x=0;for(let i=0;i<a.length;i++)x|=a.charCodeAt(i)^b.charCodeAt(i);return x===0}
-async function makeSessionCookie(url,env,user){const payload=toBase64(JSON.stringify({id:user.id,name:user.name,username:user.username,exp:Date.now()+2592000000}));const sig=await sign(payload,env.AUTH_SECRET);return `redlighte_session=${payload}.${sig}; Path=/; Domain=redlighte.ir; HttpOnly; Secure; SameSite=Lax; Max-Age=2592000`}
-async function readSession(request,env){const raw=readCookie(request,'redlighte_session');if(!raw)return null;const dot=raw.lastIndexOf('.');if(dot<1)return null;const payload=raw.slice(0,dot),sig=raw.slice(dot+1);try{const expected=await sign(payload,env.AUTH_SECRET);if(!timingSafeEqual(sig,expected))return null;const data=JSON.parse(fromBase64(payload));return data?.exp&&data.exp>Date.now()?data:null}catch{return null}}
+async function makeSessionCookie(url,env,user){const sv=await getSessionVersion(env,user.id);const payload=toBase64(JSON.stringify({id:user.id,name:user.name,username:user.username,sv,exp:Date.now()+604800000}));const sig=await sign(payload,env.AUTH_SECRET);return `redlighte_session=${payload}.${sig}; Path=/; Domain=redlighte.ir; HttpOnly; Secure; SameSite=Lax; Max-Age=604800`}
 function cookie(name,value,maxAge){return `${name}=${value}; Path=/; Domain=redlighte.ir; HttpOnly; Secure; SameSite=Lax; Max-Age=${maxAge}`}
 function clearCookie(name){return `${name}=; Path=/; Domain=redlighte.ir; HttpOnly; Secure; SameSite=Lax; Max-Age=0`}
 function readCookie(request,name){const cookies=request.headers.get('Cookie')||'';const match=cookies.match(new RegExp(`(?:^|;\\s*)${name}=([^;]+)`));return match?match[1]:''}

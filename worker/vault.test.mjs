@@ -34,7 +34,7 @@ async function invoke(t, data, body, method = 'POST') {
     headers,
     ...(body === undefined ? {} : { body: JSON.stringify(body) })
   });
-  const response = await handleVault(request, { AUTH_SECRET: 'vault-test-secret', GITHUB_TOKEN: 'unused-token' }, new URL('https://redlighte.ir/api/vault'));
+  const response = await handleVault(request, { AUTH_SECRET: 'vault-test-secret', GITHUB_TOKEN: 'unused-token', MESSENGER_DB: { prepare: () => ({ bind: () => ({ first: async () => null }) }) } }, new URL('https://redlighte.ir/api/vault'));
   return { response, writes: () => writes };
 }
 

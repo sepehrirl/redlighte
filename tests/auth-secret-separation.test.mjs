@@ -19,31 +19,30 @@ test('core issues and verifies account sessions only with AUTH_SECRET', () => {
 });
 
 test('Google OAuth state, pending state, and sessions use AUTH_SECRET', () => {
-  assert.match(google, /signPayload\(\{state,nonce,returnTo,exp:Date\.now\(\)\+600000\},env\.AUTH_SECRET\)/);
+  assert.match(google, /signPayload\(\{state,nonce,codeVerifier,returnTo,exp:Date\.now\(\)\+600000\},env\.AUTH_SECRET\)/);
   assert.match(google, /verifyPayload\(stateCookie,env\.AUTH_SECRET\)/);
   assert.match(google, /verifyPayload\(raw,env\.AUTH_SECRET\)/);
   assert.match(google, /sign\(payload,env\.AUTH_SECRET\)/);
-  const verifier = line(google, 'async function readSession');
-  assert.match(verifier, /sign\(payload,env\.AUTH_SECRET\)/);
-  assert.doesNotMatch(verifier, /GITHUB_TOKEN/);
+  assert.match(google, /code_challenge_method','S256'/);
+  assert.match(google, /code_verifier:statePayload\.codeVerifier/);
+  assert.match(google, /import \{ readSession \} from '\.\/index-core\.js'/);
+  assert.match(google, /getSessionVersion\(env,user\.id\)/);
+  assert.doesNotMatch(google, /async function readSession/);
 });
 
 test('Pulse accepts only sessions signed with AUTH_SECRET', () => {
-  const verifier = pulse.match(/export async function getPulseSession\([\s\S]*?\n\}/)?.[0] || '';
-  assert.match(verifier, /sign\(payload, env\.AUTH_SECRET\)/);
-  assert.doesNotMatch(verifier, /GITHUB_TOKEN/);
+  assert.match(pulse, /import \{ readSession \} from '\.\/index-core\.js'/);
+  assert.match(pulse, /return readSession\(request, env\)/);
 });
 
 test('Vault accepts only sessions signed with AUTH_SECRET', () => {
-  const verifier = line(vault, 'async function readSession');
-  assert.match(verifier, /sign\(payload,env\.AUTH_SECRET\)/);
-  assert.doesNotMatch(verifier, /GITHUB_TOKEN/);
+  assert.match(vault, /import \{ readSession \} from '\.\/index-core\.js'/);
+  assert.doesNotMatch(vault, /async function readSession/);
 });
 
 test('Game accepts only sessions signed with AUTH_SECRET', () => {
-  const verifier = line(game, 'async function readSession');
-  assert.match(verifier, /sign\(p,env\.AUTH_SECRET\)/);
-  assert.doesNotMatch(verifier, /GITHUB_TOKEN/);
+  assert.match(game, /import \{ readSession \} from '\.\/index-core\.js'/);
+  assert.doesNotMatch(game, /async function readSession/);
 });
 
 test('Articles engagement accepts only sessions signed with AUTH_SECRET', () => {
