@@ -50,6 +50,8 @@ test('device logs have a bounded retention window and bounded user-agent values'
 
 test('sensitive account mutations reject untrusted browser origins', () => {
   assert.match(core, /Untrusted request origin/);
+  assert.match(core, /request\.method!=='GET'&&!trustedOrigin\(origin\)/);
+  assert.match(core, /trustedOrigin\(request\.headers\.get\('Origin'\)\)/);
 });
 
 test('memory extraction rejects more address and contact information patterns', () => {
