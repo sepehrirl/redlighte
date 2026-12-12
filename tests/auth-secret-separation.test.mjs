@@ -23,6 +23,8 @@ test('Google OAuth state, pending state, and sessions use AUTH_SECRET', () => {
   assert.match(google, /verifyPayload\(stateCookie,env\.AUTH_SECRET\)/);
   assert.match(google, /verifyPayload\(raw,env\.AUTH_SECRET\)/);
   assert.match(google, /sign\(payload,env\.AUTH_SECRET\)/);
+  assert.match(google, /code_challenge_method','S256'/);
+  assert.match(google, /code_verifier:statePayload\.codeVerifier/);
   assert.match(google, /import \{ readSession \} from '\.\/index-core\.js'/);
   assert.match(google, /getSessionVersion\(env,user\.id\)/);
   assert.doesNotMatch(google, /async function readSession/);
