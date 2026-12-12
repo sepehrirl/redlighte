@@ -113,7 +113,7 @@ jobs:
         run: |
           node <<'NODE'
           const fs = require('node:fs');
-          const sql = fs.readFileSync('migrations/messenger/0002_security_store.sql', 'utf8');
+          const sql = fs.readFileSync('migrations/messenger/0006_security_store.sql', 'utf8');
           for (const table of ['auth_session_versions', 'api_rate_limits']) {
             if (!sql.includes('CREATE TABLE IF NOT EXISTS ' + table)) throw new Error('Missing security table: ' + table);
           }
