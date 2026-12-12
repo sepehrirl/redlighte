@@ -1,3 +1,5 @@
+import { readSession } from './index-core.js';
+import { getSessionVersion } from './security-store.js';
 const DATA_REPO='amirsepehr2020/redlighte-data';
 const GOOGLE_AUTH='https://accounts.google.com/o/oauth2/v2/auth';
 const GOOGLE_TOKEN='https://oauth2.googleapis.com/token';
@@ -156,8 +158,7 @@ async function signPayload(payload,secret){const raw=toBase64(JSON.stringify(pay
 async function verifyPayload(value,secret){try{const dot=value.lastIndexOf('.');if(dot<1)return null;const raw=value.slice(0,dot),sig=value.slice(dot+1),expected=await sign(raw,secret);if(!timingSafeEqual(sig,expected))return null;return JSON.parse(fromBase64(raw))}catch{return null}}
 async function sign(value,secret){const key=await crypto.subtle.importKey('raw',new TextEncoder().encode(secret),{name:'HMAC',hash:'SHA-256'},false,['sign']);const sig=await crypto.subtle.sign('HMAC',key,new TextEncoder().encode(value));return hex(new Uint8Array(sig))}
 function timingSafeEqual(a,b){if(a.length!==b.length)return false;let x=0;for(let i=0;i<a.length;i++)x|=a.charCodeAt(i)^b.charCodeAt(i);return x===0}
-async function makeSessionCookie(url,env,user){const payload=toBase64(JSON.stringify({id:user.id,name:user.name,username:user.username,exp:Date.now()+2592000000}));const sig=await sign(payload,env.AUTH_SECRET);return `redlighte_session=${payload}.${sig}; Path=/; Domain=redlighte.ir; HttpOnly; Secure; SameSite=Lax; Max-Age=2592000`}
-async function readSession(request,env){const raw=readCookie(request,'redlighte_session');if(!raw)return null;const dot=raw.lastIndexOf('.');if(dot<1)return null;const payload=raw.slice(0,dot),sig=raw.slice(dot+1);try{const expected=await sign(payload,env.AUTH_SECRET);if(!timingSafeEqual(sig,expected))return null;const data=JSON.parse(fromBase64(payload));return data?.exp&&data.exp>Date.now()?data:null}catch{return null}}
+async function makeSessionCookie(url,env,user){const sv=await getSessionVersion(env,user.id);const payload=toBase64(JSON.stringify({id:user.id,name:user.name,username:user.username,sv,exp:Date.now()+604800000}));const sig=await sign(payload,env.AUTH_SECRET);return `redlighte_session=${payload}.${sig}; Path=/; Domain=redlighte.ir; HttpOnly; Secure; SameSite=Lax; Max-Age=604800`}
 function cookie(name,value,maxAge){return `${name}=${value}; Path=/; Domain=redlighte.ir; HttpOnly; Secure; SameSite=Lax; Max-Age=${maxAge}`}
 function clearCookie(name){return `${name}=; Path=/; Domain=redlighte.ir; HttpOnly; Secure; SameSite=Lax; Max-Age=0`}
 function readCookie(request,name){const cookies=request.headers.get('Cookie')||'';const match=cookies.match(new RegExp(`(?:^|;\\s*)${name}=([^;]+)`));return match?match[1]:''}
