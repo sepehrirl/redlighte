@@ -9,6 +9,7 @@ const pulse = read('./pulse-auth.js');
 const game = read('./game-api.js');
 const vault = read('./vault.js');
 const memory = read('./memory.js');
+const room = read('./room.js');
 
 test('signup and password changes enforce the same 12-character minimum', () => {
   assert.match(core, /password\.length<12/);
@@ -60,4 +61,15 @@ test('memory extraction rejects more address and contact information patterns', 
   assert.match(memory, /آدرس منزل/);
   assert.match(memory, /کد پستی/);
   assert.match(memory, /phone number/);
+});
+
+test('Room user search is query-gated and rate-limited', () => {
+  assert.match(room, /consumeRateLimit\(env,`room-users:/);
+  assert.match(room, /if\(n\.length<2\)/);
+  assert.match(room, /startsWith\(n\)/);
+});
+
+test('Room chat messages are throttled per participant', () => {
+  assert.match(room, /window\.count>=5/);
+  assert.match(room, /CHAT_RATE_LIMITED/);
 });
