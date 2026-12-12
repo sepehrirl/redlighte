@@ -157,7 +157,7 @@ async function uniqueUsername(env,name){
 function cleanUsername(value){return String(value||'').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'').slice(0,24)}
 function googleRedirectUri(){return 'https://redlighte.ir/api/auth/google/callback'}
 function randomToken(bytes){const a=crypto.getRandomValues(new Uint8Array(bytes));return [...a].map(x=>x.toString(16).padStart(2,'0')).join('')}
-function base64url(bytes){let binary='';for(const byte of bytes)binary+=String.fromCharCode(byte);return btoa(binary).replace(/\\+/g,'-').replace(/\\//g,'_').replace(/=+$/,'')}
+function base64url(bytes){let binary='';for(const byte of bytes)binary+=String.fromCharCode(byte);return btoa(binary).split('+').join('-').split('/').join('_').replace(/=+$/,'')}
 async function hashKey(value){const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value));return [...new Uint8Array(digest)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 async function signPayload(payload,secret){const raw=toBase64(JSON.stringify(payload));const sig=await sign(raw,secret);return `${raw}.${sig}`}
 async function verifyPayload(value,secret){try{const dot=value.lastIndexOf('.');if(dot<1)return null;const raw=value.slice(0,dot),sig=value.slice(dot+1),expected=await sign(raw,secret);if(!timingSafeEqual(sig,expected))return null;return JSON.parse(fromBase64(raw))}catch{return null}}
