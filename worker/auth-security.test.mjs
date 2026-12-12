@@ -10,6 +10,7 @@ const game = read('./game-api.js');
 const vault = read('./vault.js');
 const memory = read('./memory.js');
 const room = read('./room.js');
+const accountPage = fs.readFileSync(new URL('../account/index.html', import.meta.url), 'utf8');
 
 test('signup and password changes enforce the same 12-character minimum', () => {
   assert.match(core, /password\.length<12/);
@@ -72,4 +73,11 @@ test('Room user search is query-gated and rate-limited', () => {
 test('Room chat messages are throttled per participant', () => {
   assert.match(room, /window\.count>=5/);
   assert.match(room, /CHAT_RATE_LIMITED/);
+});
+
+test('users can revoke all sessions from account security settings', () => {
+  assert.match(core, /api\/account\/sessions\/revoke/);
+  assert.match(core, /All sessions have been revoked/);
+  assert.match(accountPage, /securityLogoutAll/);
+  assert.match(accountPage, /api\/account\/sessions\/revoke/);
 });
