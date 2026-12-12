@@ -2,6 +2,7 @@ export async function consumeRateLimit(env, key, limit, windowMs, now = Date.now
   const db = env?.MESSENGER_DB;
   if (!db) throw new Error('Persistent rate-limit storage is not configured.');
   const cutoff = now - windowMs;
+  const bucketKey = await hashKey(String(key));
   const row = await db.prepare(`
     INSERT INTO api_rate_limits (bucket_key, window_started_at, request_count, updated_at)
     VALUES (?, ?, 1, ?)
@@ -16,7 +17,7 @@ export async function consumeRateLimit(env, key, limit, windowMs, now = Date.now
       END,
       updated_at = excluded.updated_at
     RETURNING request_count, window_started_at
-  `).bind(String(key), now, now, cutoff, cutoff).first();
+  `).bind(bucketKey, now, now, cutoff, cutoff).first();
   if (now % 60_000 < 1_000) {
     await db.prepare('DELETE FROM api_rate_limits WHERE updated_at < ?')
       .bind(now - 86_400_000).run();
@@ -45,4 +46,9 @@ export async function bumpSessionVersion(env, userId, now = Date.now()) {
     RETURNING version
   `).bind(String(userId), now).first();
   return Math.max(1, Number(row?.version) || 1);
+}
+
+async function hashKey(value) {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value));
+  return [...new Uint8Array(digest)].map(byte => byte.toString(16).padStart(2, '0')).join('');
 }
