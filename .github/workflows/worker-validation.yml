@@ -107,6 +107,18 @@ jobs:
           node --check /tmp/account-inline.js
       - name: Test Room Durable Object membership access
         run: node --experimental-default-type=module --test worker/room.test.mjs
+      - name: Test persistent authentication security controls
+        run: node --experimental-default-type=module --test worker/security-store.test.mjs worker/auth-security.test.mjs
+      - name: Validate Messenger security migration
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const sql = fs.readFileSync('migrations/messenger/0002_security_store.sql', 'utf8');
+          for (const table of ['auth_session_versions', 'api_rate_limits']) {
+            if (!sql.includes('CREATE TABLE IF NOT EXISTS ' + table)) throw new Error('Missing security table: ' + table);
+          }
+          console.log('Persistent authentication and rate-limit migration is valid.');
+          NODE
       - name: Test Memory 2.0 retrieval and migration compatibility
         run: node --experimental-default-type=module --test worker/memory.test.mjs
       - name: Test Explicit Memory V2 categories, history, and review lifecycle
