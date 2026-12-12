@@ -19,7 +19,7 @@ test('core issues and verifies account sessions only with AUTH_SECRET', () => {
 });
 
 test('Google OAuth state, pending state, and sessions use AUTH_SECRET', () => {
-  assert.match(google, /signPayload\(\{state,nonce,returnTo,exp:Date\.now\(\)\+600000\},env\.AUTH_SECRET\)/);
+  assert.match(google, /signPayload\(\{state,nonce,codeVerifier,returnTo,exp:Date\.now\(\)\+600000\},env\.AUTH_SECRET\)/);
   assert.match(google, /verifyPayload\(stateCookie,env\.AUTH_SECRET\)/);
   assert.match(google, /verifyPayload\(raw,env\.AUTH_SECRET\)/);
   assert.match(google, /sign\(payload,env\.AUTH_SECRET\)/);
