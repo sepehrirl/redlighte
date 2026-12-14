@@ -400,3 +400,17 @@ test('AI chat Pulse middleware clones the request before rebuilding it', () => {
   assert.equal(block.split('new Request(request.clone(),').length - 1, 3);
   assert.equal(block.includes('new Request(request,'), false);
 });
+
+
+test('AI navigation drawer uses the scoped floating Liquid Glass layout on desktop and mobile', () => {
+  const html = read('index.html');
+  const css = read('ui-upgrade.css');
+  assert.match(html, /id="sidePanel"/);
+  assert.match(html, /id="menuButton"/);
+  assert.match(html, /id="closeMenuButton"/);
+  assert.match(css, /Floating Liquid Glass navigation drawer — scoped to #sidePanel/);
+  assert.match(css, /#sidePanel \.panel-sheet\{[^}]*border-radius:30px/);
+  assert.match(css, /#sidePanel\.open \.panel-sheet\{[^}]*translate3d\(0,0,0\)/);
+  assert.match(css, /@media\(max-width:700px\)[\s\S]*?#sidePanel \.panel-sheet\{[^}]*width:min\(420px,calc\(100vw - 16px\)\)/);
+  assert.match(css, /@media\(prefers-reduced-motion:reduce\)[\s\S]*?#sidePanel \.panel-sheet/);
+});
