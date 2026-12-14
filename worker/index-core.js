@@ -355,7 +355,7 @@ async function generateImageForAccount(env,session,prompt,cors,requestId){
     const contentType=multipart.headers.get('content-type');
     if(!multipart.body||!contentType)throw new Error('Image model multipart request could not be prepared.');
     const result=await env.AI.run(IMAGE_MODEL,{multipart:{body:multipart.body,contentType}});
-    const encoded=typeof result?.image==='string'?result.image.replace(/^data:image\\/[^;]+;base64,/,''):'';
+    const encoded=typeof result?.image==='string'?result.image.replace(/^data:image\/[^;]+;base64,/,''):'';
     if(!encoded)throw new Error('Image model returned no image.');
     if(encoded.length>14_000_000)throw new Error('Generated image exceeded the storage limit.');
     const binary=atob(encoded);
@@ -422,6 +422,7 @@ async function handleChat(request,env){
   if(!input)return json({error:'Message is required.',code:'MESSAGE_REQUIRED',request_id:requestId},400,cors);
   if(input.length>MAX_MESSAGE_LENGTH)return json({error:'Message is too long.',code:'MESSAGE_TOO_LONG',request_id:requestId},413,cors);
   const imageIntent=await detectImageRequest(env,input);
+  if(imageIntent?.blocked)return json({error:'I can help with a safe image idea instead.',code:'IMAGE_REQUEST_BLOCKED',request_id:requestId},400,cors);
   if(imageIntent?.prompt)return generateImageForAccount(env,session,imageIntent.prompt,cors,requestId);
   const suppliedConversationId=typeof body?.conversation_id==='string'?body.conversation_id.trim():'';
   const conversationId=suppliedConversationId||crypto.randomUUID();
