@@ -414,3 +414,22 @@ test('AI navigation drawer uses the scoped floating Liquid Glass layout on deskt
   assert.match(css, /@media\(max-width:700px\)[\s\S]*?#sidePanel \.panel-sheet\{[^}]*width:min\(420px,calc\(100vw - 16px\)\)/);
   assert.match(css, /@media\(prefers-reduced-motion:reduce\)[\s\S]*?#sidePanel \.panel-sheet/);
 });
+
+test('AI navigation accent follows the signed-in Account Center preference', () => {
+  const css = read('ui-upgrade.css');
+  const theme = read('ecosystem-theme.js');
+  const start = css.indexOf('/* Floating Liquid Glass navigation drawer — scoped to #sidePanel */');
+  assert.ok(start >= 0, 'Floating Glass navigation styles must exist');
+  const menu = css.slice(start);
+  assert.match(menu, /--menu-accent:var\(--rl-accent-color,var\(--red,#ff3045\)\)/);
+  assert.match(menu, /--menu-accent-soft:var\(--rl-accent-wash,var\(--redSoft,/);
+  assert.match(menu, /--menu-accent-strong:var\(--rl-accent-bright,var\(--red2,/);
+  assert.match(menu, /var\(--menu-accent\)/);
+  assert.match(menu, /var\(--menu-accent-soft\)/);
+  assert.match(menu, /var\(--menu-accent-strong\)/);
+  assert.match(menu, /var\(--menu-accent-border\)/);
+  assert.match(menu, /var\(--menu-accent-glow\)/);
+  assert.match(theme, /root\.style\.setProperty\('--rl-accent-color',accent\)/);
+  assert.match(theme, /root\.style\.setProperty\('--rl-accent-wash','rgba\('/);
+  assert.match(theme, /redlighte:themechange/);
+});
