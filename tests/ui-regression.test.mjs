@@ -433,3 +433,18 @@ test('AI navigation accent follows the signed-in Account Center preference', () 
   assert.match(theme, /root\.style\.setProperty\('--rl-accent-wash','rgba\('/);
   assert.match(theme, /redlighte:themechange/);
 });
+
+
+test('mobile Floating Glass drawer overrides legacy full-width important rules', () => {
+  const css = read('ui-upgrade.css');
+  const marker = '/* Mobile-only correction: keep the glass drawer inset instead of inheriting the legacy full-width sheet. */';
+  const start = css.indexOf(marker);
+  assert.ok(start >= 0, 'mobile drawer correction must exist');
+  const mobile = css.slice(start);
+  assert.match(mobile, /#sidePanel \.panel-sheet\{[\s\S]*?width:min\(420px,calc\(100vw - 16px\)\)!important/);
+  assert.match(mobile, /padding:18px!important/);
+  assert.match(mobile, /border:1px solid[\s\S]*?!important/);
+  assert.match(mobile, /height:calc\(100dvh - 16px\)!important/);
+  assert.match(mobile, /@media\(max-width:380px\)/);
+  assert.match(mobile, /overflow-y:auto!important/);
+});
