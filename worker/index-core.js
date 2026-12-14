@@ -336,73 +336,6 @@ async function handleSpeechTranscription(request,env){
   }
 }
 
-async function generateImageForAccount(env,session,prompt,cors,requestId){
-  if(!env.IMAGE_BUCKET)return json({error:'Image storage is not configured yet.',code:'IMAGE_STORAGE_NOT_CONFIGURED',request_id:requestId},503,cors);
-  let reservation;
-  try{reservation=await reserveImageQuota(env,session.id)}catch(error){
-    console.error(`[${requestId}] IMAGE_QUOTA_RESERVATION_ERROR`,error?.name||'Error');
-    return json({error:'Image quota service is temporarily unavailable.',code:'IMAGE_QUOTA_UNAVAILABLE',request_id:requestId},503,cors);
-  }
-  if(!reservation.allowed)return json({error:'سهمیه تولید تصویرت در ۲۴ ساعت اخیر تکمیل شده؛ بعداً دوباره امتحان کن.',code:'IMAGE_QUOTA_EXCEEDED',image_quota:reservation.quota,request_id:requestId},429,cors);
-  const objectKey=`${session.id}/${reservation.id}.png`;
-  let storedObject=false;
-  try{
-    const form=new FormData();
-    form.set('prompt',prompt.slice(0,4000));
-    form.set('width','1024');
-    form.set('height','768');
-    const multipart=new Response(form);
-    const contentType=multipart.headers.get('content-type');
-    if(!multipart.body||!contentType)throw new Error('Image model multipart request could not be prepared.');
-    const result=await env.AI.run(IMAGE_MODEL,{multipart:{body:multipart.body,contentType}});
-    const encoded=typeof result?.image==='string'?result.image.replace(/^data:image\/[^;]+;base64,/,''):'';
-    if(!encoded)throw new Error('Image model returned no image.');
-    if(encoded.length>14_000_000)throw new Error('Generated image exceeded the storage limit.');
-    const binary=atob(encoded);
-    if(binary.length>10*1024*1024)throw new Error('Generated image exceeded the storage limit.');
-    const bytes=new Uint8Array(binary.length);
-    for(let index=0;index<binary.length;index++)bytes[index]=binary.charCodeAt(index);
-    await env.IMAGE_BUCKET.put(objectKey,bytes,{httpMetadata:{contentType:'image/png',cacheControl:'private, max-age=3600'},customMetadata:{ownerId:String(session.id),reservationId:reservation.id}});
-    storedObject=true;
-    const completed=await completeImageReservation(env,session.id,reservation.id,objectKey);
-    if(!completed)throw new Error('Image quota reservation could not be completed.');
-    return json({message:`تصویرت آماده شد. ${reservation.quota.remaining} تصویر دیگر در سهمیه ۲۴ ساعته‌ات باقی مانده.`,image:{id:reservation.id,url:`/api/images/${reservation.id}`,mime_type:'image/png'},image_quota:reservation.quota,model:IMAGE_MODEL,request_id:requestId},200,cors);
-  }catch(error){
-    console.error(`[${requestId}] IMAGE_GENERATION_ERROR`,error?.name||'Error');
-    if(storedObject){try{await env.IMAGE_BUCKET.delete(objectKey)}catch(deleteError){console.error(`[${requestId}] IMAGE_ROLLBACK_DELETE_ERROR`,deleteError?.name||'Error')}}
-    try{await refundImageReservation(env,session.id,reservation.id)}catch(refundError){console.error(`[${requestId}] IMAGE_QUOTA_REFUND_ERROR`,refundError?.name||'Error')}
-    let quota={limit:5,used:5,remaining:0};
-    try{quota=await getImageQuota(env,session.id)}catch{}
-    return json({error:'تولید تصویر با خطا مواجه شد؛ سهمیه رزروشده به حسابت برگشت.',code:'IMAGE_GENERATION_FAILED',image_quota:quota,request_id:requestId},502,cors);
-  }
-}
-
-async function handleGeneratedImage(request,env,path){
-  const cors=corsHeaders(request);
-  if(request.method==='OPTIONS')return new Response(null,{status:204,headers:cors});
-  if(request.method!=='GET')return json({error:'Method not allowed.'},405,{...cors,Allow:'GET,OPTIONS'});
-  const session=await readSession(request,env);
-  if(!session?.id)return json({error:'Authentication required.',code:'UNAUTHORIZED'},401,cors);
-  const match=path.match(/^\/api\/images\/([0-9a-f-]{36})$/i);
-  if(!match)return json({error:'Image not found.'},404,cors);
-  if(!env.IMAGE_BUCKET)return json({error:'Image storage is unavailable.'},503,cors);
-  try{
-    const key=await getOwnedImageObjectKey(env,session.id,match[1]);
-    if(!key)return json({error:'Image not found.'},404,cors);
-    const object=await env.IMAGE_BUCKET.get(key);
-    if(!object)return json({error:'Image not found.'},404,cors);
-    const headers=new Headers(cors);
-    headers.set('Content-Type','image/png');
-    headers.set('Cache-Control','private, max-age=3600');
-    headers.set('X-Content-Type-Options','nosniff');
-    headers.set('Content-Length',String(object.size));
-    return new Response(object.body,{status:200,headers});
-  }catch(error){
-    console.error('IMAGE_READ_ERROR',error?.name||'Error');
-    return json({error:'Could not load this image.'},503,cors);
-  }
-}
-
 async function handleChat(request,env){
   const cors=corsHeaders(request),requestId=crypto.randomUUID();
   if(request.method==='OPTIONS')return new Response(null,{status:204,headers:cors});
@@ -542,6 +475,73 @@ async function handleChat(request,env){
   }catch(error){
     console.error(`[${requestId}] WORKERS_AI_ERROR`,error);
     return json({error:'AI service error.',code:'WORKERS_AI_ERROR',request_id:requestId},502,cors);
+  }
+}
+
+async function generateImageForAccount(env,session,prompt,cors,requestId){
+  if(!env.IMAGE_BUCKET)return json({error:'Image storage is not configured yet.',code:'IMAGE_STORAGE_NOT_CONFIGURED',request_id:requestId},503,cors);
+  let reservation;
+  try{reservation=await reserveImageQuota(env,session.id)}catch(error){
+    console.error(`[${requestId}] IMAGE_QUOTA_RESERVATION_ERROR`,error?.name||'Error');
+    return json({error:'Image quota service is temporarily unavailable.',code:'IMAGE_QUOTA_UNAVAILABLE',request_id:requestId},503,cors);
+  }
+  if(!reservation.allowed)return json({error:'سهمیه تولید تصویرت در ۲۴ ساعت اخیر تکمیل شده؛ بعداً دوباره امتحان کن.',code:'IMAGE_QUOTA_EXCEEDED',image_quota:reservation.quota,request_id:requestId},429,cors);
+  const objectKey=`${session.id}/${reservation.id}.png`;
+  let storedObject=false;
+  try{
+    const form=new FormData();
+    form.set('prompt',prompt.slice(0,4000));
+    form.set('width','1024');
+    form.set('height','768');
+    const multipart=new Response(form);
+    const contentType=multipart.headers.get('content-type');
+    if(!multipart.body||!contentType)throw new Error('Image model multipart request could not be prepared.');
+    const result=await env.AI.run(IMAGE_MODEL,{multipart:{body:multipart.body,contentType}});
+    const encoded=typeof result?.image==='string'?result.image.replace(/^data:image\/[^;]+;base64,/,''):'';
+    if(!encoded)throw new Error('Image model returned no image.');
+    if(encoded.length>14_000_000)throw new Error('Generated image exceeded the storage limit.');
+    const binary=atob(encoded);
+    if(binary.length>10*1024*1024)throw new Error('Generated image exceeded the storage limit.');
+    const bytes=new Uint8Array(binary.length);
+    for(let index=0;index<binary.length;index++)bytes[index]=binary.charCodeAt(index);
+    await env.IMAGE_BUCKET.put(objectKey,bytes,{httpMetadata:{contentType:'image/png',cacheControl:'private, max-age=3600'},customMetadata:{ownerId:String(session.id),reservationId:reservation.id}});
+    storedObject=true;
+    const completed=await completeImageReservation(env,session.id,reservation.id,objectKey);
+    if(!completed)throw new Error('Image quota reservation could not be completed.');
+    return json({message:`تصویرت آماده شد. ${reservation.quota.remaining} تصویر دیگر در سهمیه ۲۴ ساعته‌ات باقی مانده.`,image:{id:reservation.id,url:`/api/images/${reservation.id}`,mime_type:'image/png'},image_quota:reservation.quota,model:IMAGE_MODEL,request_id:requestId},200,cors);
+  }catch(error){
+    console.error(`[${requestId}] IMAGE_GENERATION_ERROR`,error?.name||'Error');
+    if(storedObject){try{await env.IMAGE_BUCKET.delete(objectKey)}catch(deleteError){console.error(`[${requestId}] IMAGE_ROLLBACK_DELETE_ERROR`,deleteError?.name||'Error')}}
+    try{await refundImageReservation(env,session.id,reservation.id)}catch(refundError){console.error(`[${requestId}] IMAGE_QUOTA_REFUND_ERROR`,refundError?.name||'Error')}
+    let quota={limit:5,used:5,remaining:0};
+    try{quota=await getImageQuota(env,session.id)}catch{}
+    return json({error:'تولید تصویر با خطا مواجه شد؛ سهمیه رزروشده به حسابت برگشت.',code:'IMAGE_GENERATION_FAILED',image_quota:quota,request_id:requestId},502,cors);
+  }
+}
+
+async function handleGeneratedImage(request,env,path){
+  const cors=corsHeaders(request);
+  if(request.method==='OPTIONS')return new Response(null,{status:204,headers:cors});
+  if(request.method!=='GET')return json({error:'Method not allowed.'},405,{...cors,Allow:'GET,OPTIONS'});
+  const session=await readSession(request,env);
+  if(!session?.id)return json({error:'Authentication required.',code:'UNAUTHORIZED'},401,cors);
+  const match=path.match(/^\/api\/images\/([0-9a-f-]{36})$/i);
+  if(!match)return json({error:'Image not found.'},404,cors);
+  if(!env.IMAGE_BUCKET)return json({error:'Image storage is unavailable.'},503,cors);
+  try{
+    const key=await getOwnedImageObjectKey(env,session.id,match[1]);
+    if(!key)return json({error:'Image not found.'},404,cors);
+    const object=await env.IMAGE_BUCKET.get(key);
+    if(!object)return json({error:'Image not found.'},404,cors);
+    const headers=new Headers(cors);
+    headers.set('Content-Type','image/png');
+    headers.set('Cache-Control','private, max-age=3600');
+    headers.set('X-Content-Type-Options','nosniff');
+    headers.set('Content-Length',String(object.size));
+    return new Response(object.body,{status:200,headers});
+  }catch(error){
+    console.error('IMAGE_READ_ERROR',error?.name||'Error');
+    return json({error:'Could not load this image.'},503,cors);
   }
 }
 
