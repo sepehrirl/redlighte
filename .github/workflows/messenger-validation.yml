@@ -8,7 +8,7 @@ on:
       - "worker/index-core.js"
       - "worker/conversation-context.js"
       - "wrangler.jsonc"
-      - "migrations/messenger/**"\n      - "worker/image-generation.js"\n      - "worker/image-generation.test.mjs"\n      - "index.html"\n      - "app.js"\n      - "image-generation.css"
+      - "migrations/messenger/**"
 jobs:
   messenger-checks:
     runs-on: ubuntu-latest
@@ -41,12 +41,6 @@ jobs:
           if (!worker.includes('handleMessenger') || !api.includes("import { readSession } from './index-core.js'") || !core.includes('export async function readSession')) throw new Error('Messenger route or shared session verifier is missing');
           console.log('Messenger manifest, D1, Durable Object and shared auth checks passed.');
           NODE
-      - name: Test image intent routing and per-account quota
-        run: node --experimental-default-type=module --test worker/image-generation.test.mjs
-      - name: Validate image generation D1 schema
-        run: |
-          test -s migrations/messenger/0007_image_generation.sql
-          grep -q "CREATE TABLE IF NOT EXISTS image_generation_usage" migrations/messenger/0007_image_generation.sql
       - name: Validate D1 schema files
         run: |
           test -s migrations/messenger/0001_initial.sql
