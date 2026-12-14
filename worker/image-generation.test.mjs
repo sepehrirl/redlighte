@@ -24,6 +24,7 @@ test('accepts only a valid generate-image classifier response', () => {
   assert.deepEqual(parseImageIntentResult('{"intent":"generate_image","prompt":"A red bicycle"}'), { prompt: 'A red bicycle' });
   assert.equal(parseImageIntentResult('{"intent":"chat"}'), null);
   assert.equal(parseImageIntentResult('not json'), null);
+  assert.deepEqual(parseImageIntentResult('{\"intent\":\"blocked\"}'), { blocked: true });
 });
 
 function fakeDb() {
