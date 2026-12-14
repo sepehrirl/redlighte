@@ -383,7 +383,7 @@ async function handleGeneratedImage(request,env,path){
   if(request.method!=='GET')return json({error:'Method not allowed.'},405,{...cors,Allow:'GET,OPTIONS'});
   const session=await readSession(request,env);
   if(!session?.id)return json({error:'Authentication required.',code:'UNAUTHORIZED'},401,cors);
-  const match=path.match(/^\\/api\\/images\\/([0-9a-f-]{36})$/i);
+  const match=path.match(/^\/api\/images\/([0-9a-f-]{36})$/i);
   if(!match)return json({error:'Image not found.'},404,cors);
   if(!env.IMAGE_BUCKET)return json({error:'Image storage is unavailable.'},503,cors);
   try{
