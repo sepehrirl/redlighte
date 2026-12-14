@@ -90,7 +90,13 @@
     ],
     "not_found_handling": "single-page-application"
   },
-  "r2_buckets": [\n    {\n      "binding": "IMAGE_BUCKET",\n      "bucket_name": "redlighte-generated-images"\n    }\n  ],\n  "d1_databases": [
+  "r2_buckets": [
+    {
+      "binding": "IMAGE_BUCKET",
+      "bucket_name": "redlighte-generated-images"
+    }
+  ],
+  "d1_databases": [
     {
       "binding": "MESSENGER_DB",
       "database_name": "redlighte-messenger",
