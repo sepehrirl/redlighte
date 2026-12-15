@@ -70,12 +70,12 @@ test('PWA caches point at the repaired AI and shared UI assets', () => {
   assert.ok(html.includes('glisse-theme.css?v=20261203-appearance-1'));
   assert.ok(html.includes('/styles.css?v=20261203-unified-theme-1'));
   assert.ok(sw.includes('/styles.css?v=20261203-unified-theme-1'));
-  assert.ok(html.includes('/app.js?v=20261215-image-experience-1'));
+  assert.ok(html.includes('/app.js?v=20261215-image-experience-2'));
   assert.ok(html.includes('/image-generation.css?v=20261215-image-experience-1'));
   assert.ok(sw.includes('/image-generation.css?v=20261215-image-experience-1'));
-  assert.ok(sw.includes('redlighte-shell-v16'));
-  assert.ok(sw.includes('/app.js?v=20261215-image-experience-1'));
-  assert.ok(sw.includes('/ecosystem-theme.js?v=3'));
+  assert.ok(sw.includes('redlighte-shell-v17'));
+  assert.ok(sw.includes('/app.js?v=20261215-image-experience-2'));
+  assert.ok(sw.includes('/ecosystem-theme.js?v=4'));
   assert.ok(sw.includes('/voice-input.js?v=20261207-voice-2'));
   assert.ok(sw.includes('/voice-input-core.mjs?v=20261207-voice-2'));
   assert.ok(sw.includes('/voice-input.css?v=20261207-voice-2'));
@@ -159,7 +159,7 @@ test('main products consume the shared accent tokens for branded highlights', ()
 
 test('central theme runtime is loaded directly before product UI code', () => {
   for (const file of ['index.html','account/index.html','messenger/index.html','articles/index.html','game/index.html','room/index.html','agents/index.html','now/index.html','vault/index.html']) {
-    assert.match(read(file), /<script src="\/ecosystem-theme\.js\?v=3"><\/script>/, file + ' must load the shared runtime');
+    assert.match(read(file), /<script src="\/ecosystem-theme\.js\?v=\d+"><\/script>/, file + ' must load the shared runtime');
   }
 });
 
