@@ -128,3 +128,25 @@ test('image generation storage is bound to the Worker and has an ownership-aware
   assert.match(sql, /user_id TEXT NOT NULL/);
   assert.match(sql, /status IN \('reserved', 'completed', 'refunded'\)/);
 });
+
+
+test('recognizes explicit Persian and English image-generation commands', async () => {
+  const { hasExplicitImageGenerationIntent } = await import('../worker/image-generation.js');
+  assert.equal(hasExplicitImageGenerationIntent('یه تصویر از شهر آینده بساز'), true);
+  assert.equal(hasExplicitImageGenerationIntent('برام یه عکس از گربه بکش'), true);
+  assert.equal(hasExplicitImageGenerationIntent('Create an image of a red bicycle'), true);
+  assert.equal(hasExplicitImageGenerationIntent('Render a cinematic mountain landscape'), true);
+});
+
+test('does not mistake image discussion for an image-generation command', async () => {
+  const { hasExplicitImageGenerationIntent } = await import('../worker/image-generation.js');
+  assert.equal(hasExplicitImageGenerationIntent('تصویرسازی با هوش مصنوعی چطور کار می‌کند؟'), false);
+  assert.equal(hasExplicitImageGenerationIntent('این تصویر را توصیف کن'), false);
+});
+
+test('routes explicit image requests even when the text classifier incorrectly says chat', async () => {
+  const { detectImageRequest } = await import('../worker/image-generation.js');
+  const message = 'یه تصویر از شهر آینده بساز';
+  const env = { AI: { run: async () => ({ response: '{"intent":"chat"}' }) } };
+  assert.deepEqual(await detectImageRequest(env, message), { prompt: message });
+});
