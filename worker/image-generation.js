@@ -8,8 +8,8 @@ export function isImageIntentCandidate(value) {
   return typeof value === 'string' && IMAGE_CANDIDATE.test(value);
 }
 
-const EXPLICIT_IMAGE_ACTION = /(?:بساز|بکش|طراحی\\s*(?:کن|بکن)|تولید\\s*(?:کن|بکن)|ایجاد\\s*(?:کن|بکن)|درست\\s*کن|رندر\\s*(?:کن|بگیر))[^\\n]{0,180}(?:تصویر|عکس|نقاشی|طرح|لوگو|پوستر|بنر|والپیپر|پس‌زمینه|آیکون|کاور|آواتار|پرتره|کاراکتر)|(?:تصویر|عکس|نقاشی|طرح|لوگو|پوستر|بنر|والپیپر|پس‌زمینه|آیکون|کاور|آواتار|پرتره|کاراکتر)[^\\n]{0,180}(?:بساز|بکش|طراحی\\s*(?:کن|بکن)|تولید\\s*(?:کن|بکن)|ایجاد\\s*(?:کن|بکن)|درست\\s*کن|رندر\\s*(?:کن|بگیر))/u;
-const EXPLICIT_ENGLISH_IMAGE_ACTION = /\\b(?:create|make|generate|draw|render|design|paint)\\b[^\\n]{0,180}\\b(?:image|picture|photo|illustration|logo|poster|banner|wallpaper|icon|portrait|artwork|sketch|painting|comic|meme)\\b|\\b(?:image|picture|photo|illustration|logo|poster|banner|wallpaper|icon|portrait|artwork|sketch|painting|comic|meme)\\b[^\\n]{0,180}\\b(?:create|make|generate|draw|render|design|paint)\\b/iu;
+const EXPLICIT_IMAGE_ACTION = /(?:بساز|بکش|طراحی\s*(?:کن|بکن)|تولید\s*(?:کن|بکن)|ایجاد\s*(?:کن|بکن)|درست\s*کن|رندر\s*(?:کن|بگیر))[^\n]{0,180}(?:تصویر|عکس|نقاشی|طرح|لوگو|پوستر|بنر|والپیپر|پس‌زمینه|آیکون|کاور|آواتار|پرتره|کاراکتر)|(?:تصویر|عکس|نقاشی|طرح|لوگو|پوستر|بنر|والپیپر|پس‌زمینه|آیکون|کاور|آواتار|پرتره|کاراکتر)[^\n]{0,180}(?:بساز|بکش|طراحی\s*(?:کن|بکن)|تولید\s*(?:کن|بکن)|ایجاد\s*(?:کن|بکن)|درست\s*کن|رندر\s*(?:کن|بگیر))/u;
+const EXPLICIT_ENGLISH_IMAGE_ACTION = /\b(?:create|make|generate|draw|render|design|paint)\b[^\n]{0,180}\b(?:image|picture|photo|illustration|logo|poster|banner|wallpaper|icon|portrait|artwork|sketch|painting|comic|meme)\b|\b(?:image|picture|photo|illustration|logo|poster|banner|wallpaper|icon|portrait|artwork|sketch|painting|comic|meme)\b[^\n]{0,180}\b(?:create|make|generate|draw|render|design|paint)\b/iu;
 
 export function hasExplicitImageGenerationIntent(value) {
   if (typeof value !== 'string' || !isImageIntentCandidate(value)) return false;
