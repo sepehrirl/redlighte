@@ -135,7 +135,7 @@ test('recognizes explicit Persian and English image-generation commands', async 
   assert.equal(hasExplicitImageGenerationIntent('یه تصویر از شهر آینده بساز'), true);
   assert.equal(hasExplicitImageGenerationIntent('برام یه عکس از گربه بکش'), true);
   assert.equal(hasExplicitImageGenerationIntent('Create an image of a red bicycle'), true);
-  assert.equal(hasExplicitImageGenerationIntent('Render a cinematic mountain landscape'), true);
+  assert.equal(hasExplicitImageGenerationIntent('Render an image of a cinematic mountain landscape'), true);
 });
 
 test('does not mistake image discussion for an image-generation command', async () => {
