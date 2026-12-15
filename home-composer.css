@@ -55,3 +55,18 @@ html.light .welcome-view .composer:focus-within,html.light .bottom-composer .com
   #welcomeView .suggestions .suggestion{min-height:36px;padding:0 10px;font-size:10px}
   #welcomeView .suggestions .suggestion-icon{width:20px;height:20px;flex-basis:20px;font-size:10px}
 }
+
+/* Shared-element transition: the live composer visually becomes the sent bubble. */
+.send-morph-overlay{
+ position:fixed!important;z-index:10000!important;margin:0!important;
+ pointer-events:none!important;transform-origin:top left!important;
+ overflow:hidden!important;will-change:transform,border-radius,opacity;
+ transition:none!important;animation:none!important;
+}
+.send-morph-overlay .composer-send-preview{
+ position:relative;z-index:1;flex:1;min-width:0;max-height:180px;
+ overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere;
+ padding:10px 9px;color:var(--text);font-size:15px;line-height:1.5;
+}
+.send-morph-overlay .send-button{opacity:.9;box-shadow:0 0 24px rgba(255,48,69,.28)}
+@media(prefers-reduced-motion:reduce){.send-morph-overlay{display:none!important}}
