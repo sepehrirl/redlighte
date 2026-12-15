@@ -65,7 +65,7 @@ test('AI composer morphs into the sent message with reduced-motion support', () 
   assert.ok(css.includes('.send-morph-overlay'));
   assert.ok(css.includes('.composer-send-preview'));
   assert.ok(html.includes('home-composer.css?v=20261215-send-morph-1'));
-  assert.ok(sw.includes('redlighte-shell-v18'));
+  assert.ok(sw.includes('redlighte-shell-v19'));
   assert.ok(sw.includes('home-composer.css?v=20261215-send-morph-1'));
   assert.doesNotThrow(() => new vm.Script(source));
 });
