@@ -475,3 +475,15 @@ test('generated images are excluded from accent-driven brand logo filters', () =
   assert.match(app, /img\.dataset\.preserveImageColors\s*=\s*'true'/);
   assert.match(theme, /img\[alt\*="Redlighte"\]:not\(\[data-preserve-image-colors\]\)/);
 });
+
+
+test('AI composer morph is wired for both button and keyboard submission', () => {
+  const source = read('app.js');
+  assert.match(source, /form\.addEventListener\('submit',e=>\{e\.preventDefault\(\);sendMessage\(input\.value,false,form\)\}\)/);
+});
+
+test('AI composer morph uses a longer, smooth motion curve', () => {
+  const source = read('app.js');
+  assert.match(source, /duration:8[0-9]{2}/);
+  assert.match(source, /cubic-bezier\(\.16,1,\.3,1\)/);
+});
