@@ -113,6 +113,11 @@ test('image quota is isolated by immutable account id', async () => {
   assert.equal(other.quota.remaining, 4);
 });
 
+test('generated image responses are not cached across account sessions', () => {
+  const core = readFileSync(new URL('../worker/index-core.js', import.meta.url), 'utf8');
+  assert.match(core, /headers\.set\('Cache-Control','private, no-store'\)/);
+});
+
 test('image generation storage is bound to the Worker and has an ownership-aware D1 ledger', () => {
   const config = JSON.parse(readFileSync(new URL('../wrangler.jsonc', import.meta.url), 'utf8'));
   const sql = readFileSync(new URL('../migrations/messenger/0007_image_generation.sql', import.meta.url), 'utf8');
