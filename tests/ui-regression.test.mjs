@@ -90,8 +90,8 @@ test('PWA caches point at the repaired AI and shared UI assets', () => {
   assert.ok(html.includes('/app.js?v=20261215-send-morph-2'));
   assert.ok(html.includes('/image-generation.css?v=20261215-image-experience-1'));
   assert.ok(sw.includes('/image-generation.css?v=20261215-image-experience-1'));
-  assert.ok(sw.includes('redlighte-shell-v18'));
-  assert.ok(sw.includes('/app.js?v=20261215-send-morph-1'));
+  assert.ok(sw.includes('redlighte-shell-v19'));
+  assert.ok(sw.includes('/app.js?v=20261215-send-morph-2'));
   assert.ok(sw.includes('/ecosystem-theme.js?v=4'));
   assert.ok(sw.includes('/voice-input.js?v=20261207-voice-2'));
   assert.ok(sw.includes('/voice-input-core.mjs?v=20261207-voice-2'));
