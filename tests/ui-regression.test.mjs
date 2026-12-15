@@ -58,15 +58,15 @@ test('AI composer morphs into the sent message with reduced-motion support', () 
   const css = read('home-composer.css');
   const html = read('index.html');
   const sw = read('sw.js');
-  assert.match(source, /function beginComposerMorph\\(form,text\\)/);
-  assert.match(source, /function finishComposerMorph\\(morph,message\\)/);
-  assert.match(source, /sendMessage\\(input\\.value,false,form\\)/);
-  assert.match(source, /prefers-reduced-motion: reduce/);
-  assert.match(css, /\\.send-morph-overlay/);
-  assert.match(css, /\\.composer-send-preview/);
-  assert.match(html, /home-composer\\.css\\?v=20261215-send-morph-1/);
-  assert.match(sw, /redlighte-shell-v18/);
-  assert.match(sw, /home-composer\\.css\\?v=20261215-send-morph-1/);
+  assert.ok(source.includes('function beginComposerMorph(form,text)'));
+  assert.ok(source.includes('function finishComposerMorph(morph,message)'));
+  assert.ok(source.includes('sendMessage(input.value,false,form)'));
+  assert.ok(source.includes('prefers-reduced-motion: reduce'));
+  assert.ok(css.includes('.send-morph-overlay'));
+  assert.ok(css.includes('.composer-send-preview'));
+  assert.ok(html.includes('home-composer.css?v=20261215-send-morph-1'));
+  assert.ok(sw.includes('redlighte-shell-v18'));
+  assert.ok(sw.includes('home-composer.css?v=20261215-send-morph-1'));
   assert.doesNotThrow(() => new vm.Script(source));
 });
 
