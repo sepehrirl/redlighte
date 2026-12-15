@@ -537,7 +537,7 @@ async function handleGeneratedImage(request,env,path){
     const bytes=await object.arrayBuffer();
     const headers=new Headers(cors);
     headers.set('Content-Type','image/png');
-    headers.set('Cache-Control','private, max-age=3600');
+    headers.set('Cache-Control','private, no-store');
     headers.set('X-Content-Type-Options','nosniff');
     headers.set('Content-Length',String(bytes.byteLength));
     return new Response(bytes,{status:200,headers});
