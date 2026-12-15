@@ -53,6 +53,23 @@ test('shared Glisse theme does not style generic layout class names', () => {
   assert.match(css, /@keyframes rl-glass-enter/);
 });
 
+test('AI composer morphs into the sent message with reduced-motion support', () => {
+  const source = read('app.js');
+  const css = read('home-composer.css');
+  const html = read('index.html');
+  const sw = read('sw.js');
+  assert.ok(source.includes('function beginComposerMorph(form,text)'));
+  assert.ok(source.includes('function finishComposerMorph(morph,message)'));
+  assert.ok(source.includes('sendMessage(input.value,false,form)'));
+  assert.ok(source.includes('prefers-reduced-motion: reduce'));
+  assert.ok(css.includes('.send-morph-overlay'));
+  assert.ok(css.includes('.composer-send-preview'));
+  assert.ok(html.includes('home-composer.css?v=20261215-send-morph-1'));
+  assert.ok(sw.includes('redlighte-shell-v18'));
+  assert.ok(sw.includes('home-composer.css?v=20261215-send-morph-1'));
+  assert.doesNotThrow(() => new vm.Script(source));
+});
+
 test('AI send and navigation controls are present and wired', () => {
   const html = read('index.html');
   const source = read('app.js');
@@ -70,11 +87,11 @@ test('PWA caches point at the repaired AI and shared UI assets', () => {
   assert.ok(html.includes('glisse-theme.css?v=20261203-appearance-1'));
   assert.ok(html.includes('/styles.css?v=20261203-unified-theme-1'));
   assert.ok(sw.includes('/styles.css?v=20261203-unified-theme-1'));
-  assert.ok(html.includes('/app.js?v=20261215-image-experience-2'));
+  assert.ok(html.includes('/app.js?v=20261215-send-morph-1'));
   assert.ok(html.includes('/image-generation.css?v=20261215-image-experience-1'));
   assert.ok(sw.includes('/image-generation.css?v=20261215-image-experience-1'));
-  assert.ok(sw.includes('redlighte-shell-v17'));
-  assert.ok(sw.includes('/app.js?v=20261215-image-experience-2'));
+  assert.ok(sw.includes('redlighte-shell-v18'));
+  assert.ok(sw.includes('/app.js?v=20261215-send-morph-1'));
   assert.ok(sw.includes('/ecosystem-theme.js?v=4'));
   assert.ok(sw.includes('/voice-input.js?v=20261207-voice-2'));
   assert.ok(sw.includes('/voice-input-core.mjs?v=20261207-voice-2'));
