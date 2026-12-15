@@ -63,7 +63,7 @@ function beginComposerMorph(form,text){
   const preview=document.createElement('div');
   preview.className='composer-send-preview';
   preview.textContent=text;
-  preview.lang=/[\\u0600-\\u06FF]/.test(text)?'fa':'en';
+  preview.lang=/[\u0600-\u06FF]/.test(text)?'fa':'en';
   preview.dir='auto';
   textarea.replaceWith(preview);
  }
