@@ -23,7 +23,7 @@ function makeEnv() {
   const storage = makeStorage();
   const instance = new ImageStorageDurableObject({ storage });
   return {
-    env: { IMAGE_STORAGE: { idFromName: key => key, get: () => ({ fetch: request => instance.fetch(request) }) } },
+    env: { IMAGE_STORAGE: { idFromName: key => key, get: () => ({ fetch: (input, init) => instance.fetch(new Request(input, init)) }) } },
     storage
   };
 }
