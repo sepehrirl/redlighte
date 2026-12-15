@@ -19,98 +19,33 @@
   },
   "durable_objects": {
     "bindings": [
-      {
-        "name": "ROOMS",
-        "class_name": "RoomDurableObject"
-      },
-      {
-        "name": "PRESENCE",
-        "class_name": "PresenceDurableObject"
-      },
-      {
-        "name": "ROOM_INDEX",
-        "class_name": "RoomIndexDurableObject"
-      },
-      {
-        "name": "LIVE_SHARE",
-        "class_name": "LiveShareDurableObject"
-      },
-      {
-        "name": "CONVERSATIONS",
-        "class_name": "ConversationContextDurableObject"
-      }
+      { "name": "ROOMS", "class_name": "RoomDurableObject" },
+      { "name": "PRESENCE", "class_name": "PresenceDurableObject" },
+      { "name": "ROOM_INDEX", "class_name": "RoomIndexDurableObject" },
+      { "name": "LIVE_SHARE", "class_name": "LiveShareDurableObject" },
+      { "name": "CONVERSATIONS", "class_name": "ConversationContextDurableObject" },
+      { "name": "IMAGE_STORAGE", "class_name": "ImageStorageDurableObject" }
     ]
   },
   "migrations": [
-    {
-      "tag": "v1-room",
-      "new_sqlite_classes": [
-        "RoomDurableObject",
-        "PresenceDurableObject"
-      ]
-    },
-    {
-      "tag": "v2-room-index",
-      "new_sqlite_classes": [
-        "RoomIndexDurableObject"
-      ]
-    },
-    {
-      "tag": "v3-live-share",
-      "new_sqlite_classes": [
-        "LiveShareDurableObject"
-      ]
-    },
-    {
-      "tag": "v4-conversation-context",
-      "new_sqlite_classes": [
-        "ConversationContextDurableObject"
-      ]
-    },
-    {
-      "tag": "v5-downloader-queue",
-      "new_sqlite_classes": [
-        "DownloaderQueueDurableObject"
-      ]
-    },
-    {
-      "tag": "v6-remove-downloader-queue",
-      "deleted_classes": [
-        "DownloaderQueueDurableObject"
-      ]
-    }
+    { "tag": "v1-room", "new_sqlite_classes": ["RoomDurableObject", "PresenceDurableObject"] },
+    { "tag": "v2-room-index", "new_sqlite_classes": ["RoomIndexDurableObject"] },
+    { "tag": "v3-live-share", "new_sqlite_classes": ["LiveShareDurableObject"] },
+    { "tag": "v4-conversation-context", "new_sqlite_classes": ["ConversationContextDurableObject"] },
+    { "tag": "v5-downloader-queue", "new_sqlite_classes": ["DownloaderQueueDurableObject"] },
+    { "tag": "v6-remove-downloader-queue", "deleted_classes": ["DownloaderQueueDurableObject"] },
+    { "tag": "v7-image-storage", "new_sqlite_classes": ["ImageStorageDurableObject"] }
   ],
   "assets": {
     "directory": ".",
     "binding": "ASSETS",
-    "run_worker_first": [
-      "/api/*",
-      "/articles/*",
-      "/sitemap.xml"
-    ],
+    "run_worker_first": ["/api/*", "/articles/*", "/sitemap.xml"],
     "not_found_handling": "single-page-application"
   },
   "d1_databases": [
-    {
-      "binding": "MESSENGER_DB",
-      "database_name": "redlighte-messenger",
-      "database_id": "e16d4078-867b-4b3e-8a9d-73af9cdbc8d0",
-      "migrations_dir": "migrations/messenger"
-    },
-    {
-      "binding": "ARTICLES_DB",
-      "database_name": "redlighte-articles",
-      "database_id": "914b273d-6e99-4b41-988a-40c0f3e56f87",
-      "migrations_dir": "migrations/articles"
-    },
-    {
-      "binding": "OAUTH_DB",
-      "database_name": "redlighte-oauth",
-      "database_id": "614b41a5-a53f-494b-bdb4-a4e39cbcf79f",
-      "migrations_dir": "migrations/oauth"
-    }
+    { "binding": "MESSENGER_DB", "database_name": "redlighte-messenger", "database_id": "e16d4078-867b-4b3e-8a9d-73af9cdbc8d0", "migrations_dir": "migrations/messenger" },
+    { "binding": "ARTICLES_DB", "database_name": "redlighte-articles", "database_id": "914b273d-6e99-4b41-988a-40c0f3e56f87", "migrations_dir": "migrations/articles" },
+    { "binding": "OAUTH_DB", "database_name": "redlighte-oauth", "database_id": "614b41a5-a53f-494b-bdb4-a4e39cbcf79f", "migrations_dir": "migrations/oauth" }
   ],
-  "compatibility_flags": [
-    "enable_request_signal"
-  ]
+  "compatibility_flags": ["enable_request_signal"]
 }
