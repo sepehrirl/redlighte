@@ -2,6 +2,8 @@ import { getMemory, retrieveMemories, buildMemoryContext, extractAndMergeMemory,
 import { getAdaptiveProfile, buildAdaptiveContext, learnAdaptiveProfile, setAdaptiveProfileEnabled, clearAdaptiveProfile } from './adaptive-profile.js';
 import { advanceConversationSummary, CONVERSATION_LIMITS } from './conversation-context.js';
 import { consumeRateLimit, getSessionVersion, bumpSessionVersion } from './security-store.js';
+import { IMAGE_MODEL, detectImageRequest, reserveImageQuota, getImageQuota, refundImageReservation, completeImageReservation, getOwnedImageObjectKey } from './image-generation.js';
+import { storeImageBytes, readImageBytes, deleteImageBytes } from './image-storage.js';
 
 const MODEL='@cf/zai-org/glm-4.7-flash';
 const MAX_MESSAGE_LENGTH=12000;
@@ -84,7 +86,7 @@ MEMORY
 FINAL CHECK
 Before answering, silently verify that you understood the intent, used the correct language, preserved context, wrote natural Iranian Persian when applicable, answered directly, and did not invent information or expose secrets.`;
 
-export default{async fetch(request,env){const url=new URL(request.url);if(url.pathname.startsWith('/api/auth/'))return handleAuth(request,env,url.pathname);if(url.pathname==='/api/account/data'||url.pathname==='/api/account/profile'||url.pathname==='/api/account/password'||url.pathname==='/api/account/username'||url.pathname==='/api/account/sessions/revoke')return handleAccountData(request,env,url.pathname);if(url.pathname==='/api/memory'||url.pathname.startsWith('/api/memory/'))return handleMemory(request,env,url.pathname);if(url.pathname==='/api/intelligence/profile'||url.pathname==='/api/intelligence/profile/settings')return handleIntelligence(request,env,url.pathname);if(url.pathname==='/api/speech/transcribe')return handleSpeechTranscription(request,env);if(url.pathname.startsWith('/api/chat/context/'))return handleConversationContext(request,env,url.pathname);if(url.pathname==='/api/chat'||url.pathname.startsWith('/api/chat/'))return handleChat(request,env,url.pathname);return env.ASSETS.fetch(request)}};
+export default{async fetch(request,env){const url=new URL(request.url);if(url.pathname.startsWith('/api/auth/'))return handleAuth(request,env,url.pathname);if(url.pathname==='/api/account/data'||url.pathname==='/api/account/profile'||url.pathname==='/api/account/password'||url.pathname==='/api/account/username'||url.pathname==='/api/account/sessions/revoke')return handleAccountData(request,env,url.pathname);if(url.pathname==='/api/memory'||url.pathname.startsWith('/api/memory/'))return handleMemory(request,env,url.pathname);if(url.pathname==='/api/intelligence/profile'||url.pathname==='/api/intelligence/profile/settings')return handleIntelligence(request,env,url.pathname);if(url.pathname==='/api/speech/transcribe')return handleSpeechTranscription(request,env);if(url.pathname.startsWith('/api/images/'))return handleGeneratedImage(request,env,url.pathname);if(url.pathname.startsWith('/api/chat/context/'))return handleConversationContext(request,env,url.pathname);if(url.pathname==='/api/chat'||url.pathname.startsWith('/api/chat/'))return handleChat(request,env,url.pathname);return env.ASSETS.fetch(request)}};
 
 async function handleAuth(request,env,path){const cors=corsHeaders(request);if(request.method==='OPTIONS')return new Response(null,{status:204,headers:cors});if(request.method==='POST'&&['/api/auth/signup','/api/auth/login','/api/auth/logout'].includes(path)&&!trustedOrigin(request.headers.get('Origin')))return json({error:'Untrusted request origin.'},403,cors);try{if(path==='/api/auth/me'&&request.method==='GET'){const session=await readSession(request,env);if(session){await logDeviceInput(request,env,session);return json({authenticated:true,user:{id:session.id,name:session.name,username:session.username}},200,cors)}return json({authenticated:false},200,cors)}if(path==='/api/auth/logout'&&request.method==='POST')return new Response(null,{status:204,headers:{...cors,'Set-Cookie':clearCookie(request)}});if(path==='/api/auth/signup'&&request.method==='POST')return signup(request,env,cors);if(path==='/api/auth/login'&&request.method==='POST')return login(request,env,cors);return json({error:'Not found.'},404,cors)}catch(e){console.error('AUTH_ERROR',e);return json({error:'Authentication service is temporarily unavailable.'},500,cors)}}
 
@@ -353,6 +355,9 @@ async function handleChat(request,env){
   const input=typeof body?.message==='string'?body.message.trim():'';
   if(!input)return json({error:'Message is required.',code:'MESSAGE_REQUIRED',request_id:requestId},400,cors);
   if(input.length>MAX_MESSAGE_LENGTH)return json({error:'Message is too long.',code:'MESSAGE_TOO_LONG',request_id:requestId},413,cors);
+  const imageIntent=await detectImageRequest(env,input);
+  if(imageIntent?.blocked)return json({error:'I can help with a safe image idea instead.',code:'IMAGE_REQUEST_BLOCKED',request_id:requestId},400,cors);
+  if(imageIntent?.prompt)return generateImageForAccount(env,session,imageIntent.prompt,cors,requestId);
   const suppliedConversationId=typeof body?.conversation_id==='string'?body.conversation_id.trim():'';
   const conversationId=suppliedConversationId||crypto.randomUUID();
   if(!/^[a-zA-Z0-9_-]{1,128}$/.test(conversationId))return json({error:'A valid conversation ID is required.',code:'CONVERSATION_ID_REQUIRED',request_id:requestId},400,cors);
@@ -471,6 +476,74 @@ async function handleChat(request,env){
   }catch(error){
     console.error(`[${requestId}] WORKERS_AI_ERROR`,error);
     return json({error:'AI service error.',code:'WORKERS_AI_ERROR',request_id:requestId},502,cors);
+  }
+}
+
+async function generateImageForAccount(env,session,prompt,cors,requestId){
+  if(!env.IMAGE_STORAGE)return json({error:'Image storage is not configured yet.',code:'IMAGE_STORAGE_NOT_CONFIGURED',request_id:requestId},503,cors);
+  let reservation;
+  try{reservation=await reserveImageQuota(env,session.id)}catch(error){
+    console.error(`[${requestId}] IMAGE_QUOTA_RESERVATION_ERROR`,error?.name||'Error');
+    return json({error:'Image quota service is temporarily unavailable.',code:'IMAGE_QUOTA_UNAVAILABLE',request_id:requestId},503,cors);
+  }
+  if(!reservation.allowed)return json({error:'سهمیه تولید تصویرت در ۲۴ ساعت اخیر تکمیل شده؛ بعداً دوباره امتحان کن.',code:'IMAGE_QUOTA_EXCEEDED',image_quota:reservation.quota,request_id:requestId},429,cors);
+  const objectKey=`${session.id}/${reservation.id}.png`;
+  let storedObject=false;
+  try{
+    const form=new FormData();
+    form.set('prompt',prompt.slice(0,4000));
+    form.set('width','1024');
+    form.set('height','768');
+    const multipart=new Response(form);
+    const contentType=multipart.headers.get('content-type');
+    if(!multipart.body||!contentType)throw new Error('Image model multipart request could not be prepared.');
+    const result=await env.AI.run(IMAGE_MODEL,{multipart:{body:multipart.body,contentType}});
+    const encoded=typeof result?.image==='string'?result.image.replace(/^data:image\/[^;]+;base64,/,''):'';
+    if(!encoded)throw new Error('Image model returned no image.');
+    if(encoded.length>14_000_000)throw new Error('Generated image exceeded the storage limit.');
+    const binary=atob(encoded);
+    if(binary.length>10*1024*1024)throw new Error('Generated image exceeded the storage limit.');
+    const bytes=new Uint8Array(binary.length);
+    for(let index=0;index<binary.length;index++)bytes[index]=binary.charCodeAt(index);
+    await storeImageBytes(env,objectKey,bytes);
+    storedObject=true;
+    const completed=await completeImageReservation(env,session.id,reservation.id,objectKey);
+    if(!completed)throw new Error('Image quota reservation could not be completed.');
+    return json({message:`تصویرت آماده شد. ${reservation.quota.remaining} تصویر دیگر در سهمیه ۲۴ ساعته‌ات باقی مانده.`,image:{id:reservation.id,url:`/api/images/${reservation.id}`,mime_type:'image/png'},image_quota:reservation.quota,model:IMAGE_MODEL,request_id:requestId},200,cors);
+  }catch(error){
+    console.error(`[${requestId}] IMAGE_GENERATION_ERROR`,error?.name||'Error');
+    if(storedObject){try{await deleteImageBytes(env,objectKey)}catch(deleteError){console.error(`[${requestId}] IMAGE_ROLLBACK_DELETE_ERROR`,deleteError?.name||'Error')}}
+    try{await refundImageReservation(env,session.id,reservation.id)}catch(refundError){console.error(`[${requestId}] IMAGE_QUOTA_REFUND_ERROR`,refundError?.name||'Error')}
+    let quota={limit:5,used:5,remaining:0};
+    try{quota=await getImageQuota(env,session.id)}catch{}
+    return json({error:'تولید تصویر با خطا مواجه شد؛ سهمیه رزروشده به حسابت برگشت.',code:'IMAGE_GENERATION_FAILED',image_quota:quota,request_id:requestId},502,cors);
+  }
+}
+
+async function handleGeneratedImage(request,env,path){
+  const cors=corsHeaders(request);
+  if(request.method==='OPTIONS')return new Response(null,{status:204,headers:cors});
+  if(request.method!=='GET')return json({error:'Method not allowed.'},405,{...cors,Allow:'GET,OPTIONS'});
+  const session=await readSession(request,env);
+  if(!session?.id)return json({error:'Authentication required.',code:'UNAUTHORIZED'},401,cors);
+  const match=path.match(/^\/api\/images\/([0-9a-f-]{36})$/i);
+  if(!match)return json({error:'Image not found.'},404,cors);
+  if(!env.IMAGE_STORAGE)return json({error:'Image storage is unavailable.'},503,cors);
+  try{
+    const key=await getOwnedImageObjectKey(env,session.id,match[1]);
+    if(!key)return json({error:'Image not found.'},404,cors);
+    const object=await readImageBytes(env,key);
+    if(!object.ok)return json({error:'Image not found.'},404,cors);
+    const bytes=await object.arrayBuffer();
+    const headers=new Headers(cors);
+    headers.set('Content-Type','image/png');
+    headers.set('Cache-Control','private, no-store');
+    headers.set('X-Content-Type-Options','nosniff');
+    headers.set('Content-Length',String(bytes.byteLength));
+    return new Response(bytes,{status:200,headers});
+  }catch(error){
+    console.error('IMAGE_READ_ERROR',error?.name||'Error');
+    return json({error:'Could not load this image.'},503,cors);
   }
 }
 
