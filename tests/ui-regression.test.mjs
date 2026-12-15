@@ -450,3 +450,11 @@ test('mobile Floating Glass drawer overrides legacy full-width important rules',
   assert.match(mobile, /@media\(max-width:380px\)/);
   assert.match(mobile, /overflow-y:auto!important/);
 });
+
+
+test('generated images are excluded from accent-driven brand logo filters', () => {
+  const app = read('app.js');
+  const theme = read('ecosystem-theme.js');
+  assert.match(app, /img\.dataset\.preserveImageColors\s*=\s*'true'/);
+  assert.match(theme, /img\[alt\*="Redlighte"\]:not\(\[data-preserve-image-colors\]\)/);
+});
