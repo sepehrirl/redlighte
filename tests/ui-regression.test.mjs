@@ -65,7 +65,7 @@ test('AI composer morphs into the sent message with reduced-motion support', () 
   assert.ok(css.includes('.send-morph-overlay'));
   assert.ok(css.includes('.composer-send-preview'));
   assert.ok(html.includes('home-composer.css?v=20261215-send-morph-1'));
-  assert.ok(sw.includes('redlighte-shell-v18'));
+  assert.ok(sw.includes('redlighte-shell-v19'));
   assert.ok(sw.includes('home-composer.css?v=20261215-send-morph-1'));
   assert.doesNotThrow(() => new vm.Script(source));
 });
@@ -87,11 +87,11 @@ test('PWA caches point at the repaired AI and shared UI assets', () => {
   assert.ok(html.includes('glisse-theme.css?v=20261203-appearance-1'));
   assert.ok(html.includes('/styles.css?v=20261203-unified-theme-1'));
   assert.ok(sw.includes('/styles.css?v=20261203-unified-theme-1'));
-  assert.ok(html.includes('/app.js?v=20261215-send-morph-1'));
+  assert.ok(html.includes('/app.js?v=20261215-send-morph-2'));
   assert.ok(html.includes('/image-generation.css?v=20261215-image-experience-1'));
   assert.ok(sw.includes('/image-generation.css?v=20261215-image-experience-1'));
-  assert.ok(sw.includes('redlighte-shell-v18'));
-  assert.ok(sw.includes('/app.js?v=20261215-send-morph-1'));
+  assert.ok(sw.includes('redlighte-shell-v19'));
+  assert.ok(sw.includes('/app.js?v=20261215-send-morph-2'));
   assert.ok(sw.includes('/ecosystem-theme.js?v=4'));
   assert.ok(sw.includes('/voice-input.js?v=20261207-voice-2'));
   assert.ok(sw.includes('/voice-input-core.mjs?v=20261207-voice-2'));
@@ -474,4 +474,17 @@ test('generated images are excluded from accent-driven brand logo filters', () =
   const theme = read('ecosystem-theme.js');
   assert.match(app, /img\.dataset\.preserveImageColors\s*=\s*'true'/);
   assert.match(theme, /img\[alt\*="Redlighte"\]:not\(\[data-preserve-image-colors\]\)/);
+});
+
+
+test('AI composer morph is wired for both button and keyboard submission', () => {
+  const source = read('app.js');
+  assert.match(source, /form\.addEventListener\('submit',e=>\{e\.preventDefault\(\);sendMessage\(input\.value,false,form\)\}\)/);
+  assert.match(source, /button\.addEventListener\('click',e=>\{e\.preventDefault\(\);form\.requestSubmit\(\)\}\)/);
+});
+
+test('AI composer morph uses a longer, smooth motion curve', () => {
+  const source = read('app.js');
+  assert.match(source, /duration:8[0-9]{2}/);
+  assert.match(source, /cubic-bezier\(\.16,1,\.3,1\)/);
 });
