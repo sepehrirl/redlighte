@@ -150,3 +150,13 @@ test('routes explicit image requests even when the text classifier incorrectly s
   const env = { AI: { run: async () => ({ response: '{"intent":"chat"}' }) } };
   assert.deepEqual(await detectImageRequest(env, message), { prompt: message });
 });
+
+
+test('main chat exposes an animated image-generation state and a download control', () => {
+  const app = readFileSync(new URL('../app.js', import.meta.url), 'utf8');
+  const styles = readFileSync(new URL('../image-generation.css', import.meta.url), 'utf8');
+  assert.match(app, /showImageGenerationPending/);
+  assert.match(app, /download/);
+  assert.match(styles, /redlighte-image-gen/);
+  assert.match(styles, /prefers-reduced-motion/);
+});
