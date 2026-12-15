@@ -38,6 +38,10 @@
       {
         "name": "CONVERSATIONS",
         "class_name": "ConversationContextDurableObject"
+      },
+      {
+        "name": "IMAGE_STORAGE",
+        "class_name": "ImageStorageDurableObject"
       }
     ]
   },
@@ -78,6 +82,12 @@
       "deleted_classes": [
         "DownloaderQueueDurableObject"
       ]
+    },
+    {
+      "tag": "v7-image-storage",
+      "new_sqlite_classes": [
+        "ImageStorageDurableObject"
+      ]
     }
   ],
   "assets": {
@@ -90,12 +100,6 @@
     ],
     "not_found_handling": "single-page-application"
   },
-  "r2_buckets": [
-    {
-      "binding": "IMAGE_BUCKET",
-      "bucket_name": "redlighte-generated-images"
-    }
-  ],
   "d1_databases": [
     {
       "binding": "MESSENGER_DB",

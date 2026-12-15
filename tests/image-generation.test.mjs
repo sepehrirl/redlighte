@@ -116,7 +116,9 @@ test('image quota is isolated by immutable account id', async () => {
 test('image generation storage is bound to the Worker and has an ownership-aware D1 ledger', () => {
   const config = JSON.parse(readFileSync(new URL('../wrangler.jsonc', import.meta.url), 'utf8'));
   const sql = readFileSync(new URL('../migrations/messenger/0007_image_generation.sql', import.meta.url), 'utf8');
-  assert.ok(config.r2_buckets?.some(binding => binding.binding === 'IMAGE_BUCKET' && binding.bucket_name === 'redlighte-generated-images'));
+  assert.ok(config.durable_objects?.bindings?.some(binding => binding.name === 'IMAGE_STORAGE' && binding.class_name === 'ImageStorageDurableObject'));
+  assert.ok(config.migrations?.some(migration => migration.tag === 'v7-image-storage' && migration.new_sqlite_classes?.includes('ImageStorageDurableObject')));
+  assert.equal(config.r2_buckets, undefined);
   assert.match(sql, /CREATE TABLE IF NOT EXISTS image_generation_usage/);
   assert.match(sql, /user_id TEXT NOT NULL/);
   assert.match(sql, /status IN \('reserved', 'completed', 'refunded'\)/);
