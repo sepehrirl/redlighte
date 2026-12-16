@@ -31,11 +31,14 @@
       if(next)params.set('next',next);
       const age=form.querySelector('[name="ageConfirmed"]');
       const privacy=form.querySelector('[name="privacyAcknowledged"]');
-      if(age&&privacy){
+      const terms=form.querySelector('[name="termsAccepted"]');
+      if(age&&privacy&&terms){
         if(!age.checked){age.focus();age.reportValidity();return;}
         if(!privacy.checked){privacy.focus();privacy.reportValidity();return;}
+        if(!terms.checked){terms.focus();terms.reportValidity();return;}
         params.set('ageConfirmed','1');
         params.set('privacyAcknowledged','1');
+        params.set('termsAccepted','1');
       }
       location.href='/api/auth/google?'+params.toString();
     });

@@ -9,6 +9,9 @@ const authUi = read('../account/auth-ui.js');
 const account = read('../account/index.html');
 const privacy = read('../privacy/index.html');
 const privacyFa = read('../fa/privacy/index.html');
+const terms = read('../terms/index.html');
+const termsFa = read('../fa/terms/index.html');
+const googleLogin = read('../google-login.js');
 
 test('password signup requires age attestation and privacy notice acknowledgement', () => {
   assert.match(core, /body\?\.ageConfirmed===true/);
@@ -51,4 +54,28 @@ test('public privacy notices explain data handling, user rights, and child safeg
     assert.match(page, /Cloudflare|GitHub/);
     assert.match(page, /retention|نگهداری/i);
   }
+});
+
+test('public Terms of Service are available in English and Persian', () => {
+  for (const page of [terms, termsFa]) {
+    assert.match(page, /Terms of Service|شرایط استفاده/);
+    assert.match(page, /15 years|۱۵ سال/);
+    assert.match(page, /AI|هوش مصنوعی/);
+    assert.match(page, /Privacy Notice|سیاست حریم خصوصی/);
+    assert.match(page, /applicable law|قانون/);
+  }
+});
+
+test('password and Google signup require and record Terms acceptance', () => {
+  assert.match(authUi, /name="termsAccepted"/);
+  assert.match(authUi, /termsUrl/);
+  assert.match(authUi, /termsAccepted:f\.get\('termsAccepted'\)==='yes'/);
+  assert.match(core, /body\?\.termsAccepted===true/);
+  assert.match(core, /termsVersion:'2026-12-17'/);
+  assert.match(googleLogin, /name="termsAccepted"/);
+  assert.match(googleLogin, /params\.set\('termsAccepted','1'\)/);
+  assert.match(google, /termsAccepted:url\.searchParams\.get\('termsAccepted'\)==='1'/);
+  assert.match(google, /statePayload\.termsAccepted!==true/);
+  assert.match(google, /body\?\.termsAccepted!==true/);
+  assert.match(google, /termsVersion:'2026-12-17'/);
 });

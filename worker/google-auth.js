@@ -33,7 +33,7 @@ async function startGoogle(request,env){
   const nonce=randomToken(32);
   const codeVerifier=randomToken(32);
   const codeChallenge=base64url(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(codeVerifier))));
-  const returnTo=safeReturnTo(url.searchParams.get('next'));const statePayload=await signPayload({state,nonce,codeVerifier,returnTo,ageConfirmed:url.searchParams.get('ageConfirmed')==='1',privacyAcknowledged:url.searchParams.get('privacyAcknowledged')==='1',exp:Date.now()+600000},env.AUTH_SECRET);
+  const returnTo=safeReturnTo(url.searchParams.get('next'));const statePayload=await signPayload({state,nonce,codeVerifier,returnTo,ageConfirmed:url.searchParams.get('ageConfirmed')==='1',privacyAcknowledged:url.searchParams.get('privacyAcknowledged')==='1',termsAccepted:url.searchParams.get('termsAccepted')==='1',exp:Date.now()+600000},env.AUTH_SECRET);
   const googleUrl=new URL(GOOGLE_AUTH);
   googleUrl.searchParams.set('client_id',env.GOOGLE_CLIENT_ID);
   googleUrl.searchParams.set('redirect_uri',redirectUri);
@@ -74,13 +74,13 @@ async function googleCallback(request,env){
     const session=await makeSessionCookie(url,env,user);
     return redirectWithCookies(url,returnTo,[clearState,session]);
   }
-  if(statePayload.ageConfirmed!==true||statePayload.privacyAcknowledged!==true)return redirectWithCookies(url,accountAuthPath(returnTo,'signup_required'),[clearState,clearCookie(PENDING_COOKIE)]);
+  if(statePayload.ageConfirmed!==true||statePayload.privacyAcknowledged!==true||statePayload.termsAccepted!==true)return redirectWithCookies(url,accountAuthPath(returnTo,'signup_required'),[clearState,clearCookie(PENDING_COOKIE)]);
   const emailLocalPart=identity.email.split('@')[0]||'google';
   const name=emailLocalPart.slice(0,80);
   const username=await uniqueUsername(env,emailLocalPart);
   const id=crypto.randomUUID();
   const linkedAt=new Date().toISOString();
-  const acceptedAt=new Date().toISOString();const data={user:{id,name,username,email:identity.email,authProviders:{google:{sub:identity.sub,email:identity.email,emailVerified:true,linkedAt,picture:identity.picture||''}}},legal:{privacyNoticeVersion:'2026-12-17',privacyNoticeAcknowledgedAt:acceptedAt,ageMinimum:15,ageConfirmedAt:acceptedAt},settings:{theme:'dark',accent:'#ff3045'},chats:[]};
+  const acceptedAt=new Date().toISOString();const data={user:{id,name,username,email:identity.email,authProviders:{google:{sub:identity.sub,email:identity.email,emailVerified:true,linkedAt,picture:identity.picture||''}}},legal:{privacyNoticeVersion:'2026-12-17',privacyNoticeAcknowledgedAt:acceptedAt,termsVersion:'2026-12-17',termsAcceptedAt:acceptedAt,ageMinimum:15,ageConfirmedAt:acceptedAt},settings:{theme:'dark',accent:'#ff3045'},chats:[]};
   await githubWrite(env,`users/${username}/data.json`,data,null,'Create Google account');
   await githubWrite(env,`google-accounts/${await hashKey(identity.sub)}.json`,{username,userId:id,linkedAt},null,'Create Google account mapping');
   const session=await makeSessionCookie(url,env,data.user);
@@ -92,7 +92,7 @@ function accountAuthPath(returnTo,error=null,pending=false){const query=new URLS
 async function completeGoogle(request,env,cors){
   const body=await request.json().catch(()=>({}));
   const mode=body?.mode==='link'?'link':'create';
-  if(mode==='create'&&(body?.ageConfirmed!==true||body?.privacyAcknowledged!==true))return json({error:'Age confirmation and privacy notice acknowledgement are required.'},400,cors);
+  if(mode==='create'&&(body?.ageConfirmed!==true||body?.privacyAcknowledged!==true||body?.termsAccepted!==true))return json({error:'Age confirmation and privacy notice acknowledgement are required.'},400,cors);
   const raw=readCookie(request,PENDING_COOKIE);
   const pending=raw?await verifyPayload(raw,env.AUTH_SECRET):null;
   if(!pending||pending.exp<Date.now())return json({error:'Google verification has expired. Please try again.'},401,cors);
@@ -117,7 +117,7 @@ async function completeGoogle(request,env,cors){
   }
   const username=await uniqueUsername(env,pending.name);
   const id=crypto.randomUUID();
-  const acceptedAt=new Date().toISOString();const data={user:{id,name:pending.name,username,authProviders:{google:{sub:pending.sub,email:pending.email,emailVerified:true,linkedAt:new Date().toISOString(),picture:pending.picture||''}}},legal:{privacyNoticeVersion:'2026-12-17',privacyNoticeAcknowledgedAt:acceptedAt,ageMinimum:15,ageConfirmedAt:acceptedAt},settings:{theme:'dark',accent:'#ff3045'},chats:[]};
+  const acceptedAt=new Date().toISOString();const data={user:{id,name:pending.name,username,authProviders:{google:{sub:pending.sub,email:pending.email,emailVerified:true,linkedAt:new Date().toISOString(),picture:pending.picture||''}}},legal:{privacyNoticeVersion:'2026-12-17',privacyNoticeAcknowledgedAt:acceptedAt,termsVersion:'2026-12-17',termsAcceptedAt:acceptedAt,ageMinimum:15,ageConfirmedAt:acceptedAt},settings:{theme:'dark',accent:'#ff3045'},chats:[]};
   await githubWrite(env,`users/${username}/data.json`,data,null,'Create Google account');
   await githubWrite(env,mappingPath,{username,userId:id,linkedAt:new Date().toISOString()},null,'Create Google account mapping');
   const sessionCookie=await makeSessionCookie(new URL(request.url),env,data.user);
