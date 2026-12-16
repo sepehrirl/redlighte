@@ -81,6 +81,28 @@ test('password and Google signup require and record Terms acceptance', () => {
 });
 
 
+test('privacy notices disclose identified third-party providers and the main data flows', () => {
+  for (const page of [privacy, privacyFa]) {
+    assert.match(page, /Cloudflare Workers AI/);
+    assert.match(page, /Google Fonts/);
+    assert.match(page, /GitHub/);
+    assert.match(page, /YouTube/);
+    assert.match(page, /The Verge|ناشران منابع خبری/);
+    assert.match(page, /STUN/);
+  }
+});
+
+test('public Cookie Policies disclose external browser resources and embedded media in both languages', () => {
+  const cookies = read('../cookies/index.html');
+  const cookiesFa = read('../fa/cookies/index.html');
+  for (const page of [cookies, cookiesFa]) {
+    assert.match(page, /Google Fonts/);
+    assert.match(page, /YouTube/);
+    assert.match(page, /STUN/);
+    assert.match(page, /external|خارجی/i);
+  }
+});
+
 test('public Cookie Policies describe essential cookies and browser storage in both languages', () => {
   const cookies = read('../cookies/index.html');
   const cookiesFa = read('../fa/cookies/index.html');
