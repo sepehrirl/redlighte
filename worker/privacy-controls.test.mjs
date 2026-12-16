@@ -16,7 +16,7 @@ const googleLogin = read('../google-login.js');
 test('password signup requires age attestation and privacy notice acknowledgement', () => {
   assert.match(core, /body\?\.ageConfirmed===true/);
   assert.match(core, /body\?\.privacyAcknowledged===true/);
-  assert.match(core, /privacyNoticeVersion:'2026-12-17'/);
+  assert.ok(core.includes("privacyNoticeVersion:'2026-12-17.1'"));
   assert.match(authUi, /name="ageConfirmed"/);
   assert.match(authUi, /name="privacyAcknowledged"/);
 });
@@ -25,7 +25,7 @@ test('Google-created accounts cannot bypass the age and privacy signup gate', ()
   assert.match(google, /ageConfirmed:url\.searchParams\.get\('ageConfirmed'\)==='1'/);
   assert.match(google, /privacyAcknowledged:url\.searchParams\.get\('privacyAcknowledged'\)==='1'/);
   assert.match(google, /signup_required/);
-  assert.match(google, /privacyNoticeVersion:'2026-12-17'/);
+  assert.ok(google.includes("privacyNoticeVersion:'2026-12-17.1'"));
 });
 
 test('authentication does not collect device telemetry on signup, login, or session checks', () => {
@@ -80,6 +80,28 @@ test('password and Google signup require and record Terms acceptance', () => {
   assert.match(google, /termsVersion:'2026-12-17'/);
 });
 
+
+test('privacy notices disclose identified third-party providers and the main data flows', () => {
+  for (const page of [privacy, privacyFa]) {
+    assert.match(page, /Cloudflare Workers AI/);
+    assert.match(page, /Google Fonts/);
+    assert.match(page, /GitHub/);
+    assert.match(page, /YouTube/);
+    assert.match(page, /The Verge|ناشران منابع خبری/);
+    assert.match(page, /STUN/);
+  }
+});
+
+test('public Cookie Policies disclose external browser resources and embedded media in both languages', () => {
+  const cookies = read('../cookies/index.html');
+  const cookiesFa = read('../fa/cookies/index.html');
+  for (const page of [cookies, cookiesFa]) {
+    assert.match(page, /Google Fonts/);
+    assert.match(page, /YouTube/);
+    assert.match(page, /STUN/);
+    assert.match(page, /external|خارجی/i);
+  }
+});
 
 test('public Cookie Policies describe essential cookies and browser storage in both languages', () => {
   const cookies = read('../cookies/index.html');
