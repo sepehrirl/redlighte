@@ -30,11 +30,18 @@ test('authentication does not collect device telemetry on signup, login, or sess
 });
 
 test('account deletion request is authenticated, rate limited, and stored separately', () => {
-  assert.match(core, /deletion-requests\/\$\{session\.id\}\.json/);
+  assert.match(core, /privacy_deletion_requests/);
+  assert.match(core, /env\.MESSENGER_DB\.prepare/);
   assert.match(core, /consumeRateLimit\(env,\`account-deletion:/);
   assert.match(core, /route==='/api\/account\/deletion-request'/);
   assert.match(account, /api\/account\/deletion-request/);
   assert.match(account, /id="requestAccountDeletion"/);
+});
+
+test('privacy deletion request table has constrained statuses and an account-scoped key', () => {
+  const migration = read('../migrations/messenger/0008_privacy_deletion_requests.sql');
+  assert.match(migration, /account_id TEXT PRIMARY KEY/);
+  assert.match(migration, /CHECK\(status IN \('pending', 'completed', 'rejected'\)\)/);
 });
 
 test('public privacy notices explain data handling, user rights, and child safeguards', () => {
