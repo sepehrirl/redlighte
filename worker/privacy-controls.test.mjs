@@ -9,6 +9,8 @@ const authUi = read('../account/auth-ui.js');
 const account = read('../account/index.html');
 const privacy = read('../privacy/index.html');
 const privacyFa = read('../fa/privacy/index.html');
+const terms = read('../terms/index.html');
+const termsFa = read('../fa/terms/index.html');
 
 test('password signup requires age attestation and privacy notice acknowledgement', () => {
   assert.match(core, /body\?\.ageConfirmed===true/);
