@@ -212,7 +212,7 @@ Redlighte has a custom session-based authentication system.
 - Persistent authenticated sessions
 - Account settings
 - Chat synchronization
-- Device-input logging for authenticated accounts
+- Account-level device telemetry is no longer collected during signup, login or session checks (legacy device logs may remain pending review)
 - Google authentication and Google-account linking
 
 ### Passwords & sessions

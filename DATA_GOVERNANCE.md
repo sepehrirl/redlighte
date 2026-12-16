@@ -73,3 +73,15 @@ Any new data category or collection behavior should have:
 4. defined retention and deletion behavior;
 5. authorization and security tests;
 6. an update to this document and relevant user-facing disclosures where required.
+
+
+## 10. Privacy baseline implemented on 2026-12-17
+
+- Public privacy notices are published at `/privacy/` and `/fa/privacy/` (version `2026-12-17`).
+- Password and Google account creation require a 15+ self-attestation and a privacy-notice acknowledgement. The account stores the notice version and acknowledgement timestamp; it does not store a date of birth.
+- Google OAuth may still sign in an already-linked account without repeating signup acknowledgements. A new Google identity cannot create an account unless the signup confirmations were included in the signed OAuth state.
+- Per-user device-input logging was removed from signup, login and authenticated session checks. Existing `device-input/` records are not automatically deleted by this change and need a separate retention/deletion review.
+- Authenticated users can submit a deletion request. The request is stored in the Messenger D1 database in the account-scoped `privacy_deletion_requests` table with a pending status, outside Git commit history. This is a request-intake workflow, not an automatic deletion engine; cross-product records, backups and external mappings still require an audited deletion procedure. Apply migration `0008_privacy_deletion_requests.sql` before enabling the endpoint.
+- The signup privacy checkbox is an acknowledgement of the notice, not a blanket consent or a substitute for documenting the lawful basis of each processing activity.
+- The 15+ age gate is self-declared and is not independent age verification. A verified parental-consent workflow is not implemented; under-15 signup is therefore blocked.
+- Before claiming full legal compliance, the operator must confirm the formal legal entity, jurisdiction, contact details, lawful bases, subprocessors/contracts, international transfer safeguards, retention schedule and the deletion procedure for all connected stores.

@@ -107,8 +107,12 @@ jobs:
           node --check /tmp/account-inline.js
       - name: Test Room Durable Object membership access
         run: node --experimental-default-type=module --test worker/room.test.mjs
-      - name: Test persistent authentication security controls
-        run: node --experimental-default-type=module --test worker/security-store.test.mjs worker/auth-security.test.mjs
+      - name: Test persistent authentication storage
+        run: node --experimental-default-type=module --test worker/security-store.test.mjs
+      - name: Test authentication security controls
+        run: node --experimental-default-type=module --test worker/auth-security.test.mjs
+      - name: Test privacy and child-safety controls
+        run: node --experimental-default-type=module --test worker/privacy-controls.test.mjs
       - name: Validate Messenger security migration
         run: |
           node <<'NODE'

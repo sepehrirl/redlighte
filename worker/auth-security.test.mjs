@@ -45,11 +45,8 @@ test('login, signup, chat and speech throttles use persistent D1 storage', () =>
   assert.doesNotMatch(core, /speechRequestWindows/);
 });
 
-test('device logs have a bounded retention window and bounded user-agent values', () => {
-  assert.match(core, /data\.logs=data\.logs\.slice\(-100\)/);
-  assert.match(core, /userAgent:ua\.slice\(0,512\)/);
-  assert.match(core, /ipHash:await sign\(/);
-  assert.doesNotMatch(core, /ip:request\.headers\.get\('CF-Connecting-IP'\)/);
+test('authentication no longer collects per-user device telemetry', () => {
+  assert.doesNotMatch(core, /await logDeviceInput\(/);
 });
 
 test('sensitive account mutations reject untrusted browser origins', () => {

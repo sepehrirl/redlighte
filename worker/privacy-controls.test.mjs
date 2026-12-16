@@ -1,0 +1,54 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+
+const read = path => fs.readFileSync(new URL(path, import.meta.url), 'utf8');
+const core = read('./index-core.js');
+const google = read('./google-auth.js');
+const authUi = read('../account/auth-ui.js');
+const account = read('../account/index.html');
+const privacy = read('../privacy/index.html');
+const privacyFa = read('../fa/privacy/index.html');
+
+test('password signup requires age attestation and privacy notice acknowledgement', () => {
+  assert.match(core, /body\?\.ageConfirmed===true/);
+  assert.match(core, /body\?\.privacyAcknowledged===true/);
+  assert.match(core, /privacyNoticeVersion:'2026-12-17'/);
+  assert.match(authUi, /name="ageConfirmed"/);
+  assert.match(authUi, /name="privacyAcknowledged"/);
+});
+
+test('Google-created accounts cannot bypass the age and privacy signup gate', () => {
+  assert.match(google, /ageConfirmed:url\.searchParams\.get\('ageConfirmed'\)==='1'/);
+  assert.match(google, /privacyAcknowledged:url\.searchParams\.get\('privacyAcknowledged'\)==='1'/);
+  assert.match(google, /signup_required/);
+  assert.match(google, /privacyNoticeVersion:'2026-12-17'/);
+});
+
+test('authentication does not collect device telemetry on signup, login, or session checks', () => {
+  assert.doesNotMatch(core, /await logDeviceInput\(/);
+});
+
+test('account deletion request is authenticated, rate limited, and stored separately', () => {
+  assert.match(core, /privacy_deletion_requests/);
+  assert.match(core, /env\.MESSENGER_DB\.prepare/);
+  assert.match(core, /consumeRateLimit\(env,`account-deletion:/);
+  assert.ok(core.includes("route==='/api/account/deletion-request'"));
+  assert.match(account, /api\/account\/deletion-request/);
+  assert.match(account, /id="requestAccountDeletion"/);
+});
+
+test('privacy deletion request table has constrained statuses and an account-scoped key', () => {
+  const migration = read('../migrations/messenger/0008_privacy_deletion_requests.sql');
+  assert.match(migration, /account_id TEXT PRIMARY KEY/);
+  assert.match(migration, /CHECK\(status IN \('pending', 'completed', 'rejected'\)\)/);
+});
+
+test('public privacy notices explain data handling, user rights, and child safeguards', () => {
+  for (const page of [privacy, privacyFa]) {
+    assert.match(page, /children|Children|کودک|زیر ۱۵ سال/i);
+    assert.match(page, /deletion|delete|حذف/i);
+    assert.match(page, /Cloudflare|GitHub/);
+    assert.match(page, /retention|نگهداری/i);
+  }
+});
