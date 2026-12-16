@@ -33,7 +33,7 @@ test('account deletion request is authenticated, rate limited, and stored separa
   assert.match(core, /privacy_deletion_requests/);
   assert.match(core, /env\.MESSENGER_DB\.prepare/);
   assert.match(core, /consumeRateLimit\(env,`account-deletion:/);
-  assert.match(core, /route==='/api\/account\/deletion-request'/);
+  assert.ok(core.includes("route==='/api/account/deletion-request'"));
   assert.match(account, /api\/account\/deletion-request/);
   assert.match(account, /id="requestAccountDeletion"/);
 });
