@@ -1,0 +1,47 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+
+const read = path => fs.readFileSync(new URL(path, import.meta.url), 'utf8');
+const core = read('./index-core.js');
+const google = read('./google-auth.js');
+const authUi = read('../account/auth-ui.js');
+const account = read('../account/index.html');
+const privacy = read('../privacy/index.html');
+const privacyFa = read('../fa/privacy/index.html');
+
+test('password signup requires age attestation and privacy notice acknowledgement', () => {
+  assert.match(core, /body\?\.ageConfirmed===true/);
+  assert.match(core, /body\?\.privacyAcknowledged===true/);
+  assert.match(core, /privacyNoticeVersion:'2026-12-17'/);
+  assert.match(authUi, /name="ageConfirmed"/);
+  assert.match(authUi, /name="privacyAcknowledged"/);
+});
+
+test('Google-created accounts cannot bypass the age and privacy signup gate', () => {
+  assert.match(google, /ageConfirmed: url\.searchParams\.get\('ageConfirmed'\)==='1'/);
+  assert.match(google, /privacyAcknowledged: url\.searchParams\.get\('privacyAcknowledged'\)==='1'/);
+  assert.match(google, /signup_required/);
+  assert.match(google, /privacyNoticeVersion:'2026-12-17'/);
+});
+
+test('authentication does not collect device telemetry on signup, login, or session checks', () => {
+  assert.doesNotMatch(core, /await logDeviceInput\(/);
+});
+
+test('account deletion request is authenticated, rate limited, and stored separately', () => {
+  assert.match(core, /deletion-requests\/\$\{session\.id\}\.json/);
+  assert.match(core, /consumeRateLimit\(env,\`account-deletion:/);
+  assert.match(core, /route==='/api\/account\/deletion-request'/);
+  assert.match(account, /api\/account\/deletion-request/);
+  assert.match(account, /id="requestAccountDeletion"/);
+});
+
+test('public privacy notices explain data handling, user rights, and child safeguards', () => {
+  for (const page of [privacy, privacyFa]) {
+    assert.match(page, /children|Children|کودک|زیر ۱۵ سال/i);
+    assert.match(page, /deletion|delete|حذف/i);
+    assert.match(page, /Cloudflare|GitHub/);
+    assert.match(page, /retention|نگهداری/i);
+  }
+});
