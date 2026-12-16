@@ -27,7 +27,16 @@
     button.querySelector('span').textContent=labels[lang]||labels.en;
     button.addEventListener('click',()=>{
       const next=new URLSearchParams(location.search).get('next');
-      location.href='/api/auth/google'+(next?'?next='+encodeURIComponent(next):'');
+      const params=new URLSearchParams();
+      if(next)params.set('next',next);
+      const age=form.querySelector('[name="ageConfirmed"]');
+      const privacy=form.querySelector('[name="privacyAcknowledged"]');
+      if(age&&privacy){
+        if(!form.reportValidity())return;
+        params.set('ageConfirmed','1');
+        params.set('privacyAcknowledged','1');
+      }
+      location.href='/api/auth/google?'+params.toString();
     });
     wrap.append(divider,button);
     submit.insertAdjacentElement('afterend',wrap);
