@@ -32,7 +32,8 @@
       const age=form.querySelector('[name="ageConfirmed"]');
       const privacy=form.querySelector('[name="privacyAcknowledged"]');
       if(age&&privacy){
-        if(!form.reportValidity())return;
+        if(!age.checked){age.focus();age.reportValidity();return;}
+        if(!privacy.checked){privacy.focus();privacy.reportValidity();return;}
         params.set('ageConfirmed','1');
         params.set('privacyAcknowledged','1');
       }
