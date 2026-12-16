@@ -85,3 +85,34 @@ Any new data category or collection behavior should have:
 - The signup privacy checkbox is an acknowledgement of the notice, not a blanket consent or a substitute for documenting the lawful basis of each processing activity.
 - The 15+ age gate is self-declared and is not independent age verification. A verified parental-consent workflow is not implemented; under-15 signup is therefore blocked.
 - Before claiming full legal compliance, the operator must confirm the formal legal entity, jurisdiction, contact details, lawful bases, subprocessors/contracts, international transfer safeguards, retention schedule and the deletion procedure for all connected stores.
+
+
+## 11. Third-party integration inventory (source review, 2026-12-17)
+
+This inventory records integrations found in the reviewed application source. It is not a packet-level production traffic audit and does not verify provider-side retention, contractual roles, data residency, or every browser cookie.
+
+| Provider / integration | Trigger and direction | Data visible to provider based on implementation |
+| --- | --- | --- |
+| Cloudflare Workers / platform storage | Every hosted request; server-side D1, Durable Objects and platform services | Connection and request/security metadata. Product records are stored in Cloudflare-managed resources. |
+| Cloudflare Workers AI | Chat, image intent routing, image generation, speech transcription, and Articles generation; Worker-to-platform | Chat messages and model context supplied by the Worker; audio bytes for transcription; image prompts; and news source text used for article drafting. |
+| GitHub API / private `redlighte-data` repository | Authenticated account and feature operations; Worker-to-GitHub server-side | Account records and feature data written/read by the Worker, including profile, settings, conversations, memory/profile records, Google mappings and feature-specific data. |
+| Google OAuth / OpenID | Only when a user chooses Google sign-in or account linking | Google receives the OAuth request and redirect flow. Redlighte receives Google subject ID, email, email verification status, and name/profile image when present. |
+| Google Fonts | Browser loads `ecosystem-font.css` on applicable pages | Browser request for font stylesheet/font files; ordinary connection metadata such as IP and request headers. |
+| Google STUN | Browser uses WebRTC Live Share in Room | ICE connectivity checks and network-address information needed to establish peer connectivity. |
+| Cloudflare STUN | Browser uses WebRTC Live Share in Room | ICE connectivity checks and network-address information needed to establish peer connectivity. |
+| YouTube | A YouTube URL is loaded in Room | Browser request for embedded video and subsequent video interaction; provider may use its own cookies/storage. |
+| External Room websites/media | A Room participant loads an external URL | Browser connects directly to the selected host, which may receive IP/request metadata and apply its own cookies/storage. |
+| News publishers | Scheduled Worker fetches RSS feeds and selected article pages | Publisher sees server-side Worker request metadata. Feed/article text is retrieved server-side and may be sent to Cloudflare Workers AI for drafting; the feed-fetch operation does not directly send the visitor's browser IP. |
+
+### Identified news sources
+
+The current Articles autopublisher source defines feeds for The Verge, Ars Technica, TechCrunch, WIRED, Engadget, MIT Technology Review, OpenAI News, Google AI, Hugging Face and Apple Newsroom. The Worker also fetches selected article pages from those source hosts.
+
+### Important boundaries and open verification
+
+- Voice recording is captured in the browser, uploaded to Redlighte's same-origin transcription endpoint, then processed through Cloudflare Workers AI; the source reviewed does not show a direct browser-to-third-party speech API call.
+- Chat prompts, supplied conversation messages and the context assembled by the Worker may be sent to Cloudflare Workers AI. The exact context depends on the enabled features and request.
+- Google Fonts, STUN and YouTube are browser-side connections; their providers may receive browser/network metadata. Their cookie/storage behavior requires runtime browser testing and provider documentation.
+- Room can load external website URLs in an iframe and external media URLs in a media element. Those hosts are not controlled by Redlighte.
+- No Redlighte analytics or advertising SDK/cookie was identified in the reviewed files. This is not proof that no third-party analytics request exists in production; verify with browser network capture.
+- Confirm provider terms, data processing agreements, region, retention, transfer safeguards and exact platform logging settings with the service operator before making legal compliance claims.
