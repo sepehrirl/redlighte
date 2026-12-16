@@ -79,3 +79,18 @@ test('password and Google signup require and record Terms acceptance', () => {
   assert.match(google, /body\?\.termsAccepted!==true/);
   assert.match(google, /termsVersion:'2026-12-17'/);
 });
+
+
+test('public Cookie Policies describe essential cookies and browser storage in both languages', () => {
+  const cookies = read('../cookies/index.html');
+  const cookiesFa = read('../fa/cookies/index.html');
+  for (const page of [cookies, cookiesFa]) {
+    assert.match(page, /redlighte_session/);
+    assert.match(page, /redlighte_google_state/);
+    assert.match(page, /localStorage/);
+    assert.match(page, /analytics|تحلیلی/i);
+    assert.match(page, /Privacy Notice|سیاست حریم خصوصی/);
+  }
+  assert.match(privacy, /href="\/cookies\//);
+  assert.match(privacyFa, /href="\/fa\/cookies\//);
+});
