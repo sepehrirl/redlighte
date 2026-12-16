@@ -19,8 +19,8 @@ test('password signup requires age attestation and privacy notice acknowledgemen
 });
 
 test('Google-created accounts cannot bypass the age and privacy signup gate', () => {
-  assert.match(google, /ageConfirmed: url\.searchParams\.get\('ageConfirmed'\)==='1'/);
-  assert.match(google, /privacyAcknowledged: url\.searchParams\.get\('privacyAcknowledged'\)==='1'/);
+  assert.match(google, /ageConfirmed:url\.searchParams\.get\('ageConfirmed'\)==='1'/);
+  assert.match(google, /privacyAcknowledged:url\.searchParams\.get\('privacyAcknowledged'\)==='1'/);
   assert.match(google, /signup_required/);
   assert.match(google, /privacyNoticeVersion:'2026-12-17'/);
 });
