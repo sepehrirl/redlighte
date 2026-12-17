@@ -25,7 +25,14 @@ export function createAccountDeletionManifest({
     'Historical usernames and prior Presence object IDs are not available to this manifest.',
     'Shared Messenger conversations require a retention decision for authored messages and membership removal.',
   ];
-  const aiInput = Array.isArray(savedChats) ? savedChats : [];\n  const messengerInput = Array.isArray(messengerConversations) ? messengerConversations : [];\n  const imageInput = Array.isArray(imageObjects) ? imageObjects : [];\n  const roomInput = Array.isArray(ownedRooms) ? ownedRooms : [];\n  const invitationInput = Array.isArray(presenceInvitations) ? presenceInvitations : [];\n  const maxCandidates = 500;\n  if ([aiInput, messengerInput, imageInput, roomInput, invitationInput].some(items => items.length > maxCandidates)) blockers.push('One or more candidate lists reached the 500-item preview cap and need paginated inventory.');\n  const ai = uniqueBy((aiInput.slice(0, maxCandidates)
+  const aiInput = Array.isArray(savedChats) ? savedChats : [];
+  const messengerInput = Array.isArray(messengerConversations) ? messengerConversations : [];
+  const imageInput = Array.isArray(imageObjects) ? imageObjects : [];
+  const roomInput = Array.isArray(ownedRooms) ? ownedRooms : [];
+  const invitationInput = Array.isArray(presenceInvitations) ? presenceInvitations : [];
+  const maxCandidates = 500;
+  if ([aiInput, messengerInput, imageInput, roomInput, invitationInput].some(items => items.length > maxCandidates)) blockers.push('One or more candidate lists reached the 500-item preview cap and need paginated inventory.');
+  const ai = uniqueBy((aiInput.slice(0, maxCandidates)
     .map(chat => {
       const id = ['id', 'conversation_id', 'conversationId'].map(key => chat?.[key]).find(validId);
       return id ? { id, objectName: accountId + ':' + id, scope: 'account-exclusive', source: 'github-account-chat-index' } : null;
