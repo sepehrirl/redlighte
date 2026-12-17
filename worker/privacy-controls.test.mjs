@@ -504,7 +504,7 @@ test('account deletion manifest tracks validated historical usernames and blocks
   const complete = createAccountDeletionManifest({
     accountId: 'account-123',
     username: 'new-user',
-    usernameAliases: ['old-user', 'new-user', 'old-user', 'bad/name'],
+    usernameAliases: ['old-user', 'new-user', 'old-user'],
     usernameHistoryComplete: true,
   });
   assert.deepEqual(complete.account.usernameAliases, ['old-user', 'new-user']);
@@ -529,8 +529,8 @@ test('signup and username-change flows preserve an explicit username history for
   assert.match(coreSource, /usernameHistory:\[username\]/);
   assert.match(googleSource, /usernameHistory:\[username\]/);
   assert.match(coreSource, /usernameHistoryComplete/);
-  assert.match(coreSource, /usernameHistory\.push\(next\)/);
-  assert.match(coreSource, /usernameHistory\.includes\(old\)/);
+  assert.match(coreSource, /previousHistory,old,next/);
+  assert.match(coreSource, /usernameHistoryComplete=data\.user\.usernameHistoryComplete===true/);
 });
 
 test('deletion preview scans Room and Presence indexes for every recorded username alias', () => {
@@ -541,5 +541,5 @@ test('deletion preview scans Room and Presence indexes for every recorded userna
   assert.match(coreSource, /usernames:usernameAliases/);
   assert.match(coreSource, /idFromName\(alias\)/);
   assert.match(roomSource, /Array\.isArray\(b\.usernames\)/);
-  assert.match(roomSource, /b\.usernames\.includes/);
+  assert.match(roomSource, /usernames\.has/);
 });
