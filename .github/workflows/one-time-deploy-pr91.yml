@@ -1,0 +1,76 @@
+name: One-time deploy for PR 91 privacy updates
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: redlighte-production-deploy
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    if: github.event.before == '0cf11d38de3146b2ef9c67887b2ee63ca42a6863'
+    name: Validate PR 91 production candidate
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Require exact expected main transition
+        run: |
+          if [ "$GITHUB_REF" != "refs/heads/main" ]; then
+            echo "::error::This one-time deployment is main-only."
+            exit 1
+          fi
+          if [ "$GITHUB_EVENT_BEFORE" != "0cf11d38de3146b2ef9c67887b2ee63ca42a6863" ]; then
+            echo "::error::Unexpected main predecessor; refusing deployment."
+            exit 1
+          fi
+      - name: Checkout the exact pushed commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check Worker JavaScript syntax
+        run: |
+          set -e
+          for file in worker/*.js; do
+            node --input-type=module --check < "$file"
+          done
+      - name: Test privacy, terms, cookies, third-party disclosures and deletion runbook
+        run: node --experimental-default-type=module --test worker/privacy-controls.test.mjs
+      - name: Run cross-service regression tests
+        run: node --test tests/*.test.mjs
+
+  deploy:
+    if: github.event.before == '0cf11d38de3146b2ef9c67887b2ee63ca42a6863'
+    name: Deploy validated PR 91 candidate
+    needs: validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: production
+    steps:
+      - name: Require Cloudflare API token
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "::error::CLOUDFLARE_API_TOKEN is required."
+            exit 1
+          fi
+      - name: Checkout the exact pushed commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - name: Deploy with pinned Wrangler version
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: 61d9b762c7727d0d9e26ed684474e82d
+          command: deploy --config wrangler.jsonc
+          wranglerVersion: "4.123.0"

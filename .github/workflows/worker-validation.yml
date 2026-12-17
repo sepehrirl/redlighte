@@ -28,6 +28,7 @@ on:
       - "migrations/oauth/**"
       - ".github/workflows/worker-validation.yml"
       - ".github/workflows/controlled-production-deploy.yml"
+      - ".github/workflows/one-time-deploy-pr91.yml"
   push:
     branches: [main]
     paths:
