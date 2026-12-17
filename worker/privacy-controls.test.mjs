@@ -256,11 +256,11 @@ test('third-party privacy disclosures cover the active Room browser integrations
   const fonts = read('../ecosystem-font.css');
   const faApp = read('../fa/app/index.html');
 
-  assert.match(fonts, /fonts\\.googleapis\\.com/);
+  assert.ok(fonts.includes('fonts.googleapis.com'));
   for (const source of [roomClient, roomFinalClient]) {
-    assert.match(source, /stun:stun\\.l\\.google\\.com/);
-    assert.match(source, /stun:stun\\.cloudflare\\.com/);
-    assert.match(source, /youtube\\.com\\/embed/);
+    assert.ok(source.includes('stun:stun.l.google.com'));
+    assert.ok(source.includes('stun:stun.cloudflare.com'));
+    assert.ok(source.includes('youtube.com/embed'));
   }
   for (const page of [privacyEn, privacyFa, cookiesEn, cookiesFa]) {
     assert.match(page, /Google Fonts/);
@@ -269,5 +269,5 @@ test('third-party privacy disclosures cover the active Room browser integrations
   }
   assert.match(privacyEn, /Cloudflare.{0,80}STUN|STUN.{0,80}Cloudflare/i);
   assert.match(privacyFa, /Cloudflare.{0,80}STUN|STUN.{0,80}Cloudflare/i);
-  assert.doesNotMatch(faApp, /cdn\\.jsdelivr\\.net/);
+  assert.equal(faApp.includes('cdn.jsdelivr.net'), false);
 });
