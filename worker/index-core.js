@@ -121,7 +121,7 @@ async function changeUsername(request,env,cors,session,data,oldFile){
  if(data.user.id!==session.id)return json({error:'هویت حساب تأیید نشد.'},403,cors);
  const newDataPath=`users/${next}/data.json`;
  if(await githubFile(env,newDataPath))return json({error:'این نام کاربری قبلاً استفاده شده است.'},409,cors);
- const sourceFiles=[{oldPath:`users/${old}/memory.json`,newPath:`users/${next}/memory.json`},{oldPath:`users/${old}/pulse.json`,newPath:`users/${next}/pulse.json`},{oldPath:`device-input/${old}.json`,newPath:`device-input/${next}.json`,device:true}];
+ const sourceFiles=[{oldPath:`users/${old}/memory.json`,newPath:`users/${next}/memory.json`},{oldPath:`users/${old}/pulse.json`,newPath:`users/${next}/pulse.json`}];
  const copies=[];
  data.user.username=next;
  try{
@@ -129,7 +129,6 @@ async function changeUsername(request,env,cors,session,data,oldFile){
   for(const item of sourceFiles){
    const source=await githubFile(env,item.oldPath);if(!source)continue;
    let payload=JSON.parse(source.content);
-   if(item.device&&payload.account)payload.account.username=next;
    await githubWrite(env,item.newPath,payload,null,'Move account data after username change');copies.push(item.newPath);
   }
  }catch(error){

@@ -78,3 +78,11 @@ test('users can revoke all sessions from account security settings', () => {
   assert.match(accountPage, /securityLogoutAll/);
   assert.match(accountPage, /api\/account\/sessions\/revoke/);
 });
+
+test('username changes do not migrate legacy device-input telemetry', () => {
+  const start = core.indexOf('async function changeUsername(');
+  const end = core.indexOf('function validAvatar', start);
+  assert.ok(start >= 0 && end > start, 'changeUsername implementation is present');
+  const implementation = core.slice(start, end);
+  assert.equal(implementation.includes('device-input/'), false);
+});
