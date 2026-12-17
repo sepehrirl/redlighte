@@ -35,7 +35,7 @@ async function startGoogle(request,env){
   const nonce=randomToken(32);
   const codeVerifier=randomToken(32);
   const codeChallenge=base64url(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(codeVerifier))));
-  const returnTo=safeReturnTo(url.searchParams.get('next'));const statePayload=await signPayload({state,nonce,codeVerifier,returnTo,ageConfirmed:url.searchParams.get('ageConfirmed')==='1',privacyAcknowledged:url.searchParams.get('privacyAcknowledged')==='1',termsAccepted:url.searchParams.get('termsAccepted')==='1',exp:Date.now()+600000},env.AUTH_SECRET);
+  const statePayload=await signPayload({state,nonce,codeVerifier,returnTo,ageConfirmed:url.searchParams.get('ageConfirmed')==='1',privacyAcknowledged:url.searchParams.get('privacyAcknowledged')==='1',termsAccepted:url.searchParams.get('termsAccepted')==='1',exp:Date.now()+600000},env.AUTH_SECRET);
   const googleUrl=new URL(GOOGLE_AUTH);
   googleUrl.searchParams.set('client_id',env.GOOGLE_CLIENT_ID);
   googleUrl.searchParams.set('redirect_uri',redirectUri);
