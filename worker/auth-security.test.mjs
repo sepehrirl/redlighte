@@ -84,5 +84,5 @@ test('username changes do not migrate legacy device-input telemetry', () => {
   const end = core.indexOf('function validAvatar', start);
   assert.ok(start >= 0 && end > start, 'changeUsername implementation is present');
   const implementation = core.slice(start, end);
-  assert.doesNotMatch(implementation, /device-input\\//);
+  assert.equal(implementation.includes('device-input/'), false);
 });
