@@ -33,7 +33,7 @@ export function createAccountDeletionManifest({
     'Inviter-side invitation records created before sender-side indexing may exist only in recipient Presence objects.',
     'Shared Messenger conversations require a retention decision for authored messages and membership removal.',
   ];
-  if (!usernameHistoryComplete || aliasesTruncated || validAliases.length !== rawAliases.filter(validUsername).length) {
+  if (!usernameHistoryComplete || aliasesTruncated || rawAliases.some(value => !validUsername(value))) {
     blockers.push('Historical usernames may be incomplete; prior username-keyed Presence and Room records cannot be fully verified.');
   }
   const aiInput = Array.isArray(savedChats) ? savedChats : [];
