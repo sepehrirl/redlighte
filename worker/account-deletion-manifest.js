@@ -25,24 +25,24 @@ export function createAccountDeletionManifest({
     'Historical usernames and prior Presence object IDs are not available to this manifest.',
     'Shared Messenger conversations require a retention decision for authored messages and membership removal.',
   ];
-  const ai = uniqueBy((Array.isArray(savedChats) ? savedChats : [])
+  const aiInput = Array.isArray(savedChats) ? savedChats : [];\n  const messengerInput = Array.isArray(messengerConversations) ? messengerConversations : [];\n  const imageInput = Array.isArray(imageObjects) ? imageObjects : [];\n  const roomInput = Array.isArray(ownedRooms) ? ownedRooms : [];\n  const invitationInput = Array.isArray(presenceInvitations) ? presenceInvitations : [];\n  const maxCandidates = 500;\n  if ([aiInput, messengerInput, imageInput, roomInput, invitationInput].some(items => items.length > maxCandidates)) blockers.push('One or more candidate lists reached the 500-item preview cap and need paginated inventory.');\n  const ai = uniqueBy((aiInput.slice(0, maxCandidates)
     .map(chat => {
       const id = ['id', 'conversation_id', 'conversationId'].map(key => chat?.[key]).find(validId);
       return id ? { id, objectName: accountId + ':' + id, scope: 'account-exclusive', source: 'github-account-chat-index' } : null;
     }).filter(Boolean), 'id');
-  const messenger = uniqueBy((Array.isArray(messengerConversations) ? messengerConversations : [])
+  const messenger = uniqueBy((messengerInput.slice(0, maxCandidates)
     .map(row => validId(row?.id) ? {
       id: row.id, objectName: 'messenger:' + row.id, scope: 'shared',
       conversationType: typeof row.type === 'string' ? row.type : 'unknown',
-      memberCount: Number.isSafeInteger(Number(row.member_count)) && Number(row.member_count) >= 0 ? Number(row.member_count) : null,
+      memberCount: Number.isSafeInteger(Number(row.member_count)) && Number(row.member_count ?? row.memberCount) >= 0 ? Number(row.member_count ?? row.memberCount) : null,
       source: 'messenger-d1-membership',
     } : null).filter(Boolean), 'id');
-  const images = uniqueBy((Array.isArray(imageObjects) ? imageObjects : [])
+  const images = uniqueBy((imageInput.slice(0, maxCandidates)
     .map(row => validId(row?.id) && typeof row.object_key === 'string' && row.object_key.length > 0
       ? { id: row.id, objectKey: row.object_key, scope: 'account-exclusive', source: 'messenger-d1-image-usage' } : null).filter(Boolean), 'id');
-  const rooms = uniqueBy((Array.isArray(ownedRooms) ? ownedRooms : [])
+  const rooms = uniqueBy((roomInput.slice(0, maxCandidates)
     .map(row => typeof row?.id === 'string' && row.id.trim() ? { id: row.id.trim(), scope: 'shared', role: 'owner', source: 'global-room-index' } : null).filter(Boolean), 'id');
-  const invitations = uniqueBy((Array.isArray(presenceInvitations) ? presenceInvitations : [])
+  const invitations = uniqueBy((invitationInput.slice(0, maxCandidates)
     .map(row => typeof row?.id === 'string' && row.id && typeof row.roomId === 'string' && row.roomId
       ? { id: row.id, roomId: row.roomId, status: row.status || 'unknown', scope: 'relationship', source: 'account-presence-object' } : null).filter(Boolean), 'id');
   const unknown = {
