@@ -83,7 +83,7 @@ async function googleCallback(request,env){
   const username=await uniqueUsername(env,emailLocalPart);
   const id=crypto.randomUUID();
   const linkedAt=new Date().toISOString();
-  const acceptedAt=new Date().toISOString();const data={user:{id,name,username,email:identity.email,authProviders:{google:{sub:identity.sub,email:identity.email,emailVerified:true,linkedAt,picture:identity.picture||''}}},legal:{privacyNoticeVersion:'2026-12-17.2',privacyNoticeAcknowledgedAt:acceptedAt,termsVersion:'2026-12-17',termsAcceptedAt:acceptedAt,ageMinimum:15,ageConfirmedAt:acceptedAt},settings:{theme:'dark',accent:'#ff3045'},chats:[]};
+  const acceptedAt=new Date().toISOString();const data={user:{id,name,username,email:identity.email,authProviders:{google:{sub:identity.sub,email:identity.email,emailVerified:true,linkedAt,picture:identity.picture||''}}},legal:{privacyNoticeVersion:'2026-12-17.3',privacyNoticeAcknowledgedAt:acceptedAt,termsVersion:'2026-12-17',termsAcceptedAt:acceptedAt,ageMinimum:15,ageConfirmedAt:acceptedAt},settings:{theme:'dark',accent:'#ff3045'},chats:[]};
   await githubWrite(env,`users/${username}/data.json`,data,null,'Create Google account');
   await githubWrite(env,`google-accounts/${await hashKey(identity.sub)}.json`,{username,userId:id,linkedAt},null,'Create Google account mapping');
   const session=await makeSessionCookie(url,env,data.user);
@@ -120,7 +120,7 @@ async function completeGoogle(request,env,cors){
   }
   const username=await uniqueUsername(env,pending.name);
   const id=crypto.randomUUID();
-  const acceptedAt=new Date().toISOString();const data={user:{id,name:pending.name,username,authProviders:{google:{sub:pending.sub,email:pending.email,emailVerified:true,linkedAt:new Date().toISOString(),picture:pending.picture||''}}},legal:{privacyNoticeVersion:'2026-12-17.2',privacyNoticeAcknowledgedAt:acceptedAt,termsVersion:'2026-12-17',termsAcceptedAt:acceptedAt,ageMinimum:15,ageConfirmedAt:acceptedAt},settings:{theme:'dark',accent:'#ff3045'},chats:[]};
+  const acceptedAt=new Date().toISOString();const data={user:{id,name:pending.name,username,authProviders:{google:{sub:pending.sub,email:pending.email,emailVerified:true,linkedAt:new Date().toISOString(),picture:pending.picture||''}}},legal:{privacyNoticeVersion:'2026-12-17.3',privacyNoticeAcknowledgedAt:acceptedAt,termsVersion:'2026-12-17',termsAcceptedAt:acceptedAt,ageMinimum:15,ageConfirmedAt:acceptedAt},settings:{theme:'dark',accent:'#ff3045'},chats:[]};
   await githubWrite(env,`users/${username}/data.json`,data,null,'Create Google account');
   await githubWrite(env,mappingPath,{username,userId:id,linkedAt:new Date().toISOString()},null,'Create Google account mapping');
   const sessionCookie=await makeSessionCookie(new URL(request.url),env,data.user);
