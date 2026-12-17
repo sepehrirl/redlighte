@@ -78,7 +78,7 @@ export function createAccountDeletionManifest({
   for (const [name, missing] of Object.entries(unknown)) if (missing) blockers.push(name + ' inventory could not be queried.');
   const sentInvitations = invitations.filter(item => item.direction === 'sent');
   const receivedInvitations = invitations.filter(item => item.direction === 'received');
-  const presenceObjects = aliases.map(name => ({ name, scope: 'account-keyed', status: 'candidate' }));
+  const presenceObjects = aliases.map(name => ({ name, scope: 'account-keyed', status: presenceInvitations === null ? 'unavailable' : 'candidate' }));
   return {
     mode: 'candidate-only',
     canExecute: false,
