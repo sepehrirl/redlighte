@@ -14,8 +14,8 @@ const termsFa = read('../fa/terms/index.html');
 const googleLogin = read('../google-login.js');
 
 test('password signup requires age attestation and privacy notice acknowledgement', () => {
-  assert.match(core, /body\?\.ageConfirmed===true/);
-  assert.match(core, /body\?\.privacyAcknowledged===true/);
+  assert.match(core, /body\?\.ageConfirmed!==true/);
+  assert.match(core, /body\?\.privacyAcknowledged!==true/);
   assert.ok(core.includes("privacyNoticeVersion:'2026-12-17.1'"));
   assert.match(authUi, /name="ageConfirmed"/);
   assert.match(authUi, /name="privacyAcknowledged"/);
@@ -70,11 +70,14 @@ test('password and Google signup require and record Terms acceptance', () => {
   assert.match(authUi, /name="termsAccepted"/);
   assert.match(authUi, /termsUrl/);
   assert.match(authUi, /termsAccepted:f\.get\('termsAccepted'\)==='yes'/);
-  assert.match(core, /body\?\.termsAccepted===true/);
+  assert.match(core, /body\?\.termsAccepted!==true/);
   assert.match(core, /termsVersion:'2026-12-17'/);
   assert.match(googleLogin, /name="termsAccepted"/);
   assert.match(googleLogin, /params\.set\('termsAccepted','1'\)/);
   assert.match(google, /termsAccepted:url\.searchParams\.get\('termsAccepted'\)==='1'/);
+  assert.match(google, /url\.searchParams\.get\('ageConfirmed'\)!=='1'/);
+  assert.match(google, /url\.searchParams\.get\('privacyAcknowledged'\)!=='1'/);
+  assert.match(google, /url\.searchParams\.get\('termsAccepted'\)!=='1'/);
   assert.match(google, /statePayload\.termsAccepted!==true/);
   assert.match(google, /body\?\.termsAccepted!==true/);
   assert.match(google, /termsVersion:'2026-12-17'/);
@@ -115,4 +118,38 @@ test('public Cookie Policies describe essential cookies and browser storage in b
   }
   assert.match(privacy, /href="\/cookies\//);
   assert.match(privacyFa, /href="\/fa\/cookies\//);
+});
+
+
+test('manual login requires all three legal confirmations before issuing a session', () => {
+  const login = core.slice(core.indexOf('async function login('));
+  assert.match(login, /body\?\.ageConfirmed!==true/);
+  assert.match(login, /body\?\.privacyAcknowledged!==true/);
+  assert.match(login, /body\?\.termsAccepted!==true/);
+  assert.match(login, /AGE_CONFIRMATION_REQUIRED/);
+  assert.match(login, /PRIVACY_ACKNOWLEDGEMENT_REQUIRED/);
+  assert.match(login, /TERMS_ACCEPTANCE_REQUIRED/);
+});
+
+test('login and signup forms always render all three required confirmations', () => {
+  for (const field of ['ageConfirmed', 'privacyAcknowledged', 'termsAccepted']) {
+    assert.match(authUi, new RegExp('name="' + field + '"[^>]*required'));
+  }
+  assert.match(authUi, /ageConfirmed:f\.get\('ageConfirmed'\)==='yes'/);
+  assert.match(authUi, /privacyAcknowledged:f\.get\('privacyAcknowledged'\)==='yes'/);
+  assert.match(authUi, /termsAccepted:f\.get\('termsAccepted'\)==='yes'/);
+  assert.match(authUi, /ageConfirmed:f\.get\('ageConfirmed'\)==='yes',privacyAcknowledged:f\.get\('privacyAcknowledged'\)==='yes',termsAccepted:f\.get\('termsAccepted'\)==='yes'/);
+});
+
+test('Google login requires all three confirmations for new and already-linked accounts', () => {
+  assert.match(googleLogin, /if\(!age\.checked\)/);
+  assert.match(googleLogin, /if\(!privacy\.checked\)/);
+  assert.match(googleLogin, /if\(!terms\.checked\)/);
+  assert.match(google, /ageConfirmed:url\.searchParams\.get\('ageConfirmed'\)==='1'/);
+  assert.match(google, /privacyAcknowledged:url\.searchParams\.get\('privacyAcknowledged'\)==='1'/);
+  assert.match(google, /termsAccepted:url\.searchParams\.get\('termsAccepted'\)==='1'/);
+  const callback = google.slice(google.indexOf('async function googleCallback'));
+  assert.ok(callback.indexOf('statePayload.ageConfirmed!==true') < callback.indexOf('if(mapping)'));
+  assert.ok(callback.indexOf('statePayload.privacyAcknowledged!==true') < callback.indexOf('if(mapping)'));
+  assert.ok(callback.indexOf('statePayload.termsAccepted!==true') < callback.indexOf('if(mapping)'));
 });
