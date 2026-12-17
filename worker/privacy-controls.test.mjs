@@ -567,4 +567,11 @@ test('account deletion manifest caps username aliases and blocks truncated histo
   });
   assert.equal(invalid.account.usernameHistoryComplete, false);
   assert.ok(invalid.blockers.some(item => /historical usernames/i.test(item)));
+
+  const unavailable = createAccountDeletionManifest({
+    accountId: 'account-unavailable', username: 'current-user',
+    usernameAliases: ['current-user'], usernameHistoryComplete: true,
+    presenceInvitations: null,
+  });
+  assert.equal(unavailable.candidates.presenceObjects[0].status, 'unavailable');
 });
