@@ -117,8 +117,8 @@ async function githubDirectoryFiles(env,path){
  };
 }
 async function deletionPreview(env,session,data){
- let userFiles=null,googleMappingFound=null;
- try{userFiles=await githubDirectoryFiles(env,`users/${session.username}`)}catch{}
+ let userFiles=null,userDirectoryHasSubdirectories=false,googleMappingFound=null;
+ try{const inventory=await githubDirectoryFiles(env,`users/${session.username}`);userFiles=inventory.files;userDirectoryHasSubdirectories=inventory.hasSubdirectories}catch{}
  try{
   const sub=data.user?.authProviders?.google?.sub;
   if(typeof sub==='string'&&sub){
@@ -171,7 +171,7 @@ async function deletionPreview(env,session,data){
  const preview=createAccountDeletionPreview({
   username:session.username,
   userFiles:userFiles===null?null:[...userFiles,...Object.entries(githubExtras).filter(([,present])=>present===true).map(([name])=>name)],
-  googleMappingFound,
+  googleMappingFound,userDirectoryHasSubdirectories,
   messenger,articles,oauth,
   durableObjects:{status:'not_enumerated'},
  });
