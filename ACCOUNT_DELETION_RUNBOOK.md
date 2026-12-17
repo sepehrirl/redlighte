@@ -66,6 +66,8 @@ Revoke/remove account-linked authorization codes, access tokens and refresh toke
 
 Inspect account-scoped state in:
 
+- `ROOM_INDEX` provides the current room-name candidate list; query each listed `ROOMS` object for the account's owner/member role. This scan does not discover orphaned or unindexed Room objects.
+- `PRESENCE` includes received invitations and, for invitations created after sender-side indexing was introduced, sent-invitation references with the counterpart username needed to locate the other Presence object. Remove each relationship reference from both sides. Older sent invitations may only be present in recipient Presence objects.
 - `CONVERSATIONS`: objects are addressed by `<account-id>:<conversation-id>`; use the account's saved chat IDs to locate them.
 - `IMAGE_STORAGE`: image objects are addressed by the object keys recorded in `image_generation_usage`.
 - `ROOMS` and `ROOM_INDEX`: remove the account's memberships, identity and authored Room chat entries. If the account owns a shared room, transfer ownership safely to a remaining member or close it only when no other members remain.
