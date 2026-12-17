@@ -26,7 +26,7 @@ jobs:
       - name: Checkout source
         uses: actions/checkout@v4
         with:
-          ref: main
+          ref: ${{ github.sha }}
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -65,7 +65,7 @@ jobs:
       - name: Checkout validated main
         uses: actions/checkout@v4
         with:
-          ref: main
+          ref: ${{ github.sha }}
 
       - name: Deploy with pinned Wrangler version
         uses: cloudflare/wrangler-action@v3
