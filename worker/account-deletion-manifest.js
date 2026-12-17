@@ -56,7 +56,7 @@ export function createAccountDeletionManifest({
       ? { id: row.id.trim(), scope: 'shared', role: row.role, memberCount: Number.isSafeInteger(Number(row.memberCount)) && Number(row.memberCount) >= 0 ? Number(row.memberCount) : null, source: 'room-index-and-room-object' } : null).filter(Boolean), 'id');
   const invitations = uniqueBy(invitationInput.slice(0, maxCandidates)
     .map(row => typeof row?.id === 'string' && row.id && typeof row.roomId === 'string' && row.roomId
-      ? { id: row.id, roomId: row.roomId, status: row.status || 'unknown', direction: row.direction === 'sent' ? 'sent' : 'received', scope: 'relationship', source: row.direction === 'sent' ? 'sender-presence-object' : 'recipient-presence-object' } : null).filter(Boolean), 'id');
+      ? { id: row.id, roomId: row.roomId, status: row.status || 'unknown', direction: row.direction === 'sent' ? 'sent' : 'received', counterpartUsername: typeof row.counterpartUsername === 'string' ? row.counterpartUsername : null, scope: 'relationship', source: row.direction === 'sent' ? 'sender-presence-object' : 'recipient-presence-object' } : null).filter(Boolean), 'id');
   const unknown = {
     messengerConversations: messengerConversations === null,
     imageObjects: imageObjects === null,

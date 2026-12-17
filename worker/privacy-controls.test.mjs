@@ -466,8 +466,8 @@ test('account deletion manifest separates owned and non-owner room memberships a
       { id: 'room-member', role: 'member', memberCount: 4 },
     ],
     presenceInvitations: [
-      { id: 'invite-sent', roomId: 'room-1', status: 'accepted', direction: 'sent' },
-      { id: 'invite-received', roomId: 'room-2', status: 'pending', direction: 'received' },
+      { id: 'invite-sent', roomId: 'room-1', status: 'accepted', direction: 'sent', counterpartUsername: 'target-user' },
+      { id: 'invite-received', roomId: 'room-2', status: 'pending', direction: 'received', counterpartUsername: 'sender-user' },
     ],
   });
 
@@ -478,6 +478,8 @@ test('account deletion manifest separates owned and non-owner room memberships a
   assert.equal(manifest.candidates.memberRooms[0].scope, 'shared');
   assert.equal(manifest.candidates.memberRooms[0].role, 'member');
   assert.equal(manifest.candidates.invitations.find(item => item.id === 'invite-sent').direction, 'sent');
+  assert.equal(manifest.candidates.invitations.find(item => item.id === 'invite-sent').counterpartUsername, 'target-user');
+  assert.equal(manifest.candidates.invitations.find(item => item.id === 'invite-received').counterpartUsername, 'sender-user');
   assert.equal(manifest.canExecute, false);
 });
 
