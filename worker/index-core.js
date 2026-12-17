@@ -5,6 +5,7 @@ import { consumeRateLimit, getSessionVersion, bumpSessionVersion } from './secur
 import { IMAGE_MODEL, detectImageRequest, reserveImageQuota, getImageQuota, refundImageReservation, completeImageReservation, getOwnedImageObjectKey } from './image-generation.js';
 import { storeImageBytes, readImageBytes, deleteImageBytes } from './image-storage.js';
 import { createAccountDeletionPreview } from './account-deletion-preview.js';
+import { createAccountDeletionManifest } from './account-deletion-manifest.js';
 
 const MODEL='@cf/zai-org/glm-4.7-flash';
 const MAX_MESSAGE_LENGTH=12000;
@@ -168,18 +169,31 @@ async function deletionPreview(env,session,data){
   refreshTokens:'SELECT COUNT(*) AS count FROM oauth_refresh_tokens WHERE account_id=?',
  };
  const oauth={};for(const [key,sql] of Object.entries(oauthQueries))oauth[key]=await deletionCount(env.OAUTH_DB,sql,session.id);
+ const [messengerConversations,imageObjects,ownedRooms,presenceInvitations]=await Promise.all([
+  (async()=>{try{const result=await env.MESSENGER_DB.prepare(`SELECT c.id,c.type,COUNT(cm2.user_id) AS member_count FROM conversation_members cm JOIN conversations c ON c.id=cm.conversation_id LEFT JOIN conversation_members cm2 ON cm2.conversation_id=c.id WHERE cm.user_id=? GROUP BY c.id,c.type ORDER BY c.id LIMIT 501`).bind(session.id).all();return Array.isArray(result?.results)?result.results:null}catch{return null}})(),
+  (async()=>{try{const result=await env.MESSENGER_DB.prepare(`SELECT id,object_key FROM image_generation_usage WHERE user_id=? AND status='completed' AND object_key IS NOT NULL ORDER BY created_at DESC LIMIT 501`).bind(session.id).all();return Array.isArray(result?.results)?result.results:null}catch{return null}})(),
+  (async()=>{try{if(!env.ROOM_INDEX)return null;const stub=env.ROOM_INDEX.get(env.ROOM_INDEX.idFromName('global'));const response=await stub.fetch('https://room-index/mine',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:session.username})});if(!response.ok)return null;const body=await response.json();return Array.isArray(body?.rooms)?body.rooms:null}catch{return null}})(),
+  (async()=>{try{if(!env.PRESENCE)return null;const stub=env.PRESENCE.get(env.PRESENCE.idFromName(session.username));const response=await stub.fetch('https://presence/deletion-inventory',{method:'GET'});if(!response.ok)return null;const body=await response.json();return Array.isArray(body?.invitations)?body.invitations:null}catch{return null}})(),
+ ]);
+ const manifest=createAccountDeletionManifest({
+  accountId:session.id,username:session.username,
+  savedChats:Array.isArray(data.chats)?data.chats:[],
+  messengerConversations,imageObjects,ownedRooms,presenceInvitations,
+ });
  const preview=createAccountDeletionPreview({
   username:session.username,
   userFiles:userFiles===null?null:[...userFiles,...Object.entries(githubExtras).filter(([,present])=>present===true).map(([name])=>name)],
   googleMappingFound,userDirectoryHasSubdirectories,
   messenger,articles,oauth,
-  durableObjects:{status:'not_enumerated'},
+  durableObjects:{status:'candidate_manifest_partial'},
  });
  if(userFiles===null)preview.blockers.push('GitHub user directory could not be inventoried.');
  if(userDirectoryHasSubdirectories)preview.blockers.push('Nested GitHub user-data directories were found and require recursive inventory.');
  if(Object.values(githubExtras).some(value=>value===null))preview.blockers.push('One or more additional GitHub data paths could not be checked.');
  preview.stores.githubData.extraFiles=githubExtras;
  preview.stores.githubData.hasSubdirectories=userDirectoryHasSubdirectories;
+ preview.candidateManifest=manifest;
+ preview.blockers.push(...manifest.blockers);
  return preview;
 }
 
