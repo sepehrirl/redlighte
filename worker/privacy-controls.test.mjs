@@ -313,3 +313,30 @@ test('account deletion preview is a non-destructive inventory and blocks executi
   assert.ok(preview.blockers.length > 0);
   assert.equal(JSON.stringify(preview).includes('passwordHash'), false);
 });
+
+
+test('account deletion preview marks incomplete inventories and never enables deletion', () => {
+  const preview = createAccountDeletionPreview({
+    username: 'incomplete-user',
+    userFiles: null,
+    googleMappingFound: null,
+    messenger: { users: null, messages: 0 },
+    articles: { article_likes: 0 },
+    oauth: { accessTokens: null },
+  });
+
+  assert.equal(preview.canExecute, false);
+  assert.equal(preview.stores.githubData.status, 'incomplete');
+  assert.equal(preview.stores.messengerD1.status, 'incomplete');
+  assert.equal(preview.stores.oauthD1.status, 'incomplete');
+  assert.ok(preview.blockers.some(item => item.includes('Google account mapping')));
+  assert.ok(preview.blockers.some(item => item.includes('Messenger D1')));
+});
+
+test('account deletion preview endpoint is exposed only through authenticated account routing', () => {
+  assert.ok(core.includes("url.pathname==='/api/account/deletion-preview'"));
+  assert.ok(core.includes("route==='/api/account/deletion-preview'"));
+  assert.match(core, /if\(!session\)return json\(\{error:'Unauthorized\.'\},401,cors\)/);
+  assert.match(core, /if\(request\.method!=='GET'\)return json\(\{error:'Method not allowed\.'\},405/);
+  assert.match(core, /'Cache-Control':'no-store'/);
+});
