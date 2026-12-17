@@ -121,7 +121,7 @@ async function deletionPreview(env,session,data){
  const storedAliases=Array.isArray(data.user?.usernameHistory)?data.user.usernameHistory:[];
  const usernameAliases=[...new Set([...storedAliases,session.username].filter(validUsername))];
  const scannedUsernameAliases=usernameAliases.slice(-20);
- const usernameHistoryComplete=data.user?.usernameHistoryComplete===true;
+ const usernameHistoryComplete=data.user?.usernameHistoryComplete===true&&storedAliases.length>0&&storedAliases.every(validUsername)&&storedAliases.includes(session.username);
  let userFiles=null,userDirectoryHasSubdirectories=false,googleMappingFound=null;
  try{const inventory=await githubDirectoryFiles(env,`users/${session.username}`);userFiles=inventory.files;userDirectoryHasSubdirectories=inventory.hasSubdirectories}catch{}
  try{
