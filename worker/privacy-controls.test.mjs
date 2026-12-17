@@ -530,7 +530,7 @@ test('signup and username-change flows preserve an explicit username history for
   assert.match(googleSource, /usernameHistory:\[username\]/);
   assert.match(coreSource, /usernameHistoryComplete/);
   assert.match(coreSource, /previousHistory,old,next/);
-  assert.match(coreSource, /usernameHistoryComplete=data\.user\.usernameHistoryComplete===true/);
+  assert.match(coreSource, /storedAliases\.every\(validUsername\)&&storedAliases\.includes\(session\.username\)/);
 });
 
 test('deletion preview scans Room and Presence indexes for every recorded username alias', () => {
@@ -542,4 +542,20 @@ test('deletion preview scans Room and Presence indexes for every recorded userna
   assert.match(coreSource, /idFromName\(alias\)/);
   assert.match(roomSource, /Array\.isArray\(b\.usernames\)/);
   assert.match(roomSource, /usernames\.has/);
+});
+
+
+test('account deletion manifest caps username aliases and blocks truncated history', async () => {
+  const { createAccountDeletionManifest } = await import('./account-deletion-manifest.js');
+  const aliases = Array.from({ length: 21 }, (_, index) => `user-${String(index).padStart(2, '0')}`);
+  const manifest = createAccountDeletionManifest({
+    accountId: 'account-789',
+    username: 'user-20',
+    usernameAliases: aliases,
+    usernameHistoryComplete: true,
+  });
+  assert.equal(manifest.candidates.presenceObjects.length, 20);
+  assert.equal(manifest.account.usernameHistoryComplete, false);
+  assert.ok(manifest.blockers.some(item => /historical usernames/i.test(item)));
+  assert.equal(manifest.canExecute, false);
 });
