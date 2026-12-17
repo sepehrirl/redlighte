@@ -358,3 +358,41 @@ test('account deletion preview treats nested GitHub data as incomplete', () => {
   assert.equal(preview.stores.githubData.fileCount, 1);
   assert.ok(preview.blockers.some(item => item.includes('Nested GitHub')));
 });
+
+
+test('account deletion Durable Object audit is backed by every active namespace and ownership strategy', () => {
+  const config = JSON.parse(read('../wrangler.jsonc'));
+  const audit = read('../ACCOUNT_DELETION_DURABLE_OBJECT_AUDIT.md');
+  const room = read('./room.js');
+  const liveShare = read('./live-share.js');
+  const conversation = read('./conversation-context.js');
+  const imageStorage = read('./image-storage.js');
+  const coreSource = read('./index-core.js');
+  const messengerSource = read('./messenger.js');
+
+  const expected = {
+    ROOMS: 'RoomDurableObject',
+    PRESENCE: 'PresenceDurableObject',
+    ROOM_INDEX: 'RoomIndexDurableObject',
+    LIVE_SHARE: 'LiveShareDurableObject',
+    CONVERSATIONS: 'ConversationContextDurableObject',
+    IMAGE_STORAGE: 'ImageStorageDurableObject',
+  };
+  for (const [binding, className] of Object.entries(expected)) {
+    assert.ok(config.durable_objects.bindings.some(item => item.name === binding && item.class_name === className));
+    assert.ok(audit.includes(binding), 'Audit missing binding ' + binding);
+    assert.ok(audit.includes(className), 'Audit missing class ' + className);
+  }
+
+  assert.match(room, /PRESENCE\.get\(env\.PRESENCE\.idFromName\(auth\.user\.username\)\)/);
+  assert.match(room, /ROOM_INDEX\.idFromName\('global'\)/);
+  assert.match(room, /ROOMS\.idFromName\(id\)/);
+  assert.match(liveShare, /LIVE_SHARE\.idFromName\(roomId\)/);
+  assert.match(coreSource, /idFromName\(\x60\$\{String\(accountId\)\}:\$\{conversationId\}\x60\)/);
+  assert.match(messengerSource, /idFromName\('messenger:'\+id\)/);
+  assert.match(imageStorage, /IMAGE_STORAGE\.idFromName\(key\)/);
+  assert.match(audit, /shared room/i);
+  assert.match(audit, /global singleton/i);
+  assert.match(audit, /No live namespace enumeration/i);
+  assert.match(audit, /canExecute remains false/i);
+});
