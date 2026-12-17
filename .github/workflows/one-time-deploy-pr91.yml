@@ -13,7 +13,7 @@ concurrency:
 
 jobs:
   validate:
-    if: github.event.before == '0cf11d38de3146b2ef9c67887b2ee63ca42a6863'
+    if: github.event.before == '6c33d4778cb9b4ed505e597ec0d69bfdc5802fbe'
     name: Validate PR 91 production candidate
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -22,10 +22,6 @@ jobs:
         run: |
           if [ "$GITHUB_REF" != "refs/heads/main" ]; then
             echo "::error::This one-time deployment is main-only."
-            exit 1
-          fi
-          if [ "$GITHUB_EVENT_BEFORE" != "0cf11d38de3146b2ef9c67887b2ee63ca42a6863" ]; then
-            echo "::error::Unexpected main predecessor; refusing deployment."
             exit 1
           fi
       - name: Checkout the exact pushed commit
@@ -48,7 +44,7 @@ jobs:
         run: node --test tests/*.test.mjs
 
   deploy:
-    if: github.event.before == '0cf11d38de3146b2ef9c67887b2ee63ca42a6863'
+    if: github.event.before == '6c33d4778cb9b4ed505e597ec0d69bfdc5802fbe'
     name: Deploy validated PR 91 candidate
     needs: validate
     runs-on: ubuntu-latest
