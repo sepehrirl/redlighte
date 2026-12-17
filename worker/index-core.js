@@ -169,16 +169,17 @@ async function deletionPreview(env,session,data){
   refreshTokens:'SELECT COUNT(*) AS count FROM oauth_refresh_tokens WHERE account_id=?',
  };
  const oauth={};for(const [key,sql] of Object.entries(oauthQueries))oauth[key]=await deletionCount(env.OAUTH_DB,sql,session.id);
- const [messengerConversations,imageObjects,ownedRooms,presenceInvitations]=await Promise.all([
+ const [messengerConversations,imageObjects,ownedRooms,presenceInvitations,memberRooms]=await Promise.all([
   (async()=>{try{const result=await env.MESSENGER_DB.prepare(`SELECT c.id,c.type,COUNT(cm2.user_id) AS member_count FROM conversation_members cm JOIN conversations c ON c.id=cm.conversation_id LEFT JOIN conversation_members cm2 ON cm2.conversation_id=c.id WHERE cm.user_id=? GROUP BY c.id,c.type ORDER BY c.id LIMIT 501`).bind(session.id).all();return Array.isArray(result?.results)?result.results:null}catch{return null}})(),
   (async()=>{try{const result=await env.MESSENGER_DB.prepare(`SELECT id,object_key FROM image_generation_usage WHERE user_id=? AND status='completed' AND object_key IS NOT NULL ORDER BY created_at DESC LIMIT 501`).bind(session.id).all();return Array.isArray(result?.results)?result.results:null}catch{return null}})(),
   (async()=>{try{if(!env.ROOM_INDEX)return null;const stub=env.ROOM_INDEX.get(env.ROOM_INDEX.idFromName('global'));const response=await stub.fetch('https://room-index/mine',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:session.username})});if(!response.ok)return null;const body=await response.json();return Array.isArray(body?.rooms)?body.rooms:null}catch{return null}})(),
   (async()=>{try{if(!env.PRESENCE)return null;const stub=env.PRESENCE.get(env.PRESENCE.idFromName(session.username));const response=await stub.fetch('https://presence/deletion-inventory',{method:'GET'});if(!response.ok)return null;const body=await response.json();return Array.isArray(body?.invitations)?body.invitations:null}catch{return null}})(),
+  (async()=>{try{if(!env.ROOM_INDEX||!env.ROOMS)return null;const index=env.ROOM_INDEX.get(env.ROOM_INDEX.idFromName('global'));const response=await index.fetch('https://room-index/deletion-inventory',{method:'GET'});if(!response.ok)return null;const inventory=await response.json();if(!Array.isArray(inventory?.rooms)||inventory.truncated||inventory.rooms.length>500)return null;const memberships=[];for(let offset=0;offset<inventory.rooms.length;offset+=20){const batch=inventory.rooms.slice(offset,offset+20);const results=await Promise.all(batch.map(async id=>{try{const stub=env.ROOMS.get(env.ROOMS.idFromName(id));const check=await stub.fetch('https://room/deletion-membership',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:session.username})});if(!check.ok)return null;const data=await check.json();return data?.member&&['owner','member'].includes(data.role)?{id:data.id,role:data.role,memberCount:data.memberCount}:false}catch{return null}}));if(results.some(item=>item===null))return null;memberships.push(...results.filter(Boolean))}return memberships}catch{return null}})(),
  ]);
  const manifest=createAccountDeletionManifest({
   accountId:session.id,username:session.username,
   savedChats:Array.isArray(data.chats)?data.chats:[],
-  messengerConversations,imageObjects,ownedRooms,presenceInvitations,
+  messengerConversations,imageObjects,ownedRooms,presenceInvitations,memberRooms,
  });
  const preview=createAccountDeletionPreview({
   username:session.username,

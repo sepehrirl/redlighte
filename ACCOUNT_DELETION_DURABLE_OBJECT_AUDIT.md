@@ -28,14 +28,16 @@ The Wrangler migration history also contains `DownloaderQueueDurableObject` in m
 
 - The six active binding/class pairs above are read from `wrangler.jsonc` and their class implementations.
 - Shared Room objects may contain multiple users' identities and authored content. Room and Live Share IDs are based on room names, Presence IDs on usernames, AI conversation IDs on immutable account ID plus conversation ID, Messenger realtime IDs on a `messenger:` prefix plus conversation ID, and image storage IDs on D1-recorded object keys.
-- The global Room index is one shared object. It is not an account-owned object.
+- The global Room index is one shared object. It is not an account-owned object. Its current room-name list can be used to query each known Room object for a single account's membership role and member count; this does not reveal other members' identities.
 - No live namespace enumeration is implemented in the repository code inspected here; it does not provide a complete live namespace-instance listing or a verified inventory of every object ID already created in production. This is a source-level map of addressing and data shape, **not a count of live objects**.
+- Room membership scanning is limited to the names currently present in the global Room index. Orphaned or unindexed Room Durable Objects cannot be discovered through that index.
+- Inviter-side invitation records are mirrored to the sender's current Presence object for new invitations. Older invitations may exist only in recipient Presence objects, and historical usernames or renamed-user Presence objects remain undiscovered.
 - A source audit cannot establish that all old IDs, renamed-user Presence objects, orphaned image objects, historical Room entries, or provider-side backups have been found.
 - The current account deletion preview must continue to report Durable Objects as not fully enumerated and canExecute remains false.
 
 ## Required work before a deletion executor
 
-1. Build an authenticated, read-only per-account candidate manifest from authoritative sources: saved AI conversation IDs, D1 image usage object keys, account username history/aliases if available, Room index entries and D1 Messenger memberships.
+1. Build an authenticated, read-only per-account candidate manifest from authoritative sources: saved AI conversation IDs, D1 image usage object keys, account username history/aliases if available, all current global Room index names followed by per-Room membership checks, and D1 Messenger memberships.
 2. For every candidate, verify ownership using immutable account ID where possible; username-only matches must be treated as weaker evidence and reviewed.
 3. Classify each candidate as account-exclusive, shared, global-index, or ephemeral. Require an explicit policy for authored Room chat and Messenger content in shared conversations.
 4. Add dry-run tests for owner deletion with remaining Room members, shared Messenger conversations, multiple invitations, username changes, orphaned image rows, and missing/unreachable objects.
