@@ -483,7 +483,8 @@ test('account deletion manifest separates owned and non-owner room memberships a
 
 test('Room and Presence inventory routes expose membership and inviter-side metadata without shared content', () => {
   const room = read('./room.js');
-  assert.match(room, /room-index\/deletion-inventory/);
+  const coreSource = read('./index-core.js');
+  assert.match(coreSource, /room-index\/deletion-inventory/);
   assert.match(room, /room\/deletion-membership/);
   assert.match(room, /presence\/invite-sent/);
   assert.match(room, /presence\/invitation-status/);
