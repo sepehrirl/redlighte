@@ -27,6 +27,7 @@ on:
       - "migrations/articles/**"
       - "migrations/oauth/**"
       - ".github/workflows/worker-validation.yml"
+      - ".github/workflows/controlled-production-deploy.yml"
   push:
     branches: [main]
     paths:
@@ -53,6 +54,7 @@ on:
       - "wrangler.jsonc"
       - "migrations/articles/**"
       - ".github/workflows/worker-validation.yml"
+      - ".github/workflows/controlled-production-deploy.yml"
 
 permissions:
   contents: read
