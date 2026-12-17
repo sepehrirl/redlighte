@@ -340,3 +340,21 @@ test('account deletion preview endpoint is exposed only through authenticated ac
   assert.match(core, /if\(request\.method!=='GET'\)return json\(\{error:'Method not allowed\.'\},405/);
   assert.match(core, /'Cache-Control':'no-store'/);
 });
+
+
+test('account deletion preview treats nested GitHub data as incomplete', () => {
+  const preview = createAccountDeletionPreview({
+    username: 'nested-user',
+    userFiles: ['data.json'],
+    userDirectoryHasSubdirectories: true,
+    googleMappingFound: false,
+    messenger: { users: 0 },
+    articles: { likes: 0 },
+    oauth: { accessTokens: 0 },
+  });
+
+  assert.equal(preview.canExecute, false);
+  assert.equal(preview.stores.githubData.status, 'incomplete');
+  assert.equal(preview.stores.githubData.fileCount, 1);
+  assert.ok(preview.blockers.some(item => item.includes('Nested GitHub')));
+});
