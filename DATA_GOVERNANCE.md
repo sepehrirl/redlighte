@@ -77,7 +77,7 @@ Any new data category or collection behavior should have:
 
 ## 10. Privacy baseline implemented on 2026-12-17
 
-- Public privacy notices are published at `/privacy/` and `/fa/privacy/` (version `2026-12-17`).
+- Public privacy notices are published at `/privacy/` and `/fa/privacy/` (version `2026-12-17.2`).
 - Password and Google account creation require a 15+ self-attestation and a privacy-notice acknowledgement. The account stores the notice version and acknowledgement timestamp; it does not store a date of birth.
 - Google OAuth may still sign in an already-linked account without repeating signup acknowledgements. A new Google identity cannot create an account unless the signup confirmations were included in the signed OAuth state.
 - Per-user device-input logging was removed from signup, login and authenticated session checks. Existing `device-input/` records are not automatically deleted by this change and need a separate retention/deletion review.
