@@ -31,7 +31,7 @@ The Wrangler migration history also contains `DownloaderQueueDurableObject` in m
 - The global Room index is one shared object. It is not an account-owned object. Its current room-name list can be used to query each known Room object for a single account's membership role and member count; this does not reveal other members' identities.
 - No live namespace enumeration is implemented in the repository code inspected here; it does not provide a complete live namespace-instance listing or a verified inventory of every object ID already created in production. This is a source-level map of addressing and data shape, **not a count of live objects**.
 - Room membership scanning is limited to the names currently present in the global Room index. Orphaned or unindexed Room Durable Objects cannot be discovered through that index.
-- Inviter-side invitation records are mirrored to the sender's current Presence object for new invitations. Older invitations may exist only in recipient Presence objects, and historical usernames or renamed-user Presence objects remain undiscovered.
+- Inviter-side invitation records are mirrored to the sender's current Presence object for new invitations, with the counterpart username retained as a minimal relationship identifier. Older invitations may exist only in recipient Presence objects, and historical usernames or renamed-user Presence objects remain undiscovered.
 - A source audit cannot establish that all old IDs, renamed-user Presence objects, orphaned image objects, historical Room entries, or provider-side backups have been found.
 - The current account deletion preview must continue to report Durable Objects as not fully enumerated and canExecute remains false.
 
