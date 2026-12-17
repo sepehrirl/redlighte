@@ -452,3 +452,44 @@ test('deletion preview exposes a read-only candidate manifest without content pa
   assert.match(core, /candidateManifest=manifest/);
   assert.match(core, /Cache-Control/);
 });
+
+
+test('account deletion manifest separates owned and non-owner room memberships and sent invitations', async () => {
+  const { createAccountDeletionManifest } = await import('./account-deletion-manifest.js');
+  const manifest = createAccountDeletionManifest({
+    accountId: 'account-123',
+    username: 'test-user',
+    ownedRooms: [{ id: 'room-owner' }],
+    memberRooms: [
+      { id: 'room-member', role: 'member', memberCount: 4 },
+      { id: 'room-owner', role: 'owner', memberCount: 1 },
+      { id: 'room-member', role: 'member', memberCount: 4 },
+    ],
+    presenceInvitations: [
+      { id: 'invite-sent', roomId: 'room-1', status: 'accepted', direction: 'sent' },
+      { id: 'invite-received', roomId: 'room-2', status: 'pending', direction: 'received' },
+    ],
+  });
+
+  assert.equal(manifest.summary.memberRooms, 1);
+  assert.equal(manifest.summary.sentInvitations, 1);
+  assert.equal(manifest.summary.receivedInvitations, 1);
+  assert.equal(manifest.candidates.memberRooms[0].id, 'room-member');
+  assert.equal(manifest.candidates.memberRooms[0].scope, 'shared');
+  assert.equal(manifest.candidates.memberRooms[0].role, 'member');
+  assert.equal(manifest.candidates.invitations.find(item => item.id === 'invite-sent').direction, 'sent');
+  assert.equal(manifest.canExecute, false);
+});
+
+test('Room and Presence inventory routes expose membership and inviter-side metadata without shared content', () => {
+  const room = read('./room.js');
+  assert.match(room, /room-index\/deletion-inventory/);
+  assert.match(room, /room\/deletion-membership/);
+  assert.match(room, /presence\/invite-sent/);
+  assert.match(room, /presence\/invitation-status/);
+  assert.match(room, /direction:'sent'/);
+  assert.match(room, /direction:'received'/);
+  assert.match(room, /deletion-inventory/);
+  assert.match(room, /memberCount/);
+  assert.doesNotMatch(room, /deleteAll\(/);
+});
