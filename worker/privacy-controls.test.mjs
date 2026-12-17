@@ -170,7 +170,7 @@ test('runtime password login rejects each missing legal confirmation before issu
 
     const request = new Request('https://redlighte.ir/api/auth/login', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', 'Origin': 'https://redlighte.ir' },
       body: JSON.stringify(body),
     });
     const response = await workerCore.fetch(request, {});
