@@ -13,11 +13,13 @@ const privacyFa = read('../fa/privacy/index.html');
 const terms = read('../terms/index.html');
 const termsFa = read('../fa/terms/index.html');
 const googleLogin = read('../google-login.js');
+const thirdPartyAudit = read('../THIRD_PARTY_AUDIT.md');
+const deletionRunbook = read('../ACCOUNT_DELETION_RUNBOOK.md');
 
 test('password signup requires age attestation and privacy notice acknowledgement', () => {
   assert.match(core, /body\?\.ageConfirmed!==true/);
   assert.match(core, /body\?\.privacyAcknowledged!==true/);
-  assert.ok(core.includes("privacyNoticeVersion:'2026-12-17.2'"));
+  assert.ok(core.includes("privacyNoticeVersion:'2026-12-17.3'"));
   assert.match(authUi, /name="ageConfirmed"/);
   assert.match(authUi, /name="privacyAcknowledged"/);
 });
@@ -26,7 +28,7 @@ test('Google-created accounts cannot bypass the age and privacy signup gate', ()
   assert.match(google, /ageConfirmed:url\.searchParams\.get\('ageConfirmed'\)==='1'/);
   assert.match(google, /privacyAcknowledged:url\.searchParams\.get\('privacyAcknowledged'\)==='1'/);
   assert.match(google, /signup_required/);
-  assert.ok(google.includes("privacyNoticeVersion:'2026-12-17.2'"));
+  assert.ok(google.includes("privacyNoticeVersion:'2026-12-17.3'"));
 });
 
 test('authentication does not collect device telemetry on signup, login, or session checks', () => {
@@ -267,4 +269,22 @@ test('third-party privacy disclosures cover the active Room browser integrations
   assert.match(privacyEn, /Cloudflare.{0,80}STUN|STUN.{0,80}Cloudflare/i);
   assert.match(privacyFa, /Cloudflare.{0,80}STUN|STUN.{0,80}Cloudflare/i);
   assert.equal(faApp.includes('cdn.jsdelivr.net'), false);
+});
+
+
+test('source-level third-party audit documents identified providers and its verification boundary', () => {
+  for (const provider of ['Cloudflare Workers AI', 'GitHub API', 'Google OAuth', 'Google Fonts', 'Google STUN', 'Cloudflare STUN', 'YouTube', 'News publishers']) {
+    assert.ok(thirdPartyAudit.includes(provider), 'Missing provider: ' + provider);
+  }
+  assert.match(thirdPartyAudit, /not a packet capture/i);
+  assert.match(thirdPartyAudit, /No Redlighte analytics or advertising SDK\/cookie was identified/);
+});
+
+test('account deletion runbook inventories active stores and states current limitations', () => {
+  for (const store of ['redlighte-data', 'MESSENGER_DB', 'ARTICLES_DB', 'OAUTH_DB', 'CONVERSATIONS', 'IMAGE_STORAGE', 'ROOMS', 'PRESENCE', 'LIVE_SHARE']) {
+    assert.ok(deletionRunbook.includes(store), 'Missing deletion store: ' + store);
+  }
+  assert.match(deletionRunbook, /automatic end-to-end deletion is not implemented/i);
+  assert.match(deletionRunbook, /Git history/);
+  assert.match(deletionRunbook, /keep the request pending/i);
 });
