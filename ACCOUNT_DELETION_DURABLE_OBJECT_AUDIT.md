@@ -5,7 +5,7 @@
 
 ## Executive summary
 
-The Worker has six active Durable Object bindings: `ROOMS`, `PRESENCE`, `ROOM_INDEX`, `LIVE_SHARE`, `CONVERSATIONS`, and `IMAGE_STORAGE`. They represent different ownership boundaries. Four contain persistent state or indexes; `LIVE_SHARE` is an in-memory signaling hub, and `PRESENCE` combines persisted invitations with in-memory WebSocket connections.
+The Worker has six active Durable Object bindings: `ROOMS`, `PRESENCE`, `ROOM_INDEX`, `LIVE_SHARE`, `CONVERSATIONS`, and `IMAGE_STORAGE`. They represent different ownership boundaries. Five contain persistent state or indexes; `LIVE_SHARE` is an in-memory signaling hub, and `PRESENCE` combines persisted invitations with in-memory WebSocket connections.
 
 A namespace binding is not itself a user's data. In particular, Room objects and the global Room index can contain information about multiple people. Deleting a namespace object wholesale based only on one account's identity could erase other users' content or access.
 
