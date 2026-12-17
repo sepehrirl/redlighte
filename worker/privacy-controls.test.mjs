@@ -17,7 +17,7 @@ const googleLogin = read('../google-login.js');
 test('password signup requires age attestation and privacy notice acknowledgement', () => {
   assert.match(core, /body\?\.ageConfirmed!==true/);
   assert.match(core, /body\?\.privacyAcknowledged!==true/);
-  assert.ok(core.includes("privacyNoticeVersion:'2026-12-17.1'"));
+  assert.ok(core.includes("privacyNoticeVersion:'2026-12-17.2'"));
   assert.match(authUi, /name="ageConfirmed"/);
   assert.match(authUi, /name="privacyAcknowledged"/);
 });
@@ -26,7 +26,7 @@ test('Google-created accounts cannot bypass the age and privacy signup gate', ()
   assert.match(google, /ageConfirmed:url\.searchParams\.get\('ageConfirmed'\)==='1'/);
   assert.match(google, /privacyAcknowledged:url\.searchParams\.get\('privacyAcknowledged'\)==='1'/);
   assert.match(google, /signup_required/);
-  assert.ok(google.includes("privacyNoticeVersion:'2026-12-17.1'"));
+  assert.ok(google.includes("privacyNoticeVersion:'2026-12-17.2'"));
 });
 
 test('authentication does not collect device telemetry on signup, login, or session checks', () => {
@@ -244,4 +244,27 @@ test('runtime Google callback rejects each missing legal confirmation before iss
     assert.match(setCookie, /redlighte_google_pending=;/, missing);
     assert.doesNotMatch(setCookie, /redlighte_session=/, missing);
   }
+});
+
+test('third-party privacy disclosures cover the active Room browser integrations', () => {
+  const roomClient = read('../room/app.js');
+  const privacyEn = read('../privacy/index.html');
+  const privacyFa = read('../fa/privacy/index.html');
+  const cookiesEn = read('../cookies/index.html');
+  const cookiesFa = read('../fa/cookies/index.html');
+  const fonts = read('../ecosystem-font.css');
+  const faApp = read('../fa/app/index.html');
+
+  assert.ok(fonts.includes('fonts.googleapis.com'));
+  assert.ok(roomClient.includes('stun:stun.l.google.com'));
+  assert.ok(roomClient.includes('stun:stun.cloudflare.com'));
+  assert.ok(roomClient.includes('youtube.com/embed'));
+  for (const page of [privacyEn, privacyFa, cookiesEn, cookiesFa]) {
+    assert.match(page, /Google Fonts/);
+    assert.match(page, /YouTube/);
+    assert.match(page, /STUN/);
+  }
+  assert.match(privacyEn, /Cloudflare.{0,80}STUN|STUN.{0,80}Cloudflare/i);
+  assert.match(privacyFa, /Cloudflare.{0,80}STUN|STUN.{0,80}Cloudflare/i);
+  assert.equal(faApp.includes('cdn.jsdelivr.net'), false);
 });
