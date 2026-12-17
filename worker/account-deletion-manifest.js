@@ -1,0 +1,76 @@
+const validId = value => typeof value === 'string' && /^[A-Za-z0-9_-]{1,128}$/.test(value);
+const uniqueBy = (items, key) => {
+  const seen = new Set();
+  return items.filter(item => {
+    const value = item?.[key];
+    if (typeof value !== 'string' || !value || seen.has(value)) return false;
+    seen.add(value);
+    return true;
+  });
+};
+
+export function createAccountDeletionManifest({
+  accountId,
+  username,
+  savedChats = [],
+  messengerConversations = [],
+  imageObjects = [],
+  ownedRooms = [],
+  presenceInvitations = [],
+}) {
+  const blockers = [
+    'This manifest contains candidates, not verified live Durable Object instances; canExecute remains false.',
+    'Room memberships where the account is a non-owner are not enumerable from the global owner index.',
+    'Invitations sent by this account are stored in recipient Presence objects and are not enumerable from this account-keyed Presence object.',
+    'Historical usernames and prior Presence object IDs are not available to this manifest.',
+    'Shared Messenger conversations require a retention decision for authored messages and membership removal.',
+  ];
+  const ai = uniqueBy((Array.isArray(savedChats) ? savedChats : [])
+    .map(chat => {
+      const id = ['id', 'conversation_id', 'conversationId'].map(key => chat?.[key]).find(validId);
+      return id ? { id, objectName: accountId + ':' + id, scope: 'account-exclusive', source: 'github-account-chat-index' } : null;
+    }).filter(Boolean), 'id');
+  const messenger = uniqueBy((Array.isArray(messengerConversations) ? messengerConversations : [])
+    .map(row => validId(row?.id) ? {
+      id: row.id, objectName: 'messenger:' + row.id, scope: 'shared',
+      conversationType: typeof row.type === 'string' ? row.type : 'unknown',
+      memberCount: Number.isSafeInteger(Number(row.member_count)) && Number(row.member_count) >= 0 ? Number(row.member_count) : null,
+      source: 'messenger-d1-membership',
+    } : null).filter(Boolean), 'id');
+  const images = uniqueBy((Array.isArray(imageObjects) ? imageObjects : [])
+    .map(row => validId(row?.id) && typeof row.object_key === 'string' && row.object_key.length > 0
+      ? { id: row.id, objectKey: row.object_key, scope: 'account-exclusive', source: 'messenger-d1-image-usage' } : null).filter(Boolean), 'id');
+  const rooms = uniqueBy((Array.isArray(ownedRooms) ? ownedRooms : [])
+    .map(row => typeof row?.id === 'string' && row.id.trim() ? { id: row.id.trim(), scope: 'shared', role: 'owner', source: 'global-room-index' } : null).filter(Boolean), 'id');
+  const invitations = uniqueBy((Array.isArray(presenceInvitations) ? presenceInvitations : [])
+    .map(row => typeof row?.id === 'string' && row.id && typeof row.roomId === 'string' && row.roomId
+      ? { id: row.id, roomId: row.roomId, status: row.status || 'unknown', scope: 'relationship', source: 'account-presence-object' } : null).filter(Boolean), 'id');
+  const unknown = {
+    messengerConversations: messengerConversations === null,
+    imageObjects: imageObjects === null,
+    ownedRooms: ownedRooms === null,
+    presenceInvitations: presenceInvitations === null,
+  };
+  for (const [name, missing] of Object.entries(unknown)) if (missing) blockers.push(name + ' inventory could not be queried.');
+  return {
+    mode: 'candidate-only',
+    canExecute: false,
+    account: { id: accountId, username },
+    summary: {
+      aiConversations: ai.length,
+      messengerConversations: messenger.length,
+      imageObjects: images.length,
+      ownedRooms: rooms.length,
+      invitations: invitations.length,
+    },
+    candidates: {
+      aiConversations: ai,
+      messengerConversations: messenger,
+      imageObjects: images,
+      ownedRooms: rooms,
+      invitations,
+      presenceObject: { name: username, scope: 'account-keyed', status: unknown.presenceInvitations ? 'unavailable' : 'candidate' },
+    },
+    blockers,
+  };
+}

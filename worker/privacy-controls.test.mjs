@@ -441,3 +441,14 @@ test('account deletion candidate manifest lists only validated identifiers and p
   assert.ok(manifest.blockers.some(item => /room memberships/i.test(item)));
   assert.ok(manifest.blockers.some(item => /inviter-side/i.test(item)));
 });
+
+test('deletion preview exposes a read-only candidate manifest without content payloads', () => {
+  assert.match(core, /createAccountDeletionManifest/);
+  assert.match(core, /image_generation_usage WHERE user_id=\? AND status='completed'/);
+  assert.match(core, /conversation_members cm JOIN conversations c/);
+  assert.match(core, /room-index\/mine/);
+  assert.match(core, /presence\/deletion-inventory/);
+  assert.match(read('./room.js'), /deletion-inventory/);
+  assert.match(core, /candidateManifest=manifest/);
+  assert.match(core, /Cache-Control/);
+});
