@@ -159,3 +159,40 @@ test('an existing member can rejoin internal room services without reusing an in
   }));
   assert.equal(reconnect.status, 200);
 });
+
+
+test('deletion membership checks all historical usernames without exposing other members', async () => {
+  const room = new RoomDurableObject({
+    storage: {
+      get: async key => key === 'room' ? {
+        id: 'legacy-room',
+        name: 'legacy-room',
+        owner: { id: 'owner-id', username: 'old-owner' },
+        members: [{ id: 'member-id', username: 'old-member', name: 'Member' }],
+        chat: []
+      } : undefined,
+      put: async () => {},
+      setAlarm: async () => {},
+      deleteAlarm: async () => {}
+    },
+    blockConcurrencyWhile: fn => fn()
+  }, { ROOM_INDEX: { idFromName: () => 'global', get: () => ({ fetch: async () => new Response('{"ok":true}') }) } });
+
+  const ownerResponse = await room.fetch(new Request('https://room/deletion-membership', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ usernames: ['current-owner', 'old-owner'] })
+  }));
+  assert.deepEqual(await ownerResponse.json(), {
+    member: true, id: 'legacy-room', role: 'owner', memberCount: 1
+  });
+
+  const memberResponse = await room.fetch(new Request('https://room/deletion-membership', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ usernames: ['current-member', 'old-member'] })
+  }));
+  assert.deepEqual(await memberResponse.json(), {
+    member: true, id: 'legacy-room', role: 'member', memberCount: 1
+  });
+});
