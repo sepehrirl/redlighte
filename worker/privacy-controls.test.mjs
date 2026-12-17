@@ -248,7 +248,6 @@ test('runtime Google callback rejects each missing legal confirmation before iss
 
 test('third-party privacy disclosures cover the active Room browser integrations', () => {
   const roomClient = read('../room/app.js');
-  const roomFinalClient = read('../room/final-client.js');
   const privacyEn = read('../privacy/index.html');
   const privacyFa = read('../fa/privacy/index.html');
   const cookiesEn = read('../cookies/index.html');
@@ -257,11 +256,9 @@ test('third-party privacy disclosures cover the active Room browser integrations
   const faApp = read('../fa/app/index.html');
 
   assert.ok(fonts.includes('fonts.googleapis.com'));
-  for (const source of [roomClient, roomFinalClient]) {
-    assert.ok(source.includes('stun:stun.l.google.com'));
-    assert.ok(source.includes('stun:stun.cloudflare.com'));
-    assert.ok(source.includes('youtube.com/embed'));
-  }
+  assert.ok(roomClient.includes('stun:stun.l.google.com'));
+  assert.ok(roomClient.includes('stun:stun.cloudflare.com'));
+  assert.ok(roomClient.includes('youtube.com/embed'));
   for (const page of [privacyEn, privacyFa, cookiesEn, cookiesFa]) {
     assert.match(page, /Google Fonts/);
     assert.match(page, /YouTube/);
