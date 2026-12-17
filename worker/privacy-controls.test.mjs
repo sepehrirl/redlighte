@@ -438,7 +438,7 @@ test('account deletion candidate manifest lists only validated identifiers and p
   assert.equal(manifest.candidates.imageObjects[0].objectKey, 'opaque-image-key-1');
   assert.doesNotMatch(JSON.stringify(manifest), /Private title must not be copied/);
   assert.equal(JSON.stringify(manifest).includes('bad/id'), false);
-  assert.ok(manifest.blockers.some(item => /room memberships/i.test(item)));
+  assert.ok(manifest.blockers.some(item => /room membership/i.test(item)));
   assert.ok(manifest.blockers.some(item => /inviter-side/i.test(item)));
 });
 
@@ -485,7 +485,8 @@ test('Room and Presence inventory routes expose membership and inviter-side meta
   const room = read('./room.js');
   const coreSource = read('./index-core.js');
   assert.match(coreSource, /room-index\/deletion-inventory/);
-  assert.match(room, /room\/deletion-membership/);
+  assert.match(coreSource, /room\/deletion-membership/);
+  assert.match(room, /u\.pathname===\x27\/deletion-membership\x27/);
   assert.match(room, /presence\/invite-sent/);
   assert.match(room, /presence\/invitation-status/);
   assert.match(room, /direction:'sent'/);
