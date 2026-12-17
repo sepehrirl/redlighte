@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import core from './index-core.js';
 
 const read = path => fs.readFileSync(new URL(path, import.meta.url), 'utf8');
 const core = read('./index-core.js');
@@ -152,4 +153,35 @@ test('Google login requires all three confirmations for new and already-linked a
   assert.ok(callback.indexOf('statePayload.ageConfirmed!==true') < callback.indexOf('if(mapping)'));
   assert.ok(callback.indexOf('statePayload.privacyAcknowledged!==true') < callback.indexOf('if(mapping)'));
   assert.ok(callback.indexOf('statePayload.termsAccepted!==true') < callback.indexOf('if(mapping)'));
+});
+
+test('runtime password login rejects each missing legal confirmation before issuing a session', async () => {
+  const confirmations = ['ageConfirmed', 'privacyAcknowledged', 'termsAccepted'];
+
+  for (const missing of confirmations) {
+    const body = {
+      username: 'runtime-consent-test',
+      password: 'not-a-real-password',
+      ageConfirmed: true,
+      privacyAcknowledged: true,
+      termsAccepted: true,
+    };
+    body[missing] = false;
+
+    const request = new Request('https://redlighte.ir/api/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+    const response = await core.fetch(request, {});
+    const payload = await response.json();
+
+    assert.equal(response.status, 400, missing);
+    assert.equal(payload.error, {
+      ageConfirmed: 'AGE_CONFIRMATION_REQUIRED',
+      privacyAcknowledged: 'PRIVACY_ACKNOWLEDGEMENT_REQUIRED',
+      termsAccepted: 'TERMS_ACCEPTANCE_REQUIRED',
+    }[missing], missing);
+    assert.equal(response.headers.get('Set-Cookie'), null, missing);
+  }
 });
