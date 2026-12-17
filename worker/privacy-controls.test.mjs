@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import core from './index-core.js';
+import workerCore from './index-core.js';
 
 const read = path => fs.readFileSync(new URL(path, import.meta.url), 'utf8');
 const core = read('./index-core.js');
@@ -173,7 +173,7 @@ test('runtime password login rejects each missing legal confirmation before issu
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
     });
-    const response = await core.fetch(request, {});
+    const response = await workerCore.fetch(request, {});
     const payload = await response.json();
 
     assert.equal(response.status, 400, missing);
