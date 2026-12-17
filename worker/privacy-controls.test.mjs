@@ -419,7 +419,7 @@ test('account deletion candidate manifest lists only validated identifiers and p
       { id: 'image-2', object_key: '' },
     ],
     ownedRooms: [{ id: 'room-1' }, { id: 'room-1' }],
-    invitations: [{ id: 'invite-1', roomId: 'room-2', status: 'pending' }],
+    presenceInvitations: [{ id: 'invite-1', roomId: 'room-2', status: 'pending' }],
   });
 
   assert.equal(manifest.mode, 'candidate-only');
