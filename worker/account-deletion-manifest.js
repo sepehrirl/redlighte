@@ -23,6 +23,7 @@ export function createAccountDeletionManifest({
   memberRooms = [],
 }) {
   const rawAliases = [...(Array.isArray(usernameAliases) ? usernameAliases : []), username];
+  const aliasesValid = rawAliases.every(validUsername);
   const validAliases = [...new Set(rawAliases.filter(validUsername))];
   const maxAliases = 20;
   const aliasesTruncated = validAliases.length > maxAliases;
@@ -33,7 +34,7 @@ export function createAccountDeletionManifest({
     'Inviter-side invitation records created before sender-side indexing may exist only in recipient Presence objects.',
     'Shared Messenger conversations require a retention decision for authored messages and membership removal.',
   ];
-  if (!usernameHistoryComplete || aliasesTruncated || rawAliases.some(value => !validUsername(value))) {
+  if (!usernameHistoryComplete || aliasesTruncated || !aliasesValid) {
     blockers.push('Historical usernames may be incomplete; prior username-keyed Presence and Room records cannot be fully verified.');
   }
   const aiInput = Array.isArray(savedChats) ? savedChats : [];
@@ -81,7 +82,7 @@ export function createAccountDeletionManifest({
   return {
     mode: 'candidate-only',
     canExecute: false,
-    account: { id: accountId, username, usernameAliases: aliases, usernameHistoryComplete: usernameHistoryComplete && !aliasesTruncated },
+    account: { id: accountId, username, usernameAliases: aliases, usernameHistoryComplete: usernameHistoryComplete && !aliasesTruncated && aliasesValid },
     summary: {
       aiConversations: ai.length,
       messengerConversations: messenger.length,
