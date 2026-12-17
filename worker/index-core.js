@@ -175,9 +175,11 @@ async function deletionPreview(env,session,data){
   messenger,articles,oauth,
   durableObjects:{status:'not_enumerated'},
  });
- if(userFiles===null)preview.blockers.push('GitHub user directory could not be inventoried.');\n if(userDirectoryHasSubdirectories)preview.blockers.push('Nested GitHub user-data directories were found and require recursive inventory.');
+ if(userFiles===null)preview.blockers.push('GitHub user directory could not be inventoried.');
+ if(userDirectoryHasSubdirectories)preview.blockers.push('Nested GitHub user-data directories were found and require recursive inventory.');
  if(Object.values(githubExtras).some(value=>value===null))preview.blockers.push('One or more additional GitHub data paths could not be checked.');
- preview.stores.githubData.extraFiles=githubExtras;\n preview.stores.githubData.hasSubdirectories=userDirectoryHasSubdirectories;
+ preview.stores.githubData.extraFiles=githubExtras;
+ preview.stores.githubData.hasSubdirectories=userDirectoryHasSubdirectories;
  return preview;
 }
 
