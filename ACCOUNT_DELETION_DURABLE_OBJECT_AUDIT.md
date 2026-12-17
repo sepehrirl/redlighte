@@ -27,11 +27,11 @@ The Wrangler migration history also contains `DownloaderQueueDurableObject` in m
 ## Source-backed findings and limits
 
 - The six active binding/class pairs above are read from `wrangler.jsonc` and their class implementations.
-- Room and Live Share IDs are based on room names, Presence IDs on usernames, AI conversation IDs on immutable account ID plus conversation ID, Messenger realtime IDs on a `messenger:` prefix plus conversation ID, and image storage IDs on D1-recorded object keys.
+- Shared Room objects may contain multiple users' identities and authored content. Room and Live Share IDs are based on room names, Presence IDs on usernames, AI conversation IDs on immutable account ID plus conversation ID, Messenger realtime IDs on a `messenger:` prefix plus conversation ID, and image storage IDs on D1-recorded object keys.
 - The global Room index is one shared object. It is not an account-owned object.
 - No live namespace enumeration is implemented in the repository code inspected here; it does not provide a complete live namespace-instance listing or a verified inventory of every object ID already created in production. This is a source-level map of addressing and data shape, **not a count of live objects**.
 - A source audit cannot establish that all old IDs, renamed-user Presence objects, orphaned image objects, historical Room entries, or provider-side backups have been found.
-- The current account deletion preview must continue to report Durable Objects as not fully enumerated and keep `canExecute: false`.
+- The current account deletion preview must continue to report Durable Objects as not fully enumerated and canExecute remains false.
 
 ## Required work before a deletion executor
 
