@@ -538,7 +538,7 @@ test('deletion preview scans Room and Presence indexes for every recorded userna
   const roomSource = read('./room.js');
   assert.match(coreSource, /usernameAliases/);
   assert.match(coreSource, /usernameHistoryComplete/);
-  assert.match(coreSource, /usernames:usernameAliases/);
+  assert.match(coreSource, /usernames:scannedUsernameAliases/);
   assert.match(coreSource, /idFromName\(alias\)/);
   assert.match(roomSource, /Array\.isArray\(b\.usernames\)/);
   assert.match(roomSource, /usernames\.has/);
