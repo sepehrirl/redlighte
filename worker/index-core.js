@@ -107,11 +107,14 @@ async function deletionCount(db,sql,...values){
 }
 async function githubDirectoryFiles(env,path){
  const response=await fetch(`https://api.github.com/repos/${DATA_REPO}/contents/${path}?ref=main`,{headers:githubHeaders(env)});
- if(response.status===404)return[];
+ if(response.status===404)return{files:[],hasSubdirectories:false};
  if(!response.ok)throw new Error(`GitHub directory GET ${response.status}`);
  const entries=await response.json();
  if(!Array.isArray(entries))throw new Error('GitHub directory response was not a list.');
- return entries.filter(entry=>entry.type==='file').map(entry=>entry.name).sort();
+ return{
+  files:entries.filter(entry=>entry.type==='file').map(entry=>entry.name).sort(),
+  hasSubdirectories:entries.some(entry=>entry.type==='dir'),
+ };
 }
 async function deletionPreview(env,session,data){
  let userFiles=null,googleMappingFound=null;
@@ -122,7 +125,7 @@ async function deletionPreview(env,session,data){
    const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(sub));
    const key=[...new Uint8Array(digest)].map(byte=>byte.toString(16).padStart(2,'0')).join('');
    googleMappingFound=!!(await githubFile(env,`google-accounts/${key}.json`));
-  }else googleMappingFound=false;
+  }else googleMappingFound=null;
  }catch{}
  const githubExtras={};
  for(const [name,path] of [
@@ -172,9 +175,9 @@ async function deletionPreview(env,session,data){
   messenger,articles,oauth,
   durableObjects:{status:'not_enumerated'},
  });
- if(userFiles===null)preview.blockers.push('GitHub user directory could not be inventoried.');
+ if(userFiles===null)preview.blockers.push('GitHub user directory could not be inventoried.');\n if(userDirectoryHasSubdirectories)preview.blockers.push('Nested GitHub user-data directories were found and require recursive inventory.');
  if(Object.values(githubExtras).some(value=>value===null))preview.blockers.push('One or more additional GitHub data paths could not be checked.');
- preview.stores.githubData.extraFiles=githubExtras;
+ preview.stores.githubData.extraFiles=githubExtras;\n preview.stores.githubData.hasSubdirectories=userDirectoryHasSubdirectories;
  return preview;
 }
 
