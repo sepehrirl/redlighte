@@ -17,7 +17,7 @@ const googleLogin = read('../google-login.js');
 test('password signup requires age attestation and privacy notice acknowledgement', () => {
   assert.match(core, /body\?\.ageConfirmed!==true/);
   assert.match(core, /body\?\.privacyAcknowledged!==true/);
-  assert.ok(core.includes("privacyNoticeVersion:'2026-12-17.1'"));
+  assert.ok(core.includes("privacyNoticeVersion:'2026-12-17.2'"));
   assert.match(authUi, /name="ageConfirmed"/);
   assert.match(authUi, /name="privacyAcknowledged"/);
 });
@@ -26,7 +26,7 @@ test('Google-created accounts cannot bypass the age and privacy signup gate', ()
   assert.match(google, /ageConfirmed:url\.searchParams\.get\('ageConfirmed'\)==='1'/);
   assert.match(google, /privacyAcknowledged:url\.searchParams\.get\('privacyAcknowledged'\)==='1'/);
   assert.match(google, /signup_required/);
-  assert.ok(google.includes("privacyNoticeVersion:'2026-12-17.1'"));
+  assert.ok(google.includes("privacyNoticeVersion:'2026-12-17.2'"));
 });
 
 test('authentication does not collect device telemetry on signup, login, or session checks', () => {
