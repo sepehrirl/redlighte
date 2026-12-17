@@ -46,3 +46,9 @@ The Wrangler migration history also contains `DownloaderQueueDurableObject` in m
 ## Safety boundary
 
 This audit is documentation and test coverage only. It does not enumerate production namespace instances, change Worker behavior, alter any user record, close sockets, delete objects, or make account deletion executable.
+
+## Username history coverage
+
+New manual and Google-created accounts initialize `user.usernameHistory`. Username changes append both the previous and new names. The read-only deletion preview uses up to 20 recorded aliases to query username-keyed Presence objects and match owners/members in indexed Room objects.
+
+Existing accounts without an explicit complete-history marker are conservatively treated as incomplete. Previous names from renames that occurred before history tracking was introduced cannot be reconstructed reliably from the current account record; no automatic backfill is claimed. This does not resolve orphaned/unindexed Room objects, historical aliases missing from legacy records, or old inviter-side invitation records that exist only in recipient Presence objects.
