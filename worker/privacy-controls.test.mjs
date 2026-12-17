@@ -396,3 +396,48 @@ test('account deletion Durable Object audit is backed by every active namespace 
   assert.match(audit, /No live namespace enumeration/i);
   assert.match(audit, /canExecute remains false/i);
 });
+
+
+test('account deletion candidate manifest lists only validated identifiers and preserves shared scopes', async () => {
+  const { createAccountDeletionManifest } = await import('./account-deletion-manifest.js');
+  const manifest = createAccountDeletionManifest({
+    accountId: 'account-123',
+    username: 'test-user',
+    savedChats: [
+      { id: 'chat_1', title: 'Private title must not be copied' },
+      { conversation_id: 'chat-2' },
+      { id: 'bad/id' },
+      { id: 'chat_1' },
+    ],
+    messengerConversations: [
+      { id: 'messenger-1', type: 'group', memberCount: 3 },
+      { id: 'messenger-2', type: 'direct', memberCount: 2 },
+      { id: 'messenger-1', type: 'group', memberCount: 3 },
+    ],
+    imageObjects: [
+      { id: 'image-1', object_key: 'opaque-image-key-1' },
+      { id: 'image-2', object_key: '' },
+    ],
+    ownedRooms: [{ id: 'room-1' }, { id: 'room-1' }],
+    invitations: [{ id: 'invite-1', roomId: 'room-2', status: 'pending' }],
+  });
+
+  assert.equal(manifest.mode, 'candidate-only');
+  assert.equal(manifest.canExecute, false);
+  assert.equal(manifest.account.id, 'account-123');
+  assert.equal(manifest.summary.aiConversations, 2);
+  assert.equal(manifest.summary.messengerConversations, 2);
+  assert.equal(manifest.summary.imageObjects, 1);
+  assert.equal(manifest.summary.ownedRooms, 1);
+  assert.equal(manifest.summary.invitations, 1);
+  assert.equal(manifest.candidates.aiConversations[0].scope, 'account-exclusive');
+  assert.equal(manifest.candidates.messengerConversations[0].scope, 'shared');
+  assert.equal(manifest.candidates.messengerConversations[0].memberCount, 3);
+  assert.equal(manifest.candidates.aiConversations[0].objectName, 'account-123:chat_1');
+  assert.equal(manifest.candidates.messengerConversations[0].objectName, 'messenger:messenger-1');
+  assert.equal(manifest.candidates.imageObjects[0].objectKey, 'opaque-image-key-1');
+  assert.doesNotMatch(JSON.stringify(manifest), /Private title must not be copied/);
+  assert.equal(JSON.stringify(manifest).includes('bad/id'), false);
+  assert.ok(manifest.blockers.some(item => /room memberships/i.test(item)));
+  assert.ok(manifest.blockers.some(item => /inviter-side/i.test(item)));
+});
