@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import workerCore from './index-core.js';
+import { createAccountDeletionPreview } from './account-deletion-preview.js';
 
 const read = path => fs.readFileSync(new URL(path, import.meta.url), 'utf8');
 const core = read('./index-core.js');
@@ -287,4 +288,73 @@ test('account deletion runbook inventories active stores and states current limi
   assert.match(deletionRunbook, /automatic end-to-end deletion is not implemented/i);
   assert.match(deletionRunbook, /Git history/);
   assert.match(deletionRunbook, /keep the request pending/i);
+});
+
+
+test('account deletion preview is a non-destructive inventory and blocks execution while stores are unverified', () => {
+  const preview = createAccountDeletionPreview({
+    username: 'preview-user',
+    userFiles: ['data.json', 'memory.json', 'pulse.json'],
+    googleMappingFound: true,
+    messenger: { users: 1, messages: 4, conversation_members: 2 },
+    articles: { article_likes: 3, article_comments: 1 },
+    oauth: { oauth_access_tokens: 2, oauth_refresh_tokens: 1 },
+    durableObjects: { status: 'not_enumerated' },
+  });
+
+  assert.equal(preview.mode, 'dry-run');
+  assert.equal(preview.canExecute, false);
+  assert.equal(preview.account.username, 'preview-user');
+  assert.equal(preview.stores.githubData.fileCount, 3);
+  assert.equal(preview.stores.messengerD1.records.messages, 4);
+  assert.equal(preview.stores.articlesD1.records.article_likes, 3);
+  assert.equal(preview.stores.oauthD1.records.oauth_access_tokens, 2);
+  assert.equal(preview.stores.durableObjects.status, 'not_enumerated');
+  assert.ok(preview.blockers.length > 0);
+  assert.equal(JSON.stringify(preview).includes('passwordHash'), false);
+});
+
+
+test('account deletion preview marks incomplete inventories and never enables deletion', () => {
+  const preview = createAccountDeletionPreview({
+    username: 'incomplete-user',
+    userFiles: null,
+    googleMappingFound: null,
+    messenger: { users: null, messages: 0 },
+    articles: { article_likes: 0 },
+    oauth: { accessTokens: null },
+  });
+
+  assert.equal(preview.canExecute, false);
+  assert.equal(preview.stores.githubData.status, 'incomplete');
+  assert.equal(preview.stores.messengerD1.status, 'incomplete');
+  assert.equal(preview.stores.oauthD1.status, 'incomplete');
+  assert.ok(preview.blockers.some(item => item.includes('Google account mapping')));
+  assert.ok(preview.blockers.some(item => item.includes('Messenger D1')));
+});
+
+test('account deletion preview endpoint is exposed only through authenticated account routing', () => {
+  assert.ok(core.includes("url.pathname==='/api/account/deletion-preview'"));
+  assert.ok(core.includes("route==='/api/account/deletion-preview'"));
+  assert.match(core, /if\(!session\)return json\(\{error:'Unauthorized\.'\},401,cors\)/);
+  assert.match(core, /if\(request\.method!=='GET'\)return json\(\{error:'Method not allowed\.'\},405/);
+  assert.match(core, /'Cache-Control':'no-store'/);
+});
+
+
+test('account deletion preview treats nested GitHub data as incomplete', () => {
+  const preview = createAccountDeletionPreview({
+    username: 'nested-user',
+    userFiles: ['data.json'],
+    userDirectoryHasSubdirectories: true,
+    googleMappingFound: false,
+    messenger: { users: 0 },
+    articles: { likes: 0 },
+    oauth: { accessTokens: 0 },
+  });
+
+  assert.equal(preview.canExecute, false);
+  assert.equal(preview.stores.githubData.status, 'incomplete');
+  assert.equal(preview.stores.githubData.fileCount, 1);
+  assert.ok(preview.blockers.some(item => item.includes('Nested GitHub')));
 });
