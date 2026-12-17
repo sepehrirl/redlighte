@@ -1,0 +1,76 @@
+name: Redlighte Controlled Production Deploy
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: redlighte-production-deploy
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    name: Validate production candidate
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Require main branch
+        run: |
+          if [ "$GITHUB_REF" != "refs/heads/main" ]; then
+            echo "::error::Production deployment can only run from main."
+            exit 1
+          fi
+
+      - name: Checkout source
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Check Worker JavaScript syntax
+        run: |
+          set -e
+          for file in worker/*.js; do
+            node --input-type=module --check < "$file"
+          done
+
+      - name: Test privacy, terms, cookies, and third-party disclosures
+        run: node --experimental-default-type=module --test worker/privacy-controls.test.mjs
+
+      - name: Run cross-service regression tests
+        run: node --test tests/*.test.mjs
+
+  deploy:
+    name: Deploy Worker and static assets
+    needs: validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: production
+    steps:
+      - name: Require Cloudflare API token
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "::error::Add CLOUDFLARE_API_TOKEN in GitHub Actions secrets before deploying."
+            exit 1
+          fi
+
+      - name: Checkout validated main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Deploy with pinned Wrangler version
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: 61d9b762c7727d0d9e26ed684474e82d
+          command: deploy --config wrangler.jsonc
+          wranglerVersion: "4.123.0"
