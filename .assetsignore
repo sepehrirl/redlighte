@@ -3,3 +3,4 @@ wrangler.jsonc
 .git/
 .gitignore
 README.md
+node_modules/
