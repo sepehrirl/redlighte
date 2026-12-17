@@ -7,7 +7,8 @@ const summarize = records => ({
 export function createAccountDeletionPreview({
   username,
   userFiles = [],
-  googleMappingFound = null,\n  userDirectoryHasSubdirectories = false,
+  googleMappingFound = null,
+  userDirectoryHasSubdirectories = false,
   messenger = {},
   articles = {},
   oauth = {},
@@ -21,7 +22,8 @@ export function createAccountDeletionPreview({
   if (!Object.values(messenger).every(isCount)) blockers.push('Messenger D1 inventory is incomplete.');
   if (!Object.values(articles).every(isCount)) blockers.push('Articles D1 inventory is incomplete.');
   if (!Object.values(oauth).every(isCount)) blockers.push('OAuth D1 inventory is incomplete.');
-  if (googleMappingFound === null) blockers.push('Google account mapping could not be verified.');\n  if (userDirectoryHasSubdirectories) blockers.push('Nested GitHub user-data directories require recursive inventory.');
+  if (googleMappingFound === null) blockers.push('Google account mapping could not be verified.');
+  if (userDirectoryHasSubdirectories) blockers.push('Nested GitHub user-data directories require recursive inventory.');
 
   return {
     mode: 'dry-run',
