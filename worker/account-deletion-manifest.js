@@ -1,4 +1,5 @@
 const validId = value => typeof value === 'string' && /^[A-Za-z0-9_-]{1,128}$/.test(value);
+const validUsername = value => typeof value === 'string' && /^[a-z0-9][a-z0-9_.-]{2,31}$/.test(value);
 const uniqueBy = (items, key) => {
   const seen = new Set();
   return items.filter(item => {
@@ -12,6 +13,8 @@ const uniqueBy = (items, key) => {
 export function createAccountDeletionManifest({
   accountId,
   username,
+  usernameAliases = [],
+  usernameHistoryComplete = false,
   savedChats = [],
   messengerConversations = [],
   imageObjects = [],
@@ -19,13 +22,21 @@ export function createAccountDeletionManifest({
   presenceInvitations = [],
   memberRooms = [],
 }) {
+  const rawAliases = [...(Array.isArray(usernameAliases) ? usernameAliases : []), username];
+  const aliasesValid = rawAliases.every(validUsername);
+  const validAliases = [...new Set(rawAliases.filter(validUsername))];
+  const maxAliases = 20;
+  const aliasesTruncated = validAliases.length > maxAliases;
+  const aliases = validAliases.slice(-maxAliases);
   const blockers = [
     'This manifest contains candidates, not verified live Durable Object instances; canExecute remains false.',
     'Room membership candidates cover only names in the current global index; orphaned or unindexed Room Durable Objects cannot be discovered.',
-    'Inviter-side invitation records are mirrored to the sender Presence object; records created before this change may exist only in recipient Presence objects.',
-    'Historical usernames and prior Presence object IDs are not available to this manifest.',
+    'Inviter-side invitation records created before sender-side indexing may exist only in recipient Presence objects.',
     'Shared Messenger conversations require a retention decision for authored messages and membership removal.',
   ];
+  if (!usernameHistoryComplete || aliasesTruncated || !aliasesValid) {
+    blockers.push('Historical usernames may be incomplete; prior username-keyed Presence and Room records cannot be fully verified.');
+  }
   const aiInput = Array.isArray(savedChats) ? savedChats : [];
   const messengerInput = Array.isArray(messengerConversations) ? messengerConversations : [];
   const imageInput = Array.isArray(imageObjects) ? imageObjects : [];
@@ -67,10 +78,11 @@ export function createAccountDeletionManifest({
   for (const [name, missing] of Object.entries(unknown)) if (missing) blockers.push(name + ' inventory could not be queried.');
   const sentInvitations = invitations.filter(item => item.direction === 'sent');
   const receivedInvitations = invitations.filter(item => item.direction === 'received');
+  const presenceObjects = aliases.map(name => ({ name, scope: 'account-keyed', status: presenceInvitations === null ? 'unavailable' : 'candidate' }));
   return {
     mode: 'candidate-only',
     canExecute: false,
-    account: { id: accountId, username },
+    account: { id: accountId, username, usernameAliases: aliases, usernameHistoryComplete: usernameHistoryComplete && !aliasesTruncated && aliasesValid },
     summary: {
       aiConversations: ai.length,
       messengerConversations: messenger.length,
@@ -80,6 +92,7 @@ export function createAccountDeletionManifest({
       sentInvitations: sentInvitations.length,
       receivedInvitations: receivedInvitations.length,
       memberRooms: memberships.filter(item => item.role === 'member').length,
+      presenceObjects: presenceObjects.length,
     },
     candidates: {
       aiConversations: ai,
@@ -88,7 +101,8 @@ export function createAccountDeletionManifest({
       ownedRooms: rooms,
       memberRooms: memberships.filter(item => item.role === 'member'),
       invitations,
-      presenceObject: { name: username, scope: 'account-keyed', status: unknown.presenceInvitations ? 'unavailable' : 'candidate' },
+      presenceObjects,
+      presenceObject: { name: username, scope: 'account-keyed', status: 'candidate' },
     },
     blockers,
   };

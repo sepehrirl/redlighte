@@ -98,3 +98,8 @@ A Durable Object cleanup must be idempotent and must not erase a shared room or 
 A request may be marked completed only after every active application store in section 3 has been processed and verified, any required cross-user references have been cleaned, and the remaining history/backup/provider limitations have been disclosed to the requester. Until then, leave it pending.
 
 This runbook documents the current manual process. It does not claim that automatic deletion, Git-history purging or provider-side erasure is already available.
+
+
+## Username history review
+
+Before reviewing username-keyed Durable Objects, record `user.usernameHistory` and `user.usernameHistoryComplete` from the account record. Query `PRESENCE` objects and Room ownership/membership using each recorded alias; the preview currently scans at most 20 aliases. If history is absent, invalid or not explicitly complete, treat the inventory as incomplete. Do not infer prior aliases or guess Durable Object IDs. This still does not discover orphaned/unindexed Room objects or older sent invitations stored only on recipients' Presence objects.

@@ -497,3 +497,81 @@ test('Room and Presence inventory routes expose membership and inviter-side meta
   assert.match(room, /memberCount/);
   assert.doesNotMatch(room, /deleteAll\(/);
 });
+
+
+test('account deletion manifest tracks validated historical usernames and blocks incomplete legacy history', async () => {
+  const { createAccountDeletionManifest } = await import('./account-deletion-manifest.js');
+  const complete = createAccountDeletionManifest({
+    accountId: 'account-123',
+    username: 'new-user',
+    usernameAliases: ['old-user', 'new-user', 'old-user'],
+    usernameHistoryComplete: true,
+  });
+  assert.deepEqual(complete.account.usernameAliases, ['old-user', 'new-user']);
+  assert.deepEqual(complete.candidates.presenceObjects.map(item => item.name), ['old-user', 'new-user']);
+  assert.equal(complete.candidates.presenceObjects.length, 2);
+  assert.equal(complete.blockers.some(item => /historical usernames/i.test(item)), false);
+  assert.equal(complete.canExecute, false);
+
+  const legacy = createAccountDeletionManifest({
+    accountId: 'account-456',
+    username: 'current-user',
+    usernameAliases: ['current-user'],
+    usernameHistoryComplete: false,
+  });
+  assert.ok(legacy.blockers.some(item => /historical usernames/i.test(item)));
+  assert.equal(legacy.canExecute, false);
+});
+
+test('signup and username-change flows preserve an explicit username history for future deletion audits', () => {
+  const coreSource = read('./index-core.js');
+  const googleSource = read('./google-auth.js');
+  assert.match(coreSource, /usernameHistory:\[username\]/);
+  assert.match(googleSource, /usernameHistory:\[username\]/);
+  assert.match(coreSource, /usernameHistoryComplete/);
+  assert.match(coreSource, /previousHistory,old,next/);
+  assert.match(coreSource, /storedAliases\.every\(validUsername\)&&storedAliases\.includes\(session\.username\)/);
+});
+
+test('deletion preview scans Room and Presence indexes for every recorded username alias', () => {
+  const coreSource = read('./index-core.js');
+  const roomSource = read('./room.js');
+  assert.match(coreSource, /usernameAliases/);
+  assert.match(coreSource, /usernameHistoryComplete/);
+  assert.match(coreSource, /usernames:scannedUsernameAliases/);
+  assert.match(coreSource, /idFromName\(alias\)/);
+  assert.match(roomSource, /Array\.isArray\(b\.usernames\)/);
+  assert.match(roomSource, /usernames\.has/);
+});
+
+
+test('account deletion manifest caps username aliases and blocks truncated history', async () => {
+  const { createAccountDeletionManifest } = await import('./account-deletion-manifest.js');
+  const aliases = Array.from({ length: 21 }, (_, index) => `user-${String(index).padStart(2, '0')}`);
+  const manifest = createAccountDeletionManifest({
+    accountId: 'account-789',
+    username: 'user-20',
+    usernameAliases: aliases,
+    usernameHistoryComplete: true,
+  });
+  assert.equal(manifest.candidates.presenceObjects.length, 20);
+  assert.equal(manifest.account.usernameHistoryComplete, false);
+  assert.ok(manifest.blockers.some(item => /historical usernames/i.test(item)));
+  assert.equal(manifest.canExecute, false);
+
+  const invalid = createAccountDeletionManifest({
+    accountId: 'account-invalid',
+    username: 'current-user',
+    usernameAliases: ['old-user', 'current-user', 'invalid/name'],
+    usernameHistoryComplete: true,
+  });
+  assert.equal(invalid.account.usernameHistoryComplete, false);
+  assert.ok(invalid.blockers.some(item => /historical usernames/i.test(item)));
+
+  const unavailable = createAccountDeletionManifest({
+    accountId: 'account-unavailable', username: 'current-user',
+    usernameAliases: ['current-user'], usernameHistoryComplete: true,
+    presenceInvitations: null,
+  });
+  assert.equal(unavailable.candidates.presenceObjects[0].status, 'unavailable');
+});
