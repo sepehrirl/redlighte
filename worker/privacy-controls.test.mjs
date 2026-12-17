@@ -245,3 +245,29 @@ test('runtime Google callback rejects each missing legal confirmation before iss
     assert.doesNotMatch(setCookie, /redlighte_session=/, missing);
   }
 });
+
+test('third-party privacy disclosures cover the active Room browser integrations', () => {
+  const roomClient = read('../room/app.js');
+  const roomFinalClient = read('../room/final-client.js');
+  const privacyEn = read('../privacy/index.html');
+  const privacyFa = read('../fa/privacy/index.html');
+  const cookiesEn = read('../cookies/index.html');
+  const cookiesFa = read('../fa/cookies/index.html');
+  const fonts = read('../ecosystem-font.css');
+  const faApp = read('../fa/app/index.html');
+
+  assert.match(fonts, /fonts\\.googleapis\\.com/);
+  for (const source of [roomClient, roomFinalClient]) {
+    assert.match(source, /stun:stun\\.l\\.google\\.com/);
+    assert.match(source, /stun:stun\\.cloudflare\\.com/);
+    assert.match(source, /youtube\\.com\\/embed/);
+  }
+  for (const page of [privacyEn, privacyFa, cookiesEn, cookiesFa]) {
+    assert.match(page, /Google Fonts/);
+    assert.match(page, /YouTube/);
+    assert.match(page, /STUN/);
+  }
+  assert.match(privacyEn, /Cloudflare.{0,80}STUN|STUN.{0,80}Cloudflare/i);
+  assert.match(privacyFa, /Cloudflare.{0,80}STUN|STUN.{0,80}Cloudflare/i);
+  assert.doesNotMatch(faApp, /cdn\\.jsdelivr\\.net/);
+});
