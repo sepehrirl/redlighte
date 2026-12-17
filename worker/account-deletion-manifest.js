@@ -21,7 +21,7 @@ export function createAccountDeletionManifest({
   const blockers = [
     'This manifest contains candidates, not verified live Durable Object instances; canExecute remains false.',
     'Room memberships where the account is a non-owner are not enumerable from the global owner index.',
-    'Invitations sent by this account are stored in recipient Presence objects and are not enumerable from this account-keyed Presence object.',
+    'Inviter-side invitations sent by this account are stored in recipient Presence objects and are not enumerable from this account-keyed Presence object.',
     'Historical usernames and prior Presence object IDs are not available to this manifest.',
     'Shared Messenger conversations require a retention decision for authored messages and membership removal.',
   ];
