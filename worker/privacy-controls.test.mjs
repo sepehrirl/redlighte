@@ -185,3 +185,63 @@ test('runtime password login rejects each missing legal confirmation before issu
     assert.equal(response.headers.get('Set-Cookie'), null, missing);
   }
 });
+
+
+test('runtime Google callback rejects each missing legal confirmation before issuing a session', async () => {
+  const confirmations = ['ageConfirmed', 'privacyAcknowledged', 'termsAccepted'];
+  const secret = 'runtime-google-callback-test-secret';
+
+  async function signedStateCookie(payload) {
+    const raw = Buffer.from(JSON.stringify(payload), 'utf8').toString('base64');
+    const key = await crypto.subtle.importKey(
+      'raw',
+      new TextEncoder().encode(secret),
+      { name: 'HMAC', hash: 'SHA-256' },
+      false,
+      ['sign'],
+    );
+    const signature = new Uint8Array(await crypto.subtle.sign(
+      'HMAC',
+      key,
+      new TextEncoder().encode(raw),
+    ));
+    const hex = [...signature].map(byte => byte.toString(16).padStart(2, '0')).join('');
+    return raw + '.' + hex;
+  }
+
+  for (const missing of confirmations) {
+    const state = {
+      state: 'runtime-google-state',
+      nonce: 'runtime-google-nonce',
+      codeVerifier: 'runtime-google-code-verifier',
+      returnTo: '/',
+      ageConfirmed: true,
+      privacyAcknowledged: true,
+      termsAccepted: true,
+      exp: Date.now() + 60_000,
+    };
+    state[missing] = false;
+
+    const cookie = await signedStateCookie(state);
+    const request = new Request(
+      'https://redlighte.ir/api/auth/google/callback?code=runtime-code&state=runtime-google-state',
+      {
+        headers: {
+          Cookie: 'redlighte_google_state=' + cookie,
+        },
+      },
+    );
+
+    const response = await (await import('./google-auth.js')).default.fetch(request, {
+      AUTH_SECRET: secret,
+    });
+    const location = response.headers.get('Location') || '';
+    const setCookie = response.headers.get('Set-Cookie') || '';
+
+    assert.equal(response.status, 302, missing);
+    assert.match(location, /google_error=consent_required/, missing);
+    assert.match(setCookie, /redlighte_google_state=;/, missing);
+    assert.match(setCookie, /redlighte_google_pending=;/, missing);
+    assert.doesNotMatch(setCookie, /redlighte_session=/, missing);
+  }
+});
