@@ -28,6 +28,8 @@ export default {
 async function startGoogle(request,env){
   if(!env.GOOGLE_CLIENT_ID||!env.GOOGLE_CLIENT_SECRET)return new Response('Google Login is not configured.',{status:503,headers:{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store'}});
   const url=new URL(request.url);
+  const returnTo=safeReturnTo(url.searchParams.get('next'));
+  if(url.searchParams.get('ageConfirmed')!=='1'||url.searchParams.get('privacyAcknowledged')!=='1'||url.searchParams.get('termsAccepted')!=='1')return redirect(url,accountAuthPath(returnTo,'consent_required'));
   const redirectUri=googleRedirectUri(url);
   const state=randomToken(32);
   const nonce=randomToken(32);
@@ -57,6 +59,7 @@ async function googleCallback(request,env){
   if(url.searchParams.get('error'))return redirect(url,accountAuthPath(returnTo,'access_denied'));
   if(!code||!returnedState)return redirect(url,accountAuthPath(returnTo,'invalid_request'));
   if(!statePayload||statePayload.state!==returnedState||statePayload.exp<Date.now())return redirect(url,accountAuthPath('/','state_mismatch'));
+  if(statePayload.ageConfirmed!==true||statePayload.privacyAcknowledged!==true||statePayload.termsAccepted!==true)return redirectWithCookies(url,accountAuthPath(returnTo,'consent_required'),[clearCookie(STATE_COOKIE),clearCookie(PENDING_COOKIE)]);
   const redirectUri=googleRedirectUri(url);
   const tokenResponse=await fetch(GOOGLE_TOKEN,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({code,client_id:env.GOOGLE_CLIENT_ID,client_secret:env.GOOGLE_CLIENT_SECRET,redirect_uri:redirectUri,grant_type:'authorization_code',code_verifier:statePayload.codeVerifier}).toString()});
   if(!tokenResponse.ok)return redirect(url,accountAuthPath(returnTo,'token_exchange'));
