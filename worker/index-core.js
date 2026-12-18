@@ -230,6 +230,18 @@ async function changeUsername(request,env,cors,session,data,oldFile){
  const sourceFiles=[{oldPath:`users/${old}/memory.json`,newPath:`users/${next}/memory.json`},{oldPath:`users/${old}/pulse.json`,newPath:`users/${next}/pulse.json`}];
  const copies=[];
  const previousHistory=Array.isArray(data.user.usernameHistory)?data.user.usernameHistory.filter(validUsername):[];
+ let googleMappingFile=null,googleMappingPath=null,googleMappingUpdatedSha=null;
+ const googleSub=data.user?.authProviders?.google?.sub;
+ if(typeof googleSub==='string'&&googleSub){
+  const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(googleSub));
+  const key=[...new Uint8Array(digest)].map(byte=>byte.toString(16).padStart(2,'0')).join('');
+  googleMappingPath=`google-accounts/${key}.json`;
+  googleMappingFile=await githubFile(env,googleMappingPath);
+  if(!googleMappingFile)return json({error:'اتصال حساب گوگل پیدا نشد؛ برای جلوگیری از خراب شدن ورود گوگل، تغییر نام کاربری انجام نشد.'},409,cors);
+  const mapping=JSON.parse(googleMappingFile.content);
+  const knownNames=new Set([...previousHistory,old]);
+  if(mapping.userId!==session.id||!knownNames.has(mapping.username))return json({error:'اطلاعات اتصال گوگل با این حساب مطابقت ندارد؛ تغییر نام کاربری انجام نشد.'},409,cors);
+ }
  data.user.usernameHistory=[...new Set([...previousHistory,old,next])];
  data.user.usernameHistoryComplete=data.user.usernameHistoryComplete===true;
  data.user.username=next;
@@ -240,7 +252,12 @@ async function changeUsername(request,env,cors,session,data,oldFile){
    let payload=JSON.parse(source.content);
    await githubWrite(env,item.newPath,payload,null,'Move account data after username change');copies.push(item.newPath);
   }
+  if(googleMappingFile){
+   const mapping=JSON.parse(googleMappingFile.content);
+   googleMappingUpdatedSha=await githubWrite(env,googleMappingPath,{...mapping,username:next},googleMappingFile.sha,'Update Google mapping after username change');
+  }
  }catch(error){
+  if(googleMappingUpdatedSha){try{await githubWrite(env,googleMappingPath,JSON.parse(googleMappingFile.content),googleMappingUpdatedSha,'Rollback Google mapping after failed username change')}catch{}}
   for(const path of copies.reverse()){try{const current=await githubFile(env,path);if(current)await githubDelete(env,path,current.sha,'Rollback incomplete username change')}catch{}}
   throw error;
  }
@@ -259,6 +276,7 @@ async function changeUsername(request,env,cors,session,data,oldFile){
   }
  }catch(error){
   if(tombstoneSha){try{await githubWrite(env,`users/${old}/data.json`,JSON.parse(oldFile.content),tombstoneSha,'Restore account after failed username change')}catch{}}
+  if(googleMappingUpdatedSha){try{await githubWrite(env,googleMappingPath,JSON.parse(googleMappingFile.content),googleMappingUpdatedSha,'Rollback Google mapping after failed username change')}catch{}}
   for(const path of copies.reverse()){try{const current=await githubFile(env,path);if(current)await githubDelete(env,path,current.sha,'Rollback username change')}catch{}}
   throw error;
  }

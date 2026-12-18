@@ -86,3 +86,14 @@ test('username changes do not migrate legacy device-input telemetry', () => {
   const implementation = core.slice(start, end);
   assert.equal(implementation.includes('device-input/'), false);
 });
+
+test('username changes keep linked Google sign-in mappings pointed at the renamed account', () => {
+  const start = core.indexOf('async function changeUsername(');
+  const end = core.indexOf('function validAvatar', start);
+  assert.ok(start >= 0 && end > start, 'changeUsername implementation is present');
+  const implementation = core.slice(start, end);
+  assert.match(implementation, /authProviders\?\.google\?\.sub/);
+  assert.match(implementation, /google-accounts\//);
+  assert.match(implementation, /userId/);
+  assert.match(implementation, /username:next/);
+});
